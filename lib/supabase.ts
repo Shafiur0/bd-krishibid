@@ -1,0 +1,681 @@
+import { createClient } from "@supabase/supabase-js";
+
+// Types mapping Database Schema
+export interface User {
+  id: string;
+  phone: string;
+  name: string;
+  role: "farmer" | "officer" | "admin";
+  district: string;
+  crop_types: string[];
+  avatar_url: string;
+  created_at: string;
+}
+
+export interface ChatSession {
+  id: string;
+  user_id: string;
+  messages: Array<{ role: "user" | "assistant"; content: string; timestamp: string }>;
+  crop_context?: string;
+  created_at: string;
+}
+
+export interface Diagnosis {
+  id: string;
+  farmer_id: string;
+  image_url: string;
+  disease_name: string;
+  severity: "mild" | "moderate" | "severe";
+  treatment_text: string;
+  medicine_name: string;
+  medicine_url: string;
+  confidence_score: number;
+  created_at: string;
+  crop_name?: string;
+}
+
+export interface OfficerProfile {
+  id: string;
+  user_id: string;
+  name: string; // denormalized for easier rendering
+  bio: string;
+  specialties: string[];
+  district: string;
+  fee_per_session: number;
+  rating: number;
+  total_sessions: number;
+  verified: boolean;
+  available_slots: string[]; // string representation of hours (e.g. ["10:00 AM", "02:00 PM"])
+}
+
+export interface Consultation {
+  id: string;
+  farmer_id: string;
+  farmer_name?: string;
+  officer_id: string;
+  officer_name?: string;
+  slot_time: string;
+  status: "pending" | "paid" | "completed" | "cancelled";
+  fee: number;
+  payment_ref?: string;
+  prescription_url?: string;
+  notes?: string;
+  created_at: string;
+  crop_image?: string;
+  disease_name?: string;
+  symptoms?: string;
+}
+
+export interface MarketPrice {
+  id: string;
+  crop_name: string;
+  market_name: string;
+  district: string;
+  price_per_kg: number;
+  date: string;
+  source: string;
+}
+
+export interface Prescription {
+  id: string;
+  consultation_id: string;
+  medicine_name: string;
+  dosage: string;
+  product_url: string;
+  notes: string;
+  created_at: string;
+}
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
+export const isMockMode = !supabaseUrl || !supabaseAnonKey;
+
+// Real Supabase client instance (conditional)
+export const supabase = !isMockMode ? createClient(supabaseUrl, supabaseAnonKey) : null;
+
+// Initial data for seeding the offline mock database
+const SEED_USERS: User[] = [
+  {
+    id: "farmer-123",
+    phone: "01711111111",
+    name: "আব্দুর রহমান",
+    role: "farmer",
+    district: "বগুড়া",
+    crop_types: ["ধান", "আলু"],
+    avatar_url: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=150",
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: "officer-456",
+    phone: "01722222222",
+    name: "কৃষিবিদ রফিকুল ইসলাম",
+    role: "officer",
+    district: "ঢাকা",
+    crop_types: ["ধান", "গম"],
+    avatar_url: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150",
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: "officer-789",
+    phone: "01722222223",
+    name: "কৃষিবিদ সালমা আক্তার",
+    role: "officer",
+    district: "বগুড়া",
+    crop_types: ["সবজি", "আলু"],
+    avatar_url: "https://images.unsplash.com/photo-1580894732444-8fecef2271ff?w=150",
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: "admin-999",
+    phone: "01733333333",
+    name: "সোহেল রানা",
+    role: "admin",
+    district: "ঢাকা",
+    crop_types: [],
+    avatar_url: "",
+    created_at: new Date().toISOString(),
+  },
+];
+
+const SEED_OFFICER_PROFILES: OfficerProfile[] = [
+  {
+    id: "profile-456",
+    user_id: "officer-456",
+    name: "কৃষিবিদ রফিকুল ইসলাম",
+    bio: "১৫ বছরের অভিজ্ঞ ধান ও গম চাষ বিষয়ক গবেষক। শেরেবাংলা কৃষি বিশ্ববিদ্যালয়।",
+    specialties: ["ধান", "গম"],
+    district: "ঢাকা",
+    fee_per_session: 100,
+    rating: 4.8,
+    total_sessions: 24,
+    verified: true,
+    available_slots: ["০৯:০০ AM", "১১:০০ AM", "০৩:০০ PM", "০৫:০০ PM"],
+  },
+  {
+    id: "profile-789",
+    user_id: "officer-789",
+    name: "কৃষিবিদ সালমা আক্তার",
+    bio: "সবজি চাষ ও জৈব সার প্রয়োগ বিশেষজ্ঞ। বাংলাদেশ কৃষি গবেষণা ইনস্টিটিউট।",
+    specialties: ["সবজি", "আলু", "টমেটো"],
+    district: "বগুড়া",
+    fee_per_session: 150,
+    rating: 4.9,
+    total_sessions: 42,
+    verified: true,
+    available_slots: ["১০:০০ AM", "১২:০০ PM", "০২:০০ PM", "০৪:০০ PM"],
+  },
+];
+
+const SEED_MARKET_PRICES: MarketPrice[] = [
+  { id: "p1", crop_name: "ধান", market_name: "ঢাকা (কারওয়ান বাজার)", district: "ঢাকা", price_per_kg: 32.50, date: new Date().toISOString(), source: "কৃষি বিপণন অধিদপ্তর" },
+  { id: "p2", crop_name: "ধান", market_name: "বগুড়া হাট", district: "বগুড়া", price_per_kg: 29.50, date: new Date().toISOString(), source: "স্থানীয় বাজার" },
+  { id: "p3", crop_name: "আলু", market_name: "মুন্সিগঞ্জ বাজার", district: "মুন্সিগঞ্জ", price_per_kg: 28.00, date: new Date().toISOString(), source: "কৃষি বিপণন অধিদপ্তর" },
+  { id: "p4", crop_name: "আলু", market_name: "ঢাকা বাজার", district: "ঢাকা", price_per_kg: 35.00, date: new Date().toISOString(), source: "স্থানীয় বাজার" },
+  { id: "p5", crop_name: "পেঁয়াজ", market_name: "পাবনা বাজার", district: "পাবনা", price_per_kg: 55.00, date: new Date().toISOString(), source: "কৃষি বিপণন অধিদপ্তর" },
+  { id: "p6", crop_name: "টমেটো", market_name: "ঢাকা বাজার", district: "ঢাকা", price_per_kg: 45.00, date: new Date().toISOString(), source: "স্থানীয় বাজার" },
+];
+
+// Initialize localStorage databases if not present
+function initializeMockDB() {
+  if (typeof window === "undefined") return;
+
+  const initData = (key: string, initial: any) => {
+    if (!localStorage.getItem(key)) {
+      localStorage.setItem(key, JSON.stringify(initial));
+    }
+  };
+
+  initData("agri_users", SEED_USERS);
+  initData("agri_officer_profiles", SEED_OFFICER_PROFILES);
+  initData("agri_market_prices", SEED_MARKET_PRICES);
+  initData("agri_diagnoses", []);
+  initData("agri_chat_sessions", []);
+  initData("agri_consultations", []);
+  initData("agri_prescriptions", []);
+}
+
+// Local mock database controller
+export const mockDb = {
+  initialize: initializeMockDB,
+
+  getItems: <T>(key: string): T[] => {
+    initializeMockDB();
+    if (typeof window === "undefined") return [];
+    return JSON.parse(localStorage.getItem(key) || "[]");
+  },
+
+  setItems: <T>(key: string, items: T[]): void => {
+    if (typeof window === "undefined") return;
+    localStorage.setItem(key, JSON.stringify(items));
+  },
+
+  // Users
+  getUserByPhone: async (phone: string): Promise<User | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_users")
+        .select("*")
+        .eq("phone", phone)
+        .maybeSingle();
+      if (error) console.error("Error fetching user by phone:", error);
+      return data;
+    }
+    const users = mockDb.getItems<User>("agri_users");
+    return users.find((u) => u.phone === phone) || null;
+  },
+
+  getUserById: async (id: string): Promise<User | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_users")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) console.error("Error fetching user by id:", error);
+      return data;
+    }
+    const users = mockDb.getItems<User>("agri_users");
+    return users.find((u) => u.id === id) || null;
+  },
+
+  createUser: async (user: Omit<User, "id" | "created_at">): Promise<User> => {
+    if (!isMockMode && supabase) {
+      const newUser: User = {
+        ...user,
+        id: "u-" + Math.random().toString(36).substr(2, 9),
+        created_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("agri_users")
+        .insert(newUser)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating user:", error);
+        throw error;
+      }
+
+      // If role is officer, auto-create a profile too
+      if (user.role === "officer") {
+        const newProfile: OfficerProfile = {
+          id: "p-" + Math.random().toString(36).substr(2, 9),
+          user_id: newUser.id,
+          name: newUser.name,
+          bio: "নতুন কৃষি কর্মকর্তা। তথ্য এখনও পূরণ করা হয়নি।",
+          specialties: user.crop_types || [],
+          district: user.district || "ঢাকা",
+          fee_per_session: 100,
+          rating: 5.0,
+          total_sessions: 0,
+          verified: false,
+          available_slots: ["০৯:০০ AM", "০২:০০ PM"],
+        };
+        const { error: profileErr } = await supabase
+          .from("agri_officer_profiles")
+          .insert(newProfile);
+        if (profileErr) console.error("Error creating officer profile:", profileErr);
+      }
+
+      return data;
+    }
+
+    const users = mockDb.getItems<User>("agri_users");
+    const newUser: User = {
+      ...user,
+      id: "u-" + Math.random().toString(36).substr(2, 9),
+      created_at: new Date().toISOString(),
+    };
+    users.push(newUser);
+    mockDb.setItems("agri_users", users);
+
+    // If role is officer, auto-create a profile too
+    if (user.role === "officer") {
+      const profiles = mockDb.getItems<OfficerProfile>("agri_officer_profiles");
+      profiles.push({
+        id: "p-" + Math.random().toString(36).substr(2, 9),
+        user_id: newUser.id,
+        name: newUser.name,
+        bio: "নতুন কৃষি কর্মকর্তা। তথ্য এখনও পূরণ করা হয়নি।",
+        specialties: user.crop_types || [],
+        district: user.district || "ঢাকা",
+        fee_per_session: 100,
+        rating: 5.0,
+        total_sessions: 0,
+        verified: false,
+        available_slots: ["০৯:০০ AM", "০২:০০ PM"],
+      });
+      mockDb.setItems("agri_officer_profiles", profiles);
+    }
+
+    return newUser;
+  },
+
+  updateUser: async (id: string, updates: Partial<User>): Promise<User | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_users")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .maybeSingle();
+      if (error) console.error("Error updating user:", error);
+      return data;
+    }
+    const users = mockDb.getItems<User>("agri_users");
+    const idx = users.findIndex((u) => u.id === id);
+    if (idx === -1) return null;
+    users[idx] = { ...users[idx], ...updates };
+    mockDb.setItems("agri_users", users);
+    return users[idx];
+  },
+
+  getUsers: async (): Promise<User[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_users")
+        .select("*");
+      if (error) console.error("Error getting users:", error);
+      return data || [];
+    }
+    return mockDb.getItems<User>("agri_users");
+  },
+
+  // Officer Profiles
+  getOfficerProfiles: async (verifiedOnly = false): Promise<OfficerProfile[]> => {
+    if (!isMockMode && supabase) {
+      let query = supabase.from("agri_officer_profiles").select("*");
+      if (verifiedOnly) {
+        query = query.eq("verified", true);
+      }
+      const { data, error } = await query;
+      if (error) console.error("Error getting officer profiles:", error);
+      return data || [];
+    }
+    const profiles = mockDb.getItems<OfficerProfile>("agri_officer_profiles");
+    return verifiedOnly ? profiles.filter((p) => p.verified) : profiles;
+  },
+
+  getOfficerProfileByUserId: async (userId: string): Promise<OfficerProfile | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_officer_profiles")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) console.error("Error getting officer profile by user_id:", error);
+      return data;
+    }
+    const profiles = mockDb.getItems<OfficerProfile>("agri_officer_profiles");
+    return profiles.find((p) => p.user_id === userId) || null;
+  },
+
+  updateOfficerProfile: async (id: string, updates: Partial<OfficerProfile>): Promise<OfficerProfile | null> => {
+    if (!isMockMode && supabase) {
+      const { data: existing } = await supabase
+        .from("agri_officer_profiles")
+        .select("id")
+        .or(`id.eq.${id},user_id.eq.${id}`)
+        .maybeSingle();
+      
+      const targetId = existing?.id || id;
+      const { data, error } = await supabase
+        .from("agri_officer_profiles")
+        .update(updates)
+        .eq("id", targetId)
+        .select()
+        .maybeSingle();
+      if (error) console.error("Error updating officer profile:", error);
+      return data;
+    }
+    const profiles = mockDb.getItems<OfficerProfile>("agri_officer_profiles");
+    const idx = profiles.findIndex((p) => p.id === id || p.user_id === id);
+    if (idx === -1) return null;
+    profiles[idx] = { ...profiles[idx], ...updates };
+    mockDb.setItems("agri_officer_profiles", profiles);
+    return profiles[idx];
+  },
+
+  // Diagnoses
+  createDiagnosis: async (diag: Omit<Diagnosis, "id" | "created_at">): Promise<Diagnosis> => {
+    if (!isMockMode && supabase) {
+      const newDiag = {
+        ...diag,
+        id: "diag-" + Math.random().toString(36).substr(2, 9),
+        created_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("agri_diagnoses")
+        .insert(newDiag)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating diagnosis:", error);
+        throw error;
+      }
+      return data;
+    }
+    const diags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+    const newDiag: Diagnosis = {
+      ...diag,
+      id: "diag-" + Math.random().toString(36).substr(2, 9),
+      created_at: new Date().toISOString(),
+    };
+    diags.push(newDiag);
+    mockDb.setItems("agri_diagnoses", diags);
+    return newDiag;
+  },
+
+  getDiagnosesByFarmer: async (farmerId: string): Promise<Diagnosis[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_diagnoses")
+        .select("*")
+        .eq("farmer_id", farmerId)
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting diagnoses by farmer:", error);
+      return data || [];
+    }
+    const diags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+    return diags.filter((d) => d.farmer_id === farmerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  getDiagnoses: async (): Promise<Diagnosis[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_diagnoses")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting diagnoses:", error);
+      return data || [];
+    }
+    return mockDb.getItems<Diagnosis>("agri_diagnoses").sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  // Consultations
+  createConsultation: async (consult: Omit<Consultation, "id" | "created_at" | "status">): Promise<Consultation> => {
+    if (!isMockMode && supabase) {
+      const farmer = await mockDb.getUserById(consult.farmer_id);
+      const officer = await mockDb.getUserById(consult.officer_id);
+      const newConsult = {
+        ...consult,
+        id: "c-" + Math.random().toString(36).substr(2, 9),
+        farmer_name: farmer?.name || "কৃষক",
+        officer_name: officer?.name || "কৃষিবিদ",
+        status: "pending" as const,
+        created_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .insert(newConsult)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating consultation:", error);
+        throw error;
+      }
+      return data;
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    
+    const farmer = await mockDb.getUserById(consult.farmer_id);
+    const officer = await mockDb.getUserById(consult.officer_id);
+
+    const newConsult: Consultation = {
+      ...consult,
+      id: "c-" + Math.random().toString(36).substr(2, 9),
+      farmer_name: farmer?.name || "কৃষক",
+      officer_name: officer?.name || "কৃষিবিদ",
+      status: "pending",
+      created_at: new Date().toISOString(),
+    };
+    consults.push(newConsult);
+    mockDb.setItems("agri_consultations", consults);
+    return newConsult;
+  },
+
+  getConsultationsByFarmer: async (farmerId: string): Promise<Consultation[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .select("*")
+        .eq("farmer_id", farmerId)
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting consultations by farmer:", error);
+      return data || [];
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    return consults.filter((c) => c.farmer_id === farmerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  getConsultationsByOfficer: async (officerId: string): Promise<Consultation[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .select("*")
+        .eq("officer_id", officerId)
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting consultations by officer:", error);
+      return data || [];
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    return consults.filter((c) => c.officer_id === officerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  getConsultationById: async (id: string): Promise<Consultation | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (error) console.error("Error getting consultation by id:", error);
+      return data;
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    return consults.find((c) => c.id === id) || null;
+  },
+
+  updateConsultation: async (id: string, updates: Partial<Consultation>): Promise<Consultation | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .maybeSingle();
+      if (error) console.error("Error updating consultation:", error);
+      return data;
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    const idx = consults.findIndex((c) => c.id === id);
+    if (idx === -1) return null;
+    consults[idx] = { ...consults[idx], ...updates };
+    mockDb.setItems("agri_consultations", consults);
+    return consults[idx];
+  },
+
+  // Prescriptions
+  createPrescription: async (presc: Omit<Prescription, "id" | "created_at">): Promise<Prescription> => {
+    if (!isMockMode && supabase) {
+      const newPresc = {
+        ...presc,
+        id: "presc-" + Math.random().toString(36).substr(2, 9),
+        created_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("agri_prescriptions")
+        .insert(newPresc)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating prescription:", error);
+        throw error;
+      }
+      return data;
+    }
+    const prescs = mockDb.getItems<Prescription>("agri_prescriptions");
+    const newPresc: Prescription = {
+      ...presc,
+      id: "presc-" + Math.random().toString(36).substr(2, 9),
+      created_at: new Date().toISOString(),
+    };
+    prescs.push(newPresc);
+    mockDb.setItems("agri_prescriptions", prescs);
+    return newPresc;
+  },
+
+  getPrescriptionByConsultation: async (consultationId: string): Promise<Prescription | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_prescriptions")
+        .select("*")
+        .eq("consultation_id", consultationId)
+        .maybeSingle();
+      if (error) console.error("Error getting prescription by consultation_id:", error);
+      return data;
+    }
+    const prescs = mockDb.getItems<Prescription>("agri_prescriptions");
+    return prescs.find((p) => p.consultation_id === consultationId) || null;
+  },
+
+  // Market Prices
+  getMarketPrices: async (): Promise<MarketPrice[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_market_prices")
+        .select("*");
+      if (error) console.error("Error getting market prices:", error);
+      return data || [];
+    }
+    return mockDb.getItems<MarketPrice>("agri_market_prices");
+  },
+
+  updateMarketPrice: async (id: string, price: number): Promise<MarketPrice | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_market_prices")
+        .update({ price_per_kg: price, date: new Date().toISOString() })
+        .eq("id", id)
+        .select()
+        .maybeSingle();
+      if (error) console.error("Error updating market price:", error);
+      return data;
+    }
+    const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
+    const idx = prices.findIndex((p) => p.id === id);
+    if (idx === -1) return null;
+    prices[idx].price_per_kg = price;
+    prices[idx].date = new Date().toISOString();
+    mockDb.setItems("agri_market_prices", prices);
+    return prices[idx];
+  },
+
+  // Chat sessions
+  createChatSession: async (userId: string, messages: any[], cropContext?: string): Promise<ChatSession> => {
+    if (!isMockMode && supabase) {
+      const newChat = {
+        id: "chat-" + Math.random().toString(36).substr(2, 9),
+        user_id: userId,
+        messages,
+        crop_context: cropContext,
+        created_at: new Date().toISOString(),
+      };
+      const { data, error } = await supabase
+        .from("agri_chat_sessions")
+        .insert(newChat)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating chat session:", error);
+        throw error;
+      }
+      return data;
+    }
+    const chats = mockDb.getItems<ChatSession>("agri_chat_sessions");
+    const newChat: ChatSession = {
+      id: "chat-" + Math.random().toString(36).substr(2, 9),
+      user_id: userId,
+      messages,
+      crop_context: cropContext,
+      created_at: new Date().toISOString(),
+    };
+    chats.push(newChat);
+    mockDb.setItems("agri_chat_sessions", chats);
+    return newChat;
+  },
+
+  getChatSessionsByUser: async (userId: string): Promise<ChatSession[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_chat_sessions")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting chat sessions:", error);
+      return data || [];
+    }
+    const chats = mockDb.getItems<ChatSession>("agri_chat_sessions");
+    return chats.filter((c) => c.user_id === userId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+};

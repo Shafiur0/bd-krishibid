@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #1D9E75;       /* Main green */
+  --primary-dark: #0F6E56;  /* Dark green */
+  --accent: #F5A623;        /* Amber for alerts */
+  --bg: #F0FBF6;            /* Light green bg */
+  --text: #1A1A1A;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Hind Siliguri', sans-serif;
+  font-size: 16px; /* Minimum font size 16px for rural readability */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Custom visual utilities */
+.tap {
+  min-height: 48px; /* Large tap targets for fingers */
+}
+
+.card-shadow {
+  box-shadow: 0 8px 30px rgba(29, 158, 117, 0.06);
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Micro-animations */
+.hover-scale {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.hover-scale:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(29, 158, 117, 0.12);
+}
+
+/* Audio/Voice animations */
+@keyframes voice-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.4);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 12px rgba(225, 29, 72, 0);
+  }
+}
+
+.voice-active {
+  animation: voice-pulse 1.5s infinite ease-in-out;
+}
+
+/* Hide scrollbars but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

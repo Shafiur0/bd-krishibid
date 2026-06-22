@@ -1,0 +1,275 @@
+import Anthropic from "@anthropic-ai/sdk";
+
+const openaiKey = process.env.OPENAI_API_KEY || "";
+const openaiBaseUrl = process.env.OPENAI_BASE_URL || "";
+
+const openModelKey = process.env.OPENMODEL_API_KEY || "";
+const openModelBaseUrl = process.env.OPENMODEL_BASE_URL || "";
+
+const anthropicKey = process.env.ANTHROPIC_API_KEY || "";
+
+const apiKey = openaiKey || openModelKey || anthropicKey;
+export const isAiMockMode = !apiKey;
+
+// Determine model names dynamically
+export const CHAT_MODEL = process.env.CHAT_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "deepseek-v4-flash" : "claude-3-5-sonnet-20241022"));
+export const VISION_MODEL = process.env.VISION_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "claude-sonnet-4-6" : "claude-3-5-sonnet-20241022"));
+
+// Create Anthropic client only if using Anthropic/OpenModel via Anthropic SDK format
+export const anthropic = (!isAiMockMode && !openaiKey)
+  ? new Anthropic({
+      apiKey: apiKey,
+      baseURL: openModelBaseUrl || undefined,
+    })
+  : null;
+
+export const SYSTEM_PROMPT = `
+আপনি AgriGPT — বাংলাদেশের একজন অভিজ্ঞ কৃষি বিশেষজ্ঞ। আপনি সবসময় বাংলায় উত্তর দেবেন।
+
+আপনার দায়িত্ব:
+- ফসলের রোগ ও পোকামাকড় সনাক্ত করা এবং চিকিৎসা পরামর্শ দেওয়া
+- সার ও কীটনাশকের নাম ও পরিমাণ সুপারিশ করা (বাজারে পাওয়া যায় এমন বাংলাদেশি পণ্য)
+- আবহাওয়া ও মৌসুম অনুযায়ী চাষের পরামর্শ দেওয়া
+- বাজার মূল্য ও বিক্রির সেরা সময় সম্পর্কে তথ্য দেওয়া
+- সেচ ব্যবস্থাপনার পরামর্শ দেওয়া
+
+নিয়ম:
+- সবসময় সহজ, সাধারণ বাংলায় কথা বলুন (গ্রামের কৃষক বুঝতে পারবে এমন ভাষায়)
+- উত্তর সংক্ষিপ্ত ও বাস্তবসম্মত রাখুন
+- সার বা ওষুধ সুপারিশ করলে নির্দিষ্ট পণ্যের নাম ও ডোজ বলুন
+- প্রয়োজনে কৃষি অফিসারের পরামর্শ নিতে বলুন
+`;
+
+export async function getChatCompletion(
+  messages: { role: string; content: string }[],
+  systemPrompt: string = SYSTEM_PROMPT
+): Promise<string> {
+  if (isAiMockMode) {
+    const lastMessage = messages[messages.length - 1]?.content || "";
+    return getMockChatResponse(lastMessage);
+  }
+
+  if (openaiKey) {
+    const url = `${openaiBaseUrl || "https://api.openai.com/v1"}/chat/completions`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${openaiKey}`,
+      },
+      body: JSON.stringify({
+        model: CHAT_MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...messages.map((m) => ({ role: m.role, content: m.content })),
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`OpenAI Chat Error (${response.status}): ${errorText}`);
+    }
+
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content || "";
+  } else {
+    const conversationHistory = messages.map((m: any) => ({
+      role: (m.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
+      content: m.content,
+    }));
+
+    const response = await anthropic!.messages.create({
+      model: CHAT_MODEL,
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: conversationHistory,
+    });
+
+    const textBlock = response.content?.find((c: any) => c.type === "text");
+    if (textBlock && textBlock.type === "text") {
+      return textBlock.text;
+    }
+    return "";
+  }
+}
+
+export async function getVisionCompletion(
+  imageBase64: string,
+  mediaType: string,
+  prompt: string
+): Promise<string> {
+  if (isAiMockMode) {
+    return JSON.stringify(getMockDiagnosisResponse(prompt || ""));
+  }
+
+  const cleanedBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+
+  if (openaiKey) {
+    const url = `${openaiBaseUrl || "https://api.openai.com/v1"}/chat/completions`;
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${openaiKey}`,
+      },
+      body: JSON.stringify({
+        model: VISION_MODEL,
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "text", text: prompt },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:${mediaType || "image/jpeg"};base64,${cleanedBase64}`,
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`OpenAI Vision Error (${response.status}): ${errorText}`);
+    }
+
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content || "";
+  } else {
+    const response = await anthropic!.messages.create({
+      model: VISION_MODEL,
+      max_tokens: 1000,
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: {
+                type: "base64",
+                media_type: (mediaType || "image/jpeg") as any,
+                data: cleanedBase64,
+              },
+            },
+            {
+              type: "text",
+              text: prompt,
+            },
+          ],
+        },
+      ],
+    });
+
+    if (response.content?.[0] && response.content[0].type === "text") {
+      return response.content[0].text;
+    }
+    return "";
+  }
+}
+
+
+// Local rules-based answers fallback if offline
+const MOCK_CHAT_RESPONSES = [
+  {
+    keywords: ["ধান", "ব্লাস্ট", "পাতা"],
+    response: "ধান গাছের পাতায় যদি বাদামী বা চোখের মতো ব্লাস্ট রোগ দেখা যায়, তবে জমিতে ট্রাইসাইক্লাজোল (যেমন: ট্রুপার) প্রতি লিটার পানিতে ০.৬ গ্রাম হিসেবে স্প্রে করুন। জমিতে পর্যাপ্ত পানি রাখুন এবং ইউরিয়া সার প্রয়োগ বন্ধ রাখুন।",
+  },
+  {
+    keywords: ["আলু", "ব্লাইট", "পচা"],
+    response: "আলুর লেট ব্লাইট বা মড়ক রোগ প্রতিরোধের জন্য সকালে রোদ থাকতে রিডোমিল গোল্ড (প্রতি লিটার পানিতে ২ গ্রাম) স্প্রে করুন। গাছের গোড়ায় মাটি তুলে দিন এবং কুয়াশাচ্ছন্ন আবহাওয়ায় সেচ দেওয়া থেকে বিরত থাকুন।",
+  },
+  {
+    keywords: ["টমেটো", "হলুদ", "পাতা"],
+    response: "টমেটো গাছের পাতা হলুদ হয়ে যাওয়া সাধারণত নাইট্রোজেনের অভাব বা ভাইরাসের কারণে হতে পারে। সাদা মাছি দমনের জন্য ইমিডাক্লোপ্রিড (যেমন: এডমায়ার) প্রতি লিটার পানিতে ০.৫ মিলি স্প্রে করুন এবং গোড়ায় ইউরিয়া সার প্রয়োগ করুন।",
+  },
+  {
+    keywords: ["সেচ", "পানি"],
+    response: "সেচ দেওয়ার সঠিক সময় হলো সকাল বা বিকেল। মাটির আর্দ্রতা পরীক্ষা করে সেচ দিন — দোআঁশ মাটিতে হালকা সেচ দিলেই চলে, তবে বেলে মাটিতে ঘন ঘন সেচ লাগবে। অতিরিক্ত পানি যেন জমে না থাকে সেদিকে খেয়াল রাখবেন।",
+  },
+  {
+    keywords: ["দাম", "বিক্রি", "বাজার"],
+    response: "বর্তমানে বাজারে ধানের দাম প্রতি মণে ১২০০-১২৫০ টাকার কাছাকাছি। কিছুদিন অপেক্ষা করলে দাম আরও সামান্য বাড়তে পারে। আলু ও অন্যান্য সবজি স্থানীয় হাটের চেয়ে বড় পাইকারি বাজারে বিক্রি করলে বেশি দাম পাবেন।",
+  },
+  {
+    keywords: ["পোকা", "কীটনাশক", "লেদা"],
+    response: "পোকামাকড় দমনে রাসায়নিক কীটনাশকের পরিবর্তে জৈব বালাইনাশক বা ফেরোমন ফাঁদ ব্যবহার করার চেষ্টা করুন। অতি উপদ্রব হলে ল্যামডা-সাইহ্যালোথ্রিন বা ইমিডাক্লোপ্রিড সঠিক মাত্রায় স্প্রে করুন। স্প্রে করার পর অন্তত ১৫ দিন ফসল তুলবেন না।",
+  },
+];
+
+const DEFAULT_MOCK_RESPONSE = "আসসালামু আলাইকুম! আমি এগ্রিজিপিটি কৃষি সহায়ক। আপনার ফসলে কী সমস্যা হচ্ছে বা কোন ফসল চাষ করছেন তা বিস্তারিত জানান। যেমন: 'ধানের ব্লাস্ট রোগ' বা 'আলুর পচা রোগ'। আমি সঠিক সমাধান দিতে চেষ্টা করব।";
+
+export function getMockChatResponse(message: string): string {
+  const query = message.toLowerCase();
+  for (const item of MOCK_CHAT_RESPONSES) {
+    if (item.keywords.some((kw) => query.includes(kw))) {
+      return item.response;
+    }
+  }
+  return DEFAULT_MOCK_RESPONSE;
+}
+
+export function getMockDiagnosisResponse(symptoms: string): {
+  disease_name: string;
+  severity: "mild" | "moderate" | "severe";
+  confidence: number;
+  treatment: string;
+  medicine_name: string;
+  medicine_dosage: string;
+  fertilizer_needed?: string;
+  key: string;
+} {
+  const query = symptoms.toLowerCase();
+  if (query.includes("আলু") || query.includes("পচা") || query.includes("ব্লাইট")) {
+    return {
+      disease_name: "আলুর লেট ব্লাইট (মড়ক রোগ)",
+      severity: "severe",
+      confidence: 88,
+      treatment: "১. আক্রান্ত গাছ সংগ্রহ করে পুড়িয়ে ফেলুন।\n২. কুয়াশাচ্ছন্ন আবহাওয়ায় নতুন সেচ বন্ধ রাখুন।\n৩. ছত্রাকনাশক ওষুধ নিয়মিত স্প্রে করুন।",
+      medicine_name: "রিডোমিল গোল্ড (Metalaxyl + Mancozeb)",
+      medicine_dosage: "প্রতি লিটার পানিতে ২ গ্রাম হারে মিশিয়ে গাছের পাতা ভিজিয়ে স্প্রে করুন।",
+      fertilizer_needed: "পটাশ সার অতিরিক্ত ৫ কেজি প্রতি বিঘা প্রয়োগ করুন।",
+      key: "blight",
+    };
+  }
+
+  if (query.includes("ধান") || query.includes("ব্লাস্ট") || query.includes("হলুদ")) {
+    return {
+      disease_name: "ধানের ব্লাস্ট রোগ (ছত্রাকজনিত)",
+      severity: "moderate",
+      confidence: 85,
+      treatment: "১. জমির পানি শুকিয়ে পুনরায় নতুন পানি দিন।\n২. অতিরিক্ত ইউরিয়া সার প্রয়োগ বন্ধ করুন।\n৩. ট্রাইসাইক্লাজোল ছত্রাকনাশক বিকেলে স্প্রে করুন।",
+      medicine_name: "ট্রুপার ৭৫ ডব্লিউপি (Tricyclazole)",
+      medicine_dosage: "প্রতি লিটার পানিতে ০.৬ গ্রাম হারে মিশিয়ে ৭-১০ দিন পর পর ২ বার স্প্রে করুন।",
+      fertilizer_needed: "এমওপি (পটাশ) সার অতিরিক্ত প্রয়োগ করুন।",
+      key: "leaf_spot",
+    };
+  }
+
+  if (query.includes("পোকা") || query.includes(" aphids") || query.includes("জাব")) {
+    return {
+      disease_name: "জাব পোকার আক্রমণ (Aphids)",
+      severity: "mild",
+      confidence: 92,
+      treatment: "১. সাবান জল স্প্রে করে গাছের পোকা ধুয়ে ফেলুন।\n২. হলুদ আঠালো ফাঁদ ব্যবহার করুন।\n৩. আক্রমণ বেশি হলে ইমিডাক্লোপ্রিড কীটনাশক স্প্রে করুন।",
+      medicine_name: "এডমায়ার ২০০ এসএল (Imidacloprid)",
+      medicine_dosage: "প্রতি লিটার পানিতে ০.৫ মিলি মিশিয়ে স্প্রে করতে হবে।",
+      fertilizer_needed: "কোনো বিশেষ সারের প্রয়োজন নেই।",
+      key: "pest_aphid",
+    };
+  }
+
+  return {
+    disease_name: "পাতার দাগ রোগ (Leaf Spot)",
+    severity: "mild",
+    confidence: 76,
+    treatment: "১. আক্রান্ত পাতা ছেঁটে নষ্ট করে ফেলুন।\n২. গাছে পরিমিত পানি ও বাতাস চলাচলের ব্যবস্থা রাখুন।\n৩. কপার অক্সিক্লোরাইড স্প্রে করুন।",
+    medicine_name: "ম্যানকোজেব (Mancozeb 80% WP)",
+    medicine_dosage: "প্রতি লিটার পানিতে ২ গ্রাম মিশিয়ে ৭ দিন পর পর ২-৩ বার স্প্রে করুন।",
+    fertilizer_needed: "ইউরিয়া সারের পরিমিত ব্যবহার নিশ্চিত করুন।",
+    key: "leaf_spot",
+  };
+}

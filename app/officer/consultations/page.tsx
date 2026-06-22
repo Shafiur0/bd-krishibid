@@ -1,0 +1,195 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import PageHeader from "@/components/PageHeader";
+import { useAuth } from "@/lib/AuthContext";
+import { useLanguage } from "@/lib/LanguageContext";
+import { mockDb, Consultation, Prescription } from "@/lib/supabase";
+import { User, Calendar, CheckSquare, Clipboard, FileText } from "lucide-react";
+
+export default function OfficerConsultationsPage() {
+  const { user } = useAuth();
+  const { t, locale } = useLanguage();
+
+  const [bookings, setBookings] = useState<Consultation[]>([]);
+  const [prescriptions, setPrescriptions] = useState<Record<string, Prescription>>({});
+  const [tab, setTab] = useState<"active" | "past">("active");
+  const [loading, setLoading] = useState(true);
+
+  const loadData = async () => {
+    if (!user) return;
+    setLoading(true);
+    try {
+      const list = await mockDb.getConsultationsByOfficer(user.id);
+      setBookings(list);
+
+      const prescMap: Record<string, Prescription> = {};
+      for (const b of list) {
+        const p = await mockDb.getPrescriptionByConsultation(b.id);
+        if (p) prescMap[b.id] = p;
+      }
+      setPrescriptions(prescMap);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadData();
+  }, [user]);
+
+  const activeBookings = bookings.filter((b) => b.status === "paid" || b.status === "pending");
+  const pastBookings = bookings.filter((b) => b.status === "completed" || b.status === "cancelled");
+
+  const statusLabels = {
+    pending: "বকেয়া",
+    paid: "নিশ্চিত (পেইড)",
+    completed: "সম্পন্ন",
+    cancelled: "বাতিল",
+  };
+
+  const statusColor = {
+    pending: "bg-gray-100 text-gray-600 border-gray-200",
+    paid: "bg-emerald-100 text-emerald-800 border-emerald-200",
+    completed: "bg-blue-100 text-blue-800 border-blue-200",
+    cancelled: "bg-rose-100 text-rose-800 border-rose-200",
+  };
+
+  return (
+    <div className="font-bangla pb-20">
+      <PageHeader
+        title="পরামর্শ রেকর্ড"
+        subtitle="আপনার রোগীদের সাথে চলমান ও বিগত সেশনসমূহ দেখুন"
+        emoji="👨‍⚕️"
+        fallbackUrl="/officer"
+      />
+
+      {/* Tabs */}
+      <div className="px-4 py-3 bg-white border-b border-emerald-100 flex gap-2">
+        <button
+          onClick={() => setTab("active")}
+          className={`tap flex-1 flex items-center justify-center rounded-xl text-xs font-bold transition-all ${
+            tab === "active"
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-50 hover:bg-slate-100 text-gray-500"
+          }`}
+        >
+          📅 চলমান ({activeBookings.length})
+        </button>
+
+        <button
+          onClick={() => setTab("past")}
+          className={`tap flex-1 flex items-center justify-center rounded-xl text-xs font-bold transition-all ${
+            tab === "past"
+              ? "bg-emerald-600 text-white shadow-sm"
+              : "bg-slate-50 hover:bg-slate-100 text-gray-500"
+          }`}
+        >
+          📜 সম্পন্ন ({pastBookings.length})
+        </button>
+      </div>
+
+      <div className="p-4 space-y-4">
+        {loading ? (
+          <div className="text-center py-10 flex flex-col items-center justify-center gap-2">
+            <div className="animate-spin h-6 w-6 border-2 border-emerald-600 border-t-transparent rounded-full"></div>
+            <span className="text-xs text-gray-400 font-bold">{t("common.loading")}</span>
+          </div>
+        ) : tab === "active" ? (
+          activeBookings.length > 0 ? (
+            activeBookings.map((b) => (
+              <div
+                key={b.id}
+                className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3"
+              >
+                <div className="flex justify-between items-start border-b border-slate-50 pb-2.5">
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-800 leading-tight">{b.farmer_name}</h4>
+                    <p className="text-[10px] text-gray-400 font-bold mt-1">সময়: {b.slot_time}</p>
+                  </div>
+                  <span
+                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                      statusColor[b.status]
+                    }`}
+                  >
+                    {statusLabels[b.status]}
+                  </span>
+                </div>
+
+                {b.crop_image && (
+                  <div className="bg-emerald-50/40 rounded-2xl p-3 border border-emerald-100/50 flex gap-3">
+                    <img
+                      src={b.crop_image}
+                      alt="আক্রান্ত ফসল"
+                      className="h-14 w-14 rounded-xl object-cover border border-emerald-100 shrink-0"
+                    />
+                    <div className="text-xs min-w-0">
+                      <div className="font-bold text-gray-800">নির্ণয়কৃত রোগ: {b.disease_name}</div>
+                      {b.symptoms && (
+                        <p className="text-[11px] text-gray-500 mt-1 leading-normal italic line-clamp-2">
+                          লক্ষণ: "{b.symptoms}"
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex justify-between items-center pt-2">
+                  <div className="text-xs text-emerald-800 font-bold">ফি: ৳{b.fee}</div>
+                  <Link
+                    href={`/officer/prescribe/${b.id}`}
+                    className="tap px-4 flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm"
+                  >
+                    <Clipboard size={14} className="mr-1" /> প্রেসক্রিপশন লিখুন
+                  </Link>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-10 text-xs text-gray-400">কোনো চলমান সেশন নেই।</div>
+          )
+        ) : pastBookings.length > 0 ? (
+          pastBookings.map((b) => {
+            const p = prescriptions[b.id];
+            return (
+              <div
+                key={b.id}
+                className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3"
+              >
+                <div className="flex justify-between items-start border-b border-slate-50 pb-2.5">
+                  <div>
+                    <h4 className="text-sm font-bold text-gray-800 leading-tight">{b.farmer_name}</h4>
+                    <p className="text-[10px] text-gray-400 font-bold mt-1">সময়: {b.slot_time}</p>
+                  </div>
+                  <span
+                    className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
+                      statusColor[b.status]
+                    }`}
+                  >
+                    {statusLabels[b.status]}
+                  </span>
+                </div>
+
+                {p ? (
+                  <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 space-y-1.5 text-xs text-gray-600 font-semibold leading-relaxed">
+                    <span className="text-[10px] text-emerald-800 font-bold block">💊 প্রদানকৃত প্রেসক্রিপশন:</span>
+                    <div>ওষুধ: {p.medicine_name}</div>
+                    <div>মাত্রা: {p.dosage}</div>
+                    {p.notes && <div>পরামর্শ: {p.notes}</div>}
+                  </div>
+                ) : (
+                  <div className="text-[10px] text-gray-400 italic">কোনো ওষুধ প্রেসক্রাইব করা হয়নি।</div>
+                )}
+              </div>
+            );
+          })
+        ) : (
+          <div className="text-center py-10 text-xs text-gray-400">কোনো সম্পন্ন সেশন রেকর্ড নেই।</div>
+        )}
+      </div>
+    </div>
+  );
+}
