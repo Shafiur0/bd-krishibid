@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { anthropic, CHAT_MODEL, isAiMockMode } from "@/lib/anthropic";
+import { getChatCompletion, isAiMockMode } from "@/lib/anthropic";
 
 export const dynamic = "force-dynamic";
 
@@ -25,16 +25,11 @@ export async function POST(req: NextRequest) {
         analysis = `বর্তমানে ${cropName} এর বাজার চাহিদা মোটামুটি স্থিতিশীল। আগামী ৭ দিনে দামে তেমন কোনো বড় পরিবর্তনের সম্ভাবনা নেই। তাই স্থানীয় হাটে সরাসরি খুচরা মূল্যে বিক্রি করতে পারেন।`;
       }
     } else {
-      const response = await anthropic!.messages.create({
-        model: CHAT_MODEL,
-        max_tokens: 300,
-        messages: [{ role: "user", content: prompt }],
-      });
-
-      const textBlock = response.content?.find((c: any) => c.type === "text");
-      if (textBlock && textBlock.type === "text") {
-        analysis = textBlock.text;
-      } else {
+      analysis = await getChatCompletion(
+        [{ role: "user", content: prompt }],
+        "আপনি একজন অভিজ্ঞ কৃষি অর্থনীতিবিদ। ফসলের বাজার দরের গতিধারা বিশ্লেষণ করে বাংলায় সংক্ষিপ্ত ও সময়োপযোগী পরামর্শ প্রদান করুন।"
+      );
+      if (!analysis) {
         analysis = "বাজার দর বিশ্লেষণ করা যাচ্ছে না। দয়া করে পরে আবার চেষ্টা করুন।";
       }
     }

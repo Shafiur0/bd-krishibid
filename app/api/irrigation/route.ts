@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { anthropic, CHAT_MODEL, isAiMockMode } from "@/lib/anthropic";
+import { getChatCompletion, isAiMockMode } from "@/lib/anthropic";
 
 export const dynamic = "force-dynamic";
 
@@ -82,16 +82,11 @@ export async function POST(req: NextRequest) {
         recommendation = `আপনার ${cropType} জমিতে মাটির আর্দ্রতা অনেক বেশি (${moisture}%)।\n\nপরামর্শ:\n১. একেবারেই সেচ দিবেন না।\n২. জল নিষ্কাশনের ভালো ব্যবস্থা রাখুন যেন নালা পরিষ্কার থাকে ও অতিরিক্ত জল সহজেই নেমে যায়।`;
       }
     } else {
-      const response = await anthropic!.messages.create({
-        model: CHAT_MODEL,
-        max_tokens: 500,
-        messages: [{ role: "user", content: prompt }],
-      });
-
-      const textBlock = response.content?.find((c: any) => c.type === "text");
-      if (textBlock && textBlock.type === "text") {
-        recommendation = textBlock.text;
-      } else {
+      recommendation = await getChatCompletion(
+        [{ role: "user", content: prompt }],
+        "আপনি একজন দক্ষ কৃষি কর্মকর্তা। ফসল ও মাটির আর্দ্রতার ওপর ভিত্তি করে বাংলায় সংক্ষিপ্ত ও সঠিক সেচ পরামর্শ প্রদান করুন।"
+      );
+      if (!recommendation) {
         recommendation = "সেচ পরামর্শ তৈরি করা যাচ্ছে না। দয়া করে পরে আবার চেষ্টা করুন।";
       }
     }
