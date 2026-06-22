@@ -103,9 +103,30 @@ export default function LoginPage() {
 
   return (
     <div className="font-bangla px-4 py-8 max-w-md mx-auto flex flex-col justify-center min-h-[calc(100vh-100px)]">
+      {/* Inline styles for custom marquee animation */}
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(100%); }
+          100% { transform: translateX(-100%); }
+        }
+        .animate-marquee-text {
+          display: inline-block;
+          animation: marquee 12s linear infinite;
+        }
+      `}</style>
+
       <div className="bg-white rounded-3xl p-6 shadow-xl border border-emerald-50 relative overflow-hidden">
         {/* Visual brand indicator */}
         <div className="absolute top-0 left-0 w-full h-1.5 bg-emerald-500"></div>
+
+        {/* Animated Tagline Ticker */}
+        <div className="w-full overflow-hidden bg-emerald-50/50 rounded-2xl py-2.5 px-3.5 mb-5 border border-emerald-100/50 relative">
+          <div className="whitespace-nowrap text-[10px] text-emerald-800 font-extrabold animate-marquee-text">
+            {locale === "bn" 
+              ? "🌾 কৃষির উন্নয়নে স্মার্ট প্রযুক্তি — এআই ও অভিজ্ঞ কৃষিবিদের সমন্বিত সেবা" 
+              : "🌾 Bridging fields and expertise with AI diagnostics and real-time expert reviews"}
+          </div>
+        </div>
 
         <div className="text-center mb-6">
           <span className="text-4xl inline-block mb-2">🌾</span>
