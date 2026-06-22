@@ -88,8 +88,9 @@ export async function POST(req: NextRequest) {
         messages: [{ role: "user", content: prompt }],
       });
 
-      if (response.content?.[0] && response.content[0].type === "text") {
-        recommendation = response.content[0].text;
+      const textBlock = response.content?.find((c: any) => c.type === "text");
+      if (textBlock && textBlock.type === "text") {
+        recommendation = textBlock.text;
       } else {
         recommendation = "সেচ পরামর্শ তৈরি করা যাচ্ছে না। দয়া করে পরে আবার চেষ্টা করুন।";
       }

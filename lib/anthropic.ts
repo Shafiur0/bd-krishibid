@@ -164,8 +164,9 @@ export async function getVisionCompletion(
       ],
     });
 
-    if (response.content?.[0] && response.content[0].type === "text") {
-      return response.content[0].text;
+    const textBlock = response.content?.find((c: any) => c.type === "text");
+    if (textBlock && textBlock.type === "text") {
+      return textBlock.text;
     }
     return "";
   }

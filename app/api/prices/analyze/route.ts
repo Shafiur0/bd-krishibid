@@ -31,8 +31,9 @@ export async function POST(req: NextRequest) {
         messages: [{ role: "user", content: prompt }],
       });
 
-      if (response.content?.[0] && response.content[0].type === "text") {
-        analysis = response.content[0].text;
+      const textBlock = response.content?.find((c: any) => c.type === "text");
+      if (textBlock && textBlock.type === "text") {
+        analysis = textBlock.text;
       } else {
         analysis = "বাজার দর বিশ্লেষণ করা যাচ্ছে না। দয়া করে পরে আবার চেষ্টা করুন।";
       }
