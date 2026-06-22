@@ -258,7 +258,7 @@ const SEED_PRODUCTS: SeedProduct[] = [
     purity: "৯৭%",
     description: "দ্রুত বর্ধনশীল ও সুস্বাদু লাল শাক বীজ। বছরের যেকোনো সময় চাষযোগ্য এবং অত্যন্ত পুষ্টিকর।",
     description_en: "Fast-growing and tasty red amaranth seeds. Suitable for year-round cultivation and highly nutritious.",
-    image_url: "https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?w=400",
+    image_url: "/red_amaranth_seeds.png",
     availability: "in_stock"
   },
   {
