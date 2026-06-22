@@ -153,7 +153,7 @@ export default function OfficerConsultationsPage() {
                         </div>
                         <div>
                           <span className="text-gray-400 font-medium">সনাক্তকরণ নিশ্চয়তা (Confidence): </span>
-                          <span className="text-gray-800 font-bold">{(b.confidence_score ? (b.confidence_score * 100).toFixed(0) : "৯০")}%</span>
+                          <span className="text-gray-800 font-bold">{(b.confidence_score ? Number(b.confidence_score).toFixed(0) : "৯০")}%</span>
                         </div>
                       </div>
                       {b.treatment && (

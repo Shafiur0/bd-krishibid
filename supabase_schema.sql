@@ -74,6 +74,12 @@ CREATE TABLE IF NOT EXISTS agri_consultations (
   crop_image TEXT,
   disease_name TEXT,
   symptoms TEXT,
+  severity TEXT,
+  treatment TEXT,
+  ai_medicine_name TEXT,
+  ai_medicine_dosage TEXT,
+  fertilizer_needed TEXT,
+  confidence_score NUMERIC,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 

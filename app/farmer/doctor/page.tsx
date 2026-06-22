@@ -126,7 +126,7 @@ export default function CropDoctorPage() {
           aiMedicineName: result.medicine_name,
           aiMedicineDosage: result.medicine_dosage,
           fertilizerNeeded: result.fertilizer_needed,
-          confidenceScore: result.confidence_score,
+          confidenceScore: result.confidence,
         }),
       });
       

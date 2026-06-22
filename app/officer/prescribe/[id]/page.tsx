@@ -174,7 +174,7 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
                       </div>
                       <div>
                         <span className="text-gray-400 font-medium">সনাক্তকরণ নিশ্চয়তা (Confidence): </span>
-                        <span className="text-gray-800 font-bold">{(booking.confidence_score ? (booking.confidence_score * 100).toFixed(0) : "৯০")}%</span>
+                        <span className="text-gray-800 font-bold">{(booking.confidence_score ? Number(booking.confidence_score).toFixed(0) : "৯০")}%</span>
                       </div>
                     </div>
                     {booking.treatment && (
