@@ -57,61 +57,63 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Users directory */}
-      <div className="p-4 space-y-3">
+      <div className="p-4">
         {loading ? (
           <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
         ) : filtered.length > 0 ? (
-          filtered.map((u) => (
-            <div
-              key={u.id}
-              className="bg-white rounded-2xl p-4 card-shadow border border-slate-100/50 space-y-2.5"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
-                    <UserIcon size={12} />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filtered.map((u) => (
+              <div
+                key={u.id}
+                className="bg-white rounded-2xl p-4 card-shadow border border-slate-100/50 space-y-2.5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="h-6 w-6 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center">
+                      <UserIcon size={12} />
+                    </div>
+                    <span className="text-xs font-bold text-gray-800">{u.name}</span>
                   </div>
-                  <span className="text-xs font-bold text-gray-800">{u.name}</span>
+                  <span
+                    className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase ${
+                      u.role === "admin"
+                        ? "bg-purple-100 text-purple-800"
+                        : u.role === "officer"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-sky-100 text-sky-800"
+                    }`}
+                  >
+                    {u.role === "admin" ? "অ্যাডমিন" : u.role === "officer" ? "অফিসার" : "কৃষক"}
+                  </span>
                 </div>
-                <span
-                  className={`text-[9px] font-bold px-2 py-0.5 rounded uppercase ${
-                    u.role === "admin"
-                      ? "bg-purple-100 text-purple-800"
-                      : u.role === "officer"
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-sky-100 text-sky-800"
-                  }`}
-                >
-                  {u.role === "admin" ? "অ্যাডমিন" : u.role === "officer" ? "অফিসার" : "কৃষক"}
-                </span>
-              </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[10px] text-gray-500 font-semibold">
-                <div className="flex items-center gap-1">
-                  <Phone size={10} className="text-emerald-600" />
-                  <span>{u.phone}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <MapPin size={10} className="text-emerald-600" />
-                  <span>{u.district}</span>
-                </div>
-              </div>
-
-              {u.crop_types && u.crop_types.length > 0 && (
-                <div className="flex gap-1.5 items-center flex-wrap pt-1.5 border-t border-slate-50">
-                  <Tag size={10} className="text-emerald-600 shrink-0" />
-                  <span className="text-[9px] text-gray-400 font-bold">ফসলের ফোকাস:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {u.crop_types.map((crop) => (
-                      <span key={crop} className="bg-slate-50 text-slate-600 text-[8px] font-bold px-2 py-0.5 rounded">
-                        {crop}
-                      </span>
-                    ))}
+                <div className="grid grid-cols-2 gap-2 text-[10px] text-gray-500 font-semibold">
+                  <div className="flex items-center gap-1">
+                    <Phone size={10} className="text-emerald-600" />
+                    <span>{u.phone}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <MapPin size={10} className="text-emerald-600" />
+                    <span>{u.district}</span>
                   </div>
                 </div>
-              )}
-            </div>
-          ))
+
+                {u.crop_types && u.crop_types.length > 0 && (
+                  <div className="flex gap-1.5 items-center flex-wrap pt-1.5 border-t border-slate-50">
+                    <Tag size={10} className="text-emerald-600 shrink-0" />
+                    <span className="text-[9px] text-gray-400 font-bold">ফসলের ফোকাস:</span>
+                    <div className="flex flex-wrap gap-1">
+                      {u.crop_types.map((crop) => (
+                        <span key={crop} className="bg-slate-50 text-slate-600 text-[8px] font-bold px-2 py-0.5 rounded">
+                          {crop}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="text-center py-10 text-xs text-gray-400">কোনো গ্রাহক খুঁজে পাওয়া যায়নি।</div>
         )}

@@ -69,35 +69,37 @@ export default function AdminOfficersApprovalPage() {
           {loading ? (
             <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
           ) : pending.length > 0 ? (
-            pending.map((p) => (
-              <div
-                key={p.id}
-                className="bg-white rounded-3xl p-5 card-shadow border border-amber-100 flex flex-col gap-3"
-              >
-                <div className="flex gap-3">
-                  <div className="h-10 w-10 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">
-                    {p.name[0]}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {pending.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-3xl p-5 card-shadow border border-amber-100 flex flex-col gap-3"
+                >
+                  <div className="flex gap-3">
+                    <div className="h-10 w-10 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm">
+                      {p.name[0]}
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold text-gray-800 block">{p.name}</span>
+                      <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
+                        জেলা: {p.district} • বিশেষত্ব: {p.specialties.join(", ")}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-xs font-bold text-gray-800 block">{p.name}</span>
-                    <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                      জেলা: {p.district} • বিশেষত্ব: {p.specialties.join(", ")}
-                    </span>
+                  <p className="text-xs text-gray-500 leading-normal bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                    {p.bio}
+                  </p>
+                  <div className="flex gap-2 justify-end">
+                    <button
+                      onClick={() => handleVerify(p.id)}
+                      className="tap px-4 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white rounded-xl shadow-sm"
+                    >
+                      <Check size={14} className="mr-1" /> অনুমোদন করুন
+                    </button>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500 leading-normal bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                  {p.bio}
-                </p>
-                <div className="flex gap-2 justify-end">
-                  <button
-                    onClick={() => handleVerify(p.id)}
-                    className="tap px-4 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white rounded-xl shadow-sm"
-                  >
-                    <Check size={14} className="mr-1" /> অনুমোদন করুন
-                  </button>
-                </div>
-              </div>
-            ))
+              ))}
+            </div>
           ) : (
             <div className="bg-white rounded-3xl p-5 text-center text-xs text-gray-400 border border-slate-100">
               কোনো অফিসার আবেদন ঝুলে নেই।
@@ -115,22 +117,24 @@ export default function AdminOfficersApprovalPage() {
           {loading ? (
             <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
           ) : verified.length > 0 ? (
-            verified.map((p) => (
-              <div
-                key={p.id}
-                className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50 flex gap-3.5 items-center"
-              >
-                <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                  <Award size={18} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {verified.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50 flex gap-3.5 items-center"
+                >
+                  <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                    <Award size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
+                    <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
+                      জেলা: {p.district} • রেটিং: {p.rating} • সেশন: {p.total_sessions}
+                    </span>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
-                  <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                    জেলা: {p.district} • রেটিং: {p.rating} • সেশন: {p.total_sessions}
-                  </span>
-                </div>
-              </div>
-            ))
+              ))}
+            </div>
           ) : (
             <div className="bg-white rounded-3xl p-5 text-center text-xs text-gray-400 border border-slate-100">
               কোনো অনুমোদিত অফিসার নেই।

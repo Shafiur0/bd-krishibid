@@ -106,7 +106,7 @@ export default function Home() {
         <h2 className="text-lg font-bold text-emerald-900 mb-5 text-center">
           {locale === "bn" ? "প্ল্যাটফর্মের মূল সেবাসমূহ" : "Key Platform Services"}
         </h2>
-        <div className="grid grid-cols-1 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {features.map((f, i) => {
             const Icon = f.icon;
             return (
@@ -132,7 +132,7 @@ export default function Home() {
         <h2 className="text-lg font-bold text-emerald-900 mb-5 text-center">
           {locale === "bn" ? "চাষীদের অভিজ্ঞতা" : "Farmers' Success Stories"}
         </h2>
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {testimonials.map((t, i) => (
             <div key={i} className="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100/50">
               <p className="text-sm text-gray-600 italic leading-relaxed">{t.quote}</p>

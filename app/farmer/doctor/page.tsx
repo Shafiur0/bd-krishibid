@@ -344,369 +344,377 @@ export default function CropDoctorPage() {
         fallbackUrl="/farmer"
       />
 
-      <div className="space-y-5 p-4 pb-24">
-        {/* Upload card */}
-        <label className="tap flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-emerald-300 bg-white p-8 text-center text-emerald-700 card-shadow hover:bg-emerald-50/50 transition-colors">
-          <Camera size={42} className="text-emerald-600 animate-pulse" />
-          <div>
-            <span className="font-bold text-sm block text-gray-800">{t("doctor.uploadArea")}</span>
-            <span className="text-[11px] text-gray-400 mt-1 block">{t("doctor.cameraBtn")}</span>
-          </div>
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={onPick}
-            className="hidden"
-          />
-        </label>
-
-        <button
-          id="mock-upload-btn"
-          onClick={runTestUpload}
-          className="bg-emerald-100 text-emerald-800 text-[11px] font-bold py-2 px-4 rounded-2xl hover:bg-emerald-200 transition-all self-center shadow-sm border border-emerald-200 w-full"
-        >
-          🧪 টেস্ট ইমেজ লোড করুন (Load Test Image)
-        </button>
-
-        {preview && (
-          <div className="relative rounded-3xl overflow-hidden shadow-md border border-emerald-100">
-            <img
-              src={preview}
-              alt="আপলোড করা ছবি"
-              className="h-52 w-full object-cover"
-            />
-          </div>
-        )}
-
-        {/* Crop Selection */}
-        <div className="space-y-2.5 rounded-3xl bg-white p-4 card-shadow border border-emerald-50/50">
-          <label className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
-            {locale === "bn" ? "ফসলের ধরন বা ক্ষেত নির্বাচন করুন" : "Select Crop Type / Field"}
-          </label>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <select
-              value={cropType}
-              onChange={(e) => setCropType(e.target.value)}
-              className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none bg-white focus:border-emerald-500 transition-colors"
-            >
-              <option value="আলু">{locale === "bn" ? "আলু (Potato)" : "Potato"}</option>
-              <option value="ধান">{locale === "bn" ? "ধান (Rice)" : "Rice"}</option>
-              <option value="গম">{locale === "bn" ? "গম (Wheat)" : "Wheat"}</option>
-              <option value="বেগুন">{locale === "bn" ? "বেগুন (Eggplant)" : "Eggplant"}</option>
-              <option value="টমেটো">{locale === "bn" ? "টমেটো (Tomato)" : "Tomato"}</option>
-              <option value="অন্যান্য">{locale === "bn" ? "অন্যান্য (Custom)" : "Custom"}</option>
-            </select>
-            {cropType === "অন্যান্য" && (
-              <input
-                type="text"
-                value={customCropName}
-                onChange={(e) => setCustomCropName(e.target.value)}
-                placeholder={locale === "bn" ? "ক্ষেত বা ফসলের নাম লিখুন" : "Enter field/crop name"}
-                className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-emerald-500 transition-colors"
-              />
-            )}
-          </div>
-        </div>
-
-        {/* Symptoms / Voice helper */}
-        <div className="space-y-2.5 rounded-3xl bg-white p-4 card-shadow border border-emerald-50/50">
-          <label className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
-            {t("doctor.symptomsLabel")}
-          </label>
-          <div className="flex items-start gap-2.5">
-            <VoiceButton
-              onResult={(t) => {
-                setVoiceNote("");
-                setSymptoms((s) => (s ? `${s} ${t}` : t));
-              }}
-              onError={(msg) => msg && setVoiceNote(msg)}
-            />
-            <textarea
-              value={symptoms}
-              onChange={(e) => setSymptoms(e.target.value)}
-              rows={2}
-              placeholder={locale === "bn" ? "যেমন: পাতার গোড়ায় হলুদ দাগ..." : "e.g., Yellow spots at leaf base..."}
-              className="flex-1 resize-none rounded-2xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-emerald-500 transition-colors"
-            />
-          </div>
-          {voiceNote && (
-            <p className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
-              🎤 {voiceNote}
-            </p>
-          )}
-        </div>
-
-        {errorMsg && (
-          <div className="bg-rose-50 text-rose-700 px-4 py-2.5 rounded-2xl text-xs font-semibold border border-rose-100">
-            ⚠️ {errorMsg}
-          </div>
-        )}
-
-        <button
-          onClick={diagnose}
-          disabled={loading}
-          className="tap flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700 active:scale-95 transition-all disabled:opacity-50"
-        >
-          <Send size={16} />
-          <span>{t("doctor.diagnoseBtn")}</span>
-        </button>
-
-        {loading && (
-          <div className="flex items-center justify-center gap-2 rounded-3xl bg-white p-6 text-emerald-700 card-shadow border border-emerald-50">
-            <Loader2 className="animate-spin text-emerald-600" />
-            <span className="text-sm font-semibold">{t("doctor.analyzing")}</span>
-          </div>
-        )}
-
-        {/* Diagnosis Results Card */}
-        {result && (
-          <div className="space-y-4 rounded-3xl bg-white p-5 card-shadow border border-emerald-50">
-            <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-4">
+      <div className="p-4 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          {/* Left Column: Diagnostics Input */}
+          <div className="space-y-5">
+            {/* Upload card */}
+            <label className="tap flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-emerald-300 bg-white p-8 text-center text-emerald-700 card-shadow hover:bg-emerald-50/50 transition-colors">
+              <Camera size={42} className="text-emerald-600 animate-pulse" />
               <div>
-                <h2 className="text-md font-bold text-gray-800 leading-tight">
-                  {result.disease_name}
-                </h2>
-                <span
-                  className={`mt-2 inline-block rounded-full px-3 py-0.5 text-[10px] font-bold border ${
-                    sevColor[result.severity as "mild" | "moderate" | "severe"] || "bg-gray-100 text-gray-700"
-                  }`}
-                >
-                  {t("doctor.severity")}: {sevLabels[result.severity as "mild" | "moderate" | "severe"] || result.severity}
-                </span>
+                <span className="font-bold text-sm block text-gray-800">{t("doctor.uploadArea")}</span>
+                <span className="text-[11px] text-gray-400 mt-1 block">{t("doctor.cameraBtn")}</span>
               </div>
-              <div className="text-center bg-emerald-50 px-3 py-1.5 rounded-2xl border border-emerald-100">
-                <div className="text-xl font-bold text-emerald-700">
-                  {result.confidence}%
-                </div>
-                <div className="text-[9px] text-emerald-600 font-semibold">{t("doctor.confidence")}</div>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={onPick}
+                className="hidden"
+              />
+            </label>
+
+            <button
+              id="mock-upload-btn"
+              onClick={runTestUpload}
+              className="bg-emerald-100 text-emerald-800 text-[11px] font-bold py-2 px-4 rounded-2xl hover:bg-emerald-200 transition-all self-center shadow-sm border border-emerald-200 w-full"
+            >
+              🧪 টেস্ট ইমেজ লোড করুন (Load Test Image)
+            </button>
+
+            {preview && (
+              <div className="relative rounded-3xl overflow-hidden shadow-md border border-emerald-100">
+                <img
+                  src={preview}
+                  alt="আপলোড করা ছবি"
+                  className="h-52 w-full object-cover"
+                />
+              </div>
+            )}
+
+            {/* Crop Selection */}
+            <div className="space-y-2.5 rounded-3xl bg-white p-4 card-shadow border border-emerald-50/50">
+              <label className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
+                {locale === "bn" ? "ফসলের ধরন বা ক্ষেত নির্বাচন করুন" : "Select Crop Type / Field"}
+              </label>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <select
+                  value={cropType}
+                  onChange={(e) => setCropType(e.target.value)}
+                  className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none bg-white focus:border-emerald-500 transition-colors"
+                >
+                  <option value="আলু">{locale === "bn" ? "আলু (Potato)" : "Potato"}</option>
+                  <option value="ধান">{locale === "bn" ? "ধান (Rice)" : "Rice"}</option>
+                  <option value="গম">{locale === "bn" ? "গম (Wheat)" : "Wheat"}</option>
+                  <option value="বেগুন">{locale === "bn" ? "বেগুন (Eggplant)" : "Eggplant"}</option>
+                  <option value="টমেটো">{locale === "bn" ? "টমেটো (Tomato)" : "Tomato"}</option>
+                  <option value="অন্যান্য">{locale === "bn" ? "অন্যান্য (Custom)" : "Custom"}</option>
+                </select>
+                {cropType === "অন্যান্য" && (
+                  <input
+                    type="text"
+                    value={customCropName}
+                    onChange={(e) => setCustomCropName(e.target.value)}
+                    placeholder={locale === "bn" ? "ক্ষেত বা ফসলের নাম লিখুন" : "Enter field/crop name"}
+                    className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-emerald-500 transition-colors"
+                  />
+                )}
               </div>
             </div>
 
-            {/* Real-time Crop Health Trend Comparison Diagram */}
-            {comparisonText && (
-              <div className={`p-4 rounded-2xl border flex flex-col gap-1.5 shadow-sm ${comparisonColor}`}>
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <span>{comparisonIcon}</span>
-                  <span>{comparisonText}</span>
-                </div>
-                {prevSeverityText && (
-                  <div className="text-[10px] text-gray-500 font-semibold leading-normal">
-                    {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels[result.severity as "mild" | "moderate" | "severe"]}` : `Current: ${result.severity}`}
-                  </div>
-                )}
+            {/* Symptoms / Voice helper */}
+            <div className="space-y-2.5 rounded-3xl bg-white p-4 card-shadow border border-emerald-50/50">
+              <label className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
+                {t("doctor.symptomsLabel")}
+              </label>
+              <div className="flex items-start gap-2.5">
+                <VoiceButton
+                  onResult={(t) => {
+                    setVoiceNote("");
+                    setSymptoms((s) => (s ? `${s} ${t}` : t));
+                  }}
+                  onError={(msg) => msg && setVoiceNote(msg)}
+                />
+                <textarea
+                  value={symptoms}
+                  onChange={(e) => setSymptoms(e.target.value)}
+                  rows={2}
+                  placeholder={locale === "bn" ? "যেমন: পাতার গোড়ায় হলুদ দাগ..." : "e.g., Yellow spots at leaf base..."}
+                  className="flex-1 resize-none rounded-2xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-emerald-500 transition-colors"
+                />
+              </div>
+              {voiceNote && (
+                <p className="rounded-xl bg-amber-50 px-3 py-1.5 text-xs text-amber-800">
+                  🎤 {voiceNote}
+                </p>
+              )}
+            </div>
+
+            {errorMsg && (
+              <div className="bg-rose-50 text-rose-700 px-4 py-2.5 rounded-2xl text-xs font-semibold border border-rose-100">
+                ⚠️ {errorMsg}
               </div>
             )}
 
-            {/* Warning if confidence score is low (<70%) */}
-            {result.confidence < 70 && (
-              <div className="bg-amber-50 rounded-2xl p-3.5 border border-amber-100 flex items-start gap-2.5 text-amber-900">
-                <AlertTriangle size={18} className="shrink-0 text-amber-600 mt-0.5" />
-                <div className="text-xs">
-                  <span className="font-bold block">
-                    {locale === "bn" ? "নিশ্চয়তা কম!" : "Low confidence!"}
+            <button
+              onClick={diagnose}
+              disabled={loading}
+              className="tap flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-sm font-bold text-white shadow-md hover:bg-emerald-700 active:scale-95 transition-all disabled:opacity-50"
+            >
+              <Send size={16} />
+              <span>{t("doctor.diagnoseBtn")}</span>
+            </button>
+
+            {loading && (
+              <div className="flex items-center justify-center gap-2 rounded-3xl bg-white p-6 text-emerald-700 card-shadow border border-emerald-50">
+                <Loader2 className="animate-spin text-emerald-600" />
+                <span className="text-sm font-semibold">{t("doctor.analyzing")}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Results & Chat */}
+          <div className="space-y-5">
+            {/* Diagnosis Results Card */}
+            {result && (
+              <div className="space-y-4 rounded-3xl bg-white p-5 card-shadow border border-emerald-50">
+                <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-4">
+                  <div>
+                    <h2 className="text-md font-bold text-gray-800 leading-tight">
+                      {result.disease_name}
+                    </h2>
+                    <span
+                      className={`mt-2 inline-block rounded-full px-3 py-0.5 text-[10px] font-bold border ${
+                        sevColor[result.severity as "mild" | "moderate" | "severe"] || "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {t("doctor.severity")}: {sevLabels[result.severity as "mild" | "moderate" | "severe"] || result.severity}
+                    </span>
+                  </div>
+                  <div className="text-center bg-emerald-50 px-3 py-1.5 rounded-2xl border border-emerald-100">
+                    <div className="text-xl font-bold text-emerald-700">
+                      {result.confidence}%
+                    </div>
+                    <div className="text-[9px] text-emerald-600 font-semibold">{t("doctor.confidence")}</div>
+                  </div>
+                </div>
+
+                {/* Real-time Crop Health Trend Comparison Diagram */}
+                {comparisonText && (
+                  <div className={`p-4 rounded-2xl border flex flex-col gap-1.5 shadow-sm ${comparisonColor}`}>
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <span>{comparisonIcon}</span>
+                      <span>{comparisonText}</span>
+                    </div>
+                    {prevSeverityText && (
+                      <div className="text-[10px] text-gray-500 font-semibold leading-normal">
+                        {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels[result.severity as "mild" | "moderate" | "severe"]}` : `Current: ${result.severity}`}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Warning if confidence score is low (<70%) */}
+                {result.confidence < 70 && (
+                  <div className="bg-amber-50 rounded-2xl p-3.5 border border-amber-100 flex items-start gap-2.5 text-amber-900">
+                    <AlertTriangle size={18} className="shrink-0 text-amber-600 mt-0.5" />
+                    <div className="text-xs">
+                      <span className="font-bold block">
+                        {locale === "bn" ? "নিশ্চয়তা কম!" : "Low confidence!"}
+                      </span>
+                      <span className="mt-0.5 block leading-relaxed text-amber-800">
+                        {locale === "bn"
+                          ? "রোগ নির্ণয়ের নিশ্চয়তা ৭০% এর নিচে। আমরা সঠিক পরামর্শের জন্য একজন বিশেষজ্ঞ কৃষি অফিসারের সাথে সরাসরি যোগাযোগের পরামর্শ দিচ্ছি।"
+                          : "Analysis is under 70% certain. We recommend contacting an expert officer."}
+                      </span>
+                      <button
+                        onClick={() => router.push("/farmer/consult")}
+                        className="tap mt-2 flex items-center justify-center gap-1.5 px-3 py-1 bg-amber-600 text-white rounded-xl font-bold text-xs shadow hover:bg-amber-700"
+                      >
+                        <Calendar size={13} />
+                        <span>{t("doctor.bookOfficerBtn")}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <h3 className="mb-2 text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                    {t("doctor.treatment")}
+                  </h3>
+                  <ul className="space-y-1.5 text-xs text-gray-600 leading-relaxed pl-1">
+                    {result.treatment.split("\n").map((stepStr: string, i: number) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="h-4 w-4 shrink-0 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[9px] font-bold mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span>{stepStr.replace(/^\d+[\.\s]*/, "")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Medicine suggestions */}
+                {(result.medicine_name || products.length > 0) && (
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold text-emerald-800 uppercase tracking-wider">
+                      {t("doctor.medicine")}
+                    </h3>
+                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5 space-y-3">
+                      <div className="flex gap-2 items-start">
+                        <ShieldCheck className="text-emerald-700 shrink-0 mt-0.5" size={16} />
+                        <div>
+                          <span className="font-bold text-xs text-gray-800 block">
+                            {result.medicine_name}
+                          </span>
+                          <span className="text-[10px] text-gray-500 mt-0.5 block leading-relaxed">
+                            {result.medicine_dosage} {result.fertilizer_needed && `• ${result.fertilizer_needed}`}
+                          </span>
+                        </div>
+                      </div>
+
+                      {products.length > 0 && products.map((p) => (
+                        <a
+                          key={p.name}
+                          href={p.buyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tap flex items-center justify-between gap-3 bg-white hover:bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-1.5"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold text-[11px] text-gray-700 truncate block">{p.name}</span>
+                            <span className="text-[9px] text-gray-400 block">{p.type} • {p.dose}</span>
+                          </div>
+                          <span className="flex items-center gap-1 bg-emerald-600 text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm">
+                            <ShoppingCart size={11} />
+                            <span>{locale === "bn" ? "কিনুন" : "Buy"}</span>
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={() =>
+                    speak(
+                      `${result.disease_name}। সমাধান: ${result.treatment}`
+                    )
+                  }
+                  className="tap flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                >
+                  <Volume2 size={16} />
+                  <span>{locale === "bn" ? "ফলাফল শুনুন" : "Listen Result"}</span>
+                </button>
+
+                {/* Send to Professional Human Agri Doctor with QR Payment */}
+                <div className="border-t border-slate-100 pt-4 mt-3 space-y-2.5">
+                  <span className="text-xs font-bold text-gray-700 block">
+                    {locale === "bn" ? "👨‍⚕️ পেশাদার কৃষি কর্মকর্তার মতামত নিন" : "👨‍⚕️ Get Human Expert Doctor Review"}
                   </span>
-                  <span className="mt-0.5 block leading-relaxed text-amber-800">
+                  <p className="text-[11px] text-gray-500 leading-normal">
                     {locale === "bn"
-                      ? "রোগ নির্ণয়ের নিশ্চয়তা ৭০% এর নিচে। আমরা সঠিক পরামর্শের জন্য একজন বিশেষজ্ঞ কৃষি অফিসারের সাথে সরাসরি যোগাযোগের পরামর্শ দিচ্ছি।"
-                      : "Analysis is under 70% certain. We recommend contacting an expert officer."}
-                  </span>
+                      ? "আপনার এই রোগ নির্ণয়ের বিবরণ ও আক্রান্ত পাতার ছবি সরাসরি আমাদের বিশেষজ্ঞ কৃষি অফিসারের কাছে রিভিউ ও প্রেসক্রিপশনের জন্য পাঠান। ফি মাত্র ২০ টাকা।"
+                      : "Send your leaf photo and diagnosis details to our expert agricultural officer for detailed review and prescription. Fee is only 20 Taka."}
+                  </p>
+                  
                   <button
-                    onClick={() => router.push("/farmer/consult")}
-                    className="tap mt-2 flex items-center justify-center gap-1.5 px-3 py-1 bg-amber-600 text-white rounded-xl font-bold text-xs shadow hover:bg-amber-700"
+                    onClick={() => setShowQrModal(true)}
+                    className="tap flex w-full items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 text-xs shadow-sm transition-all"
                   >
-                    <Calendar size={13} />
-                    <span>{t("doctor.bookOfficerBtn")}</span>
+                    <span>💳 {locale === "bn" ? "অফিসারকে পাঠান (কিউআর পেমেন্ট)" : "Send to Officer (QR Pay)"}</span>
                   </button>
                 </div>
               </div>
             )}
 
-            <div>
-              <h3 className="mb-2 text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                {t("doctor.treatment")}
-              </h3>
-              <ul className="space-y-1.5 text-xs text-gray-600 leading-relaxed pl-1">
-                {result.treatment.split("\n").map((stepStr: string, i: number) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="h-4 w-4 shrink-0 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[9px] font-bold mt-0.5">
-                      {i + 1}
-                    </span>
-                    <span>{stepStr.replace(/^\d+[\.\s]*/, "")}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* Follow-up chat UI */}
+            {result && chatMessages.length > 0 && (
+              <div className="space-y-4 rounded-3xl bg-white p-5 card-shadow border border-emerald-50">
+                <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
+                  <MessageSquare className="text-emerald-700 animate-bounce" size={18} />
+                  <h2 className="text-sm font-bold text-gray-800">
+                    {locale === "bn" ? t("doctor.chatTitle") : "Discuss this disease"}
+                  </h2>
+                </div>
 
-            {/* Medicine suggestions */}
-            {(result.medicine_name || products.length > 0) && (
-              <div>
-                <h3 className="mb-2 text-xs font-bold text-emerald-800 uppercase tracking-wider">
-                  {t("doctor.medicine")}
-                </h3>
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50/50 p-3.5 space-y-3">
-                  <div className="flex gap-2 items-start">
-                    <ShieldCheck className="text-emerald-700 shrink-0 mt-0.5" size={16} />
-                    <div>
-                      <span className="font-bold text-xs text-gray-800 block">
-                        {result.medicine_name}
-                      </span>
-                      <span className="text-[10px] text-gray-500 mt-0.5 block leading-relaxed">
-                        {result.medicine_dosage} {result.fertilizer_needed && `• ${result.fertilizer_needed}`}
-                      </span>
-                    </div>
-                  </div>
-
-                  {products.length > 0 && products.map((p) => (
-                    <a
-                      key={p.name}
-                      href={p.buyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tap flex items-center justify-between gap-3 bg-white hover:bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-1.5"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-bold text-[11px] text-gray-700 truncate block">{p.name}</span>
-                        <span className="text-[9px] text-gray-400 block">{p.type} • {p.dose}</span>
+                {/* Chat Messages Log */}
+                <div className="max-h-60 overflow-y-auto space-y-3 pr-1 no-scrollbar flex flex-col">
+                  {chatMessages.map((m, idx) => (
+                    <div key={idx} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                      <div
+                        className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs shadow-sm ${
+                          m.role === "user"
+                            ? "bg-slate-100 text-gray-800 rounded-tr-none border border-slate-200"
+                            : "bg-emerald-50 text-emerald-800 rounded-tl-none border border-emerald-100"
+                        }`}
+                      >
+                        <p className="leading-relaxed whitespace-pre-line font-medium">{m.content}</p>
+                        <div className="mt-1 flex items-center justify-between gap-3 text-[9px]">
+                          <span className="text-gray-400">{m.timestamp}</span>
+                          {m.role === "assistant" && (
+                            <button
+                              onClick={() => speak(m.content)}
+                              className="flex items-center justify-center p-1 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors"
+                            >
+                              <Volume2 size={11} />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <span className="flex items-center gap-1 bg-emerald-600 text-white rounded-lg px-2.5 py-1 text-[10px] font-bold shadow-sm">
-                        <ShoppingCart size={11} />
-                        <span>{locale === "bn" ? "কিনুন" : "Buy"}</span>
-                      </span>
-                    </a>
+                    </div>
                   ))}
+
+                  {chatLoading && (
+                    <div className="flex justify-start animate-pulse">
+                      <div className="bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce"></span>
+                        <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce delay-100"></span>
+                        <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce delay-200"></span>
+                      </div>
+                    </div>
+                  )}
+
+                  {chatError && (
+                    <div className="bg-rose-50 text-rose-700 p-2.5 rounded-xl text-center text-[11px] font-semibold border border-rose-100">
+                      ⚠️ {chatError}
+                    </div>
+                  )}
+                </div>
+
+                {/* Chat Input Panel */}
+                <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
+                  <VoiceButton
+                    onResult={(t) => handleSendChatMessage(t)}
+                    onError={(msg) => setChatError(msg)}
+                  />
+
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendChatMessage();
+                    }}
+                    className="flex-1 flex gap-2"
+                  >
+                    <input
+                      type="text"
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      placeholder={locale === "bn" ? t("doctor.chatPlaceholder") : "Ask about the medicine, prevention steps, etc..."}
+                      className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none focus:border-emerald-500 transition-colors"
+                    />
+                    <button
+                      type="submit"
+                      disabled={chatLoading || !chatInput.trim()}
+                      className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white disabled:opacity-40 active:scale-95 hover:bg-emerald-700 shadow transition-all"
+                    >
+                      <Send size={12} />
+                    </button>
+                  </form>
                 </div>
               </div>
             )}
 
-            <button
-              onClick={() =>
-                speak(
-                  `${result.disease_name}। সমাধান: ${result.treatment}`
-                )
-              }
-              className="tap flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
-            >
-              <Volume2 size={16} />
-              <span>{locale === "bn" ? "ফলাফল শুনুন" : "Listen Result"}</span>
-            </button>
-
-            {/* Send to Professional Human Agri Doctor with QR Payment */}
-            <div className="border-t border-slate-100 pt-4 mt-3 space-y-2.5">
-              <span className="text-xs font-bold text-gray-700 block">
-                {locale === "bn" ? "👨‍⚕️ পেশাদার কৃষি কর্মকর্তার মতামত নিন" : "👨‍⚕️ Get Human Expert Doctor Review"}
-              </span>
-              <p className="text-[11px] text-gray-500 leading-normal">
-                {locale === "bn"
-                  ? "আপনার এই রোগ নির্ণয়ের বিবরণ ও আক্রান্ত পাতার ছবি সরাসরি আমাদের বিশেষজ্ঞ কৃষি অফিসারের কাছে রিভিউ ও প্রেসক্রিপশনের জন্য পাঠান। ফি মাত্র ২০ টাকা।"
-                  : "Send your leaf photo and diagnosis details to our expert agricultural officer for detailed review and prescription. Fee is only 20 Taka."}
-              </p>
-              
-              <button
-                onClick={() => setShowQrModal(true)}
-                className="tap flex w-full items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 text-xs shadow-sm transition-all"
-              >
-                <span>💳 {locale === "bn" ? "অফিসারকে পাঠান (কিউআর পেমেন্ট)" : "Send to Officer (QR Pay)"}</span>
-              </button>
-            </div>
+            {/* Officer review success banner */}
+            {officerSuccessMsg && (
+              <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-emerald-800 text-xs font-semibold flex items-start gap-2 animate-in fade-in">
+                <CheckCircle size={16} className="text-emerald-700 shrink-0 mt-0.5" />
+                <span>{officerSuccessMsg}</span>
+              </div>
+            )}
           </div>
-        )}
-
-        {/* Follow-up chat UI */}
-        {result && chatMessages.length > 0 && (
-          <div className="space-y-4 rounded-3xl bg-white p-5 card-shadow border border-emerald-50">
-            <div className="flex items-center gap-2 border-b border-gray-100 pb-3">
-              <MessageSquare className="text-emerald-700 animate-bounce" size={18} />
-              <h2 className="text-sm font-bold text-gray-800">
-                {locale === "bn" ? t("doctor.chatTitle") : "Discuss this disease"}
-              </h2>
-            </div>
-
-            {/* Chat Messages Log */}
-            <div className="max-h-60 overflow-y-auto space-y-3 pr-1 no-scrollbar flex flex-col">
-              {chatMessages.map((m, idx) => (
-                <div key={idx} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs shadow-sm ${
-                      m.role === "user"
-                        ? "bg-slate-100 text-gray-800 rounded-tr-none border border-slate-200"
-                        : "bg-emerald-50 text-emerald-800 rounded-tl-none border border-emerald-100"
-                    }`}
-                  >
-                    <p className="leading-relaxed whitespace-pre-line font-medium">{m.content}</p>
-                    <div className="mt-1 flex items-center justify-between gap-3 text-[9px]">
-                      <span className="text-gray-400">{m.timestamp}</span>
-                      {m.role === "assistant" && (
-                        <button
-                          onClick={() => speak(m.content)}
-                          className="flex items-center justify-center p-1 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors"
-                        >
-                          <Volume2 size={11} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {chatLoading && (
-                <div className="flex justify-start animate-pulse">
-                  <div className="bg-emerald-50 border border-emerald-100 text-emerald-800 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-sm flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce"></span>
-                    <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce delay-100"></span>
-                    <span className="h-1.5 w-1.5 bg-emerald-600 rounded-full animate-bounce delay-200"></span>
-                  </div>
-                </div>
-              )}
-
-              {chatError && (
-                <div className="bg-rose-50 text-rose-700 p-2.5 rounded-xl text-center text-[11px] font-semibold border border-rose-100">
-                  ⚠️ {chatError}
-                </div>
-              )}
-            </div>
-
-            {/* Chat Input Panel */}
-            <div className="flex items-center gap-2 pt-2 border-t border-gray-100">
-              <VoiceButton
-                onResult={(t) => handleSendChatMessage(t)}
-                onError={(msg) => setChatError(msg)}
-              />
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendChatMessage();
-                }}
-                className="flex-1 flex gap-2"
-              >
-                <input
-                  type="text"
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder={locale === "bn" ? t("doctor.chatPlaceholder") : "Ask about the medicine, prevention steps, etc..."}
-                  className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs outline-none focus:border-emerald-500 transition-colors"
-                />
-                <button
-                  type="submit"
-                  disabled={chatLoading || !chatInput.trim()}
-                  className="tap flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white disabled:opacity-40 active:scale-95 hover:bg-emerald-700 shadow transition-all"
-                >
-                  <Send size={12} />
-                </button>
-              </form>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Officer review success banner */}
-      {officerSuccessMsg && (
-        <div className="mx-4 mb-24 p-4 bg-emerald-50 border border-emerald-100 rounded-2xl text-emerald-800 text-xs font-semibold flex items-start gap-2 animate-in fade-in">
-          <CheckCircle size={16} className="text-emerald-700 shrink-0 mt-0.5" />
-          <span>{officerSuccessMsg}</span>
         </div>
-      )}
+      </div>
 
       {/* QR Code Scan and Pay Modal */}
       {showQrModal && (

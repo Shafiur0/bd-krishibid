@@ -55,7 +55,7 @@ export default function AdminDashboard() {
       </section>
 
       {/* Analytics matrix */}
-      <section className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-white rounded-2xl p-4 card-shadow border border-emerald-50/50">
           <Users className="text-slate-500 mb-1" size={24} />
           <div className="text-xl font-bold text-gray-800">
@@ -92,7 +92,7 @@ export default function AdminDashboard() {
       {/* Admin Modules Links */}
       <section className="space-y-3">
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider block">সিস্টেম মডিউলসমূহ</h3>
-        <div className="space-y-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Link
             href="/admin/users"
             className="tap flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl card-shadow hover-scale text-left"

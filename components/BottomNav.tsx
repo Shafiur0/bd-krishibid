@@ -38,7 +38,7 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-emerald-100 bg-white shadow-[0_-4px_16px_rgba(29,158,117,0.08)]">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-emerald-100 bg-white shadow-[0_-4px_16px_rgba(29,158,117,0.08)]">
       <div className="max-w-6xl mx-auto grid text-center" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map(({ href, label, icon: Icon }) => {
           // Match active route by exact prefix or absolute match

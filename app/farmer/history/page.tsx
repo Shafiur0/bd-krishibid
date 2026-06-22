@@ -284,56 +284,58 @@ export default function HistoryPage() {
                 </div>
               )}
 
-              {filteredDiagnoses.map((diag) => (
-                <div
-                  key={diag.id}
-                  className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50/50 flex gap-4"
-                >
-                  {diag.image_url && (
-                    <img
-                      src={diag.image_url}
-                      alt={diag.disease_name}
-                      className="h-20 w-20 rounded-2xl object-cover shrink-0 border border-emerald-50"
-                    />
-                  )}
-                  <div className="flex-1 space-y-1.5 min-w-0">
-                    <div className="flex justify-between items-start gap-1">
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <h4 className="text-sm font-bold text-gray-800 leading-tight truncate">{diag.disease_name}</h4>
-                        {diag.crop_name && (
-                          <span className="text-[9px] bg-slate-50 text-emerald-800 font-semibold px-2 py-0.5 rounded border border-emerald-50 w-fit">
-                            🌱 {diag.crop_name}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {filteredDiagnoses.map((diag) => (
+                  <div
+                    key={diag.id}
+                    className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50/50 flex gap-4"
+                  >
+                    {diag.image_url && (
+                      <img
+                        src={diag.image_url}
+                        alt={diag.disease_name}
+                        className="h-20 w-20 rounded-2xl object-cover shrink-0 border border-emerald-50"
+                      />
+                    )}
+                    <div className="flex-1 space-y-1.5 min-w-0">
+                      <div className="flex justify-between items-start gap-1">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <h4 className="text-sm font-bold text-gray-800 leading-tight truncate">{diag.disease_name}</h4>
+                          {diag.crop_name && (
+                            <span className="text-[9px] bg-slate-50 text-emerald-800 font-semibold px-2 py-0.5 rounded border border-emerald-50 w-fit">
+                              🌱 {diag.crop_name}
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                            statusColor[diag.severity] || "bg-gray-100 text-gray-700"
+                          }`}
+                        >
+                          {diag.severity === "severe" ? "তীব্র" : diag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">{diag.treatment_text}</p>
+
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-50">
+                        <span className="text-[9px] text-gray-400">
+                          {new Date(diag.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                          })}
+                        </span>
+                        {diag.medicine_name && (
+                          <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                            💊 {diag.medicine_name}
                           </span>
                         )}
                       </div>
-                      <span
-                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
-                          sevColor[diag.severity] || "bg-gray-100 text-gray-700"
-                        }`}
-                      >
-                        {diag.severity === "severe" ? "তীব্র" : diag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">{diag.treatment_text}</p>
-
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-50">
-                      <span className="text-[9px] text-gray-400">
-                        {new Date(diag.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </span>
-                      {diag.medicine_name && (
-                        <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
-                          💊 {diag.medicine_name}
-                        </span>
-                      )}
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </>
           ) : (
             <div className="text-center py-10 text-xs text-gray-400">
@@ -341,96 +343,98 @@ export default function HistoryPage() {
             </div>
           )
         ) : bookings.length > 0 ? (
-          bookings.map((booking) => {
-            const p = prescriptions[booking.id];
-            return (
-              <div
-                key={booking.id}
-                className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3.5"
-              >
-                <div className="flex justify-between items-start border-b border-slate-50 pb-2.5">
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-800 leading-tight">{booking.officer_name}</h4>
-                    <p className="text-[10px] text-gray-400 font-semibold mt-1">
-                      সময়: {booking.slot_time}
-                    </p>
-                  </div>
-                  <span
-                    className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border ${
-                      statusColor[booking.status] || "bg-gray-100 text-gray-700"
-                    }`}
-                  >
-                    {statusLabels[booking.status] || booking.status}
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-gray-500">পেমেন্ট রেফারেন্স</span>
-                  <span className="font-mono text-gray-700 font-bold">{booking.payment_ref || "N/A"}</span>
-                </div>
-
-                {/* Prescription details if available */}
-                {p ? (
-                  <div className="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100 space-y-2.5">
-                    <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
-                      <Clipboard size={12} />
-                      <span>প্রেসক্রিপশন ও নির্দেশনা</span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {bookings.map((booking) => {
+              const p = prescriptions[booking.id];
+              return (
+                <div
+                  key={booking.id}
+                  className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3.5"
+                >
+                  <div className="flex justify-between items-start border-b border-slate-50 pb-2.5">
+                    <div>
+                      <h4 className="text-sm font-bold text-gray-800 leading-tight">{booking.officer_name}</h4>
+                      <p className="text-[10px] text-gray-400 font-semibold mt-1">
+                        সময়: {booking.slot_time}
+                      </p>
+                    </div>
+                    <span
+                      className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full border ${
+                        statusColor[booking.status] || "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {statusLabels[booking.status] || booking.status}
                     </span>
-                    <div className="text-xs space-y-1.5 font-semibold text-gray-700">
-                      <div className="flex gap-1.5 items-start">
-                        <span className="text-emerald-700">ওষুধ:</span>
-                        <span>{p.medicine_name}</span>
-                      </div>
-                      <div className="flex gap-1.5 items-start">
-                        <span className="text-emerald-700">মাত্রা:</span>
-                        <span>{p.dosage}</span>
-                      </div>
-                      {p.notes && (
-                        <div className="flex gap-1.5 items-start pt-1 border-t border-emerald-100/50">
-                          <span className="text-emerald-700">পরামর্শ:</span>
-                          <span className="font-normal text-gray-600">{p.notes}</span>
-                        </div>
-                      )}
-                      {p.created_at && (
-                        <div className="text-[9px] text-gray-400 font-bold pt-1.5 border-t border-emerald-100/30 text-right">
-                          {locale === "bn" ? "প্রদানের তারিখ: " : "Prescribed on: "}
-                          {new Date(p.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: true,
-                          })}
-                        </div>
-                      )}
-                    </div>
-
-                    {p.product_url && (
-                      <a
-                        href={p.product_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="tap flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-bold shadow-sm w-full"
-                      >
-                        <ShoppingCart size={12} />
-                        <span>ওষুধটি সরাসরি কিনুন</span>
-                      </a>
-                    )}
                   </div>
-                ) : (
-                  booking.status === "paid" && (
-                    <div className="bg-amber-50/50 rounded-2xl p-3 border border-amber-100 text-amber-800 text-[10px] leading-relaxed flex gap-1.5 items-start">
-                      <HelpCircle size={14} className="shrink-0 mt-0.5 text-amber-600" />
-                      <span>
-                        স্লট সময়ে কৃষি কর্মকর্তা কল করবেন। কথা বলা সম্পন্ন হলে এখানে তিনি প্রেসক্রিপশন প্রদান করবেন।
+
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-gray-500">পেমেন্ট রেফারেন্স</span>
+                    <span className="font-mono text-gray-700 font-bold">{booking.payment_ref || "N/A"}</span>
+                  </div>
+
+                  {/* Prescription details if available */}
+                  {p ? (
+                    <div className="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100 space-y-2.5">
+                      <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
+                        <Clipboard size={12} />
+                        <span>প্রেসক্রিপশন ও নির্দেশনা</span>
                       </span>
+                      <div className="text-xs space-y-1.5 font-semibold text-gray-700">
+                        <div className="flex gap-1.5 items-start">
+                          <span className="text-emerald-700">ওষুধ:</span>
+                          <span>{p.medicine_name}</span>
+                        </div>
+                        <div className="flex gap-1.5 items-start">
+                          <span className="text-emerald-700">মাত্রা:</span>
+                          <span>{p.dosage}</span>
+                        </div>
+                        {p.notes && (
+                          <div className="flex gap-1.5 items-start pt-1 border-t border-emerald-100/50">
+                            <span className="text-emerald-700">পরামর্শ:</span>
+                            <span className="font-normal text-gray-600">{p.notes}</span>
+                          </div>
+                        )}
+                        {p.created_at && (
+                          <div className="text-[9px] text-gray-400 font-bold pt-1.5 border-t border-emerald-100/30 text-right">
+                            {locale === "bn" ? "প্রদানের তারিখ: " : "Prescribed on: "}
+                            {new Date(p.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              hour12: true,
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {p.product_url && (
+                        <a
+                          href={p.product_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tap flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-bold shadow-sm w-full"
+                        >
+                          <ShoppingCart size={12} />
+                          <span>ওষুধটি সরাসরি কিনুন</span>
+                        </a>
+                      )}
                     </div>
-                  )
-                )}
-              </div>
-            );
-          })
+                  ) : (
+                    booking.status === "paid" && (
+                      <div className="bg-amber-50/50 rounded-2xl p-3 border border-amber-100 text-amber-800 text-[10px] leading-relaxed flex gap-1.5 items-start">
+                        <HelpCircle size={14} className="shrink-0 mt-0.5 text-amber-600" />
+                        <span>
+                          স্লট সময়ে কৃষি কর্মকর্তা কল করবেন। কথা বলা সম্পন্ন হলে এখানে তিনি প্রেসক্রিপশন প্রদান করবেন।
+                        </span>
+                      </div>
+                    )
+                  )}
+                </div>
+              );
+            })}
+          </div>
         ) : (
           <div className="text-center py-10 text-xs text-gray-400">
             {locale === "bn" ? "কোন বুকিংয়ের ইতিহাস নেই।" : "No bookings recorded yet."}

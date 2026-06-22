@@ -139,155 +139,195 @@ export default function AgriGptPage() {
   };
 
   return (
-    <div className="font-bangla relative flex flex-col h-[calc(100vh-125px)] bg-slate-50">
-      {/* Sidebar Drawer */}
-      {sidebarOpen && (
-        <div className="absolute inset-0 z-50 bg-black/40 flex justify-start">
-          <div className="w-64 bg-white h-full p-4 flex flex-col shadow-xl animate-in slide-in-from-left duration-200">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-sm font-bold text-gray-800">{t("chat.historySidebar")}</h3>
-              <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
-                <X size={18} />
-              </button>
-            </div>
-
-            <button
-              onClick={() => {
-                startNewChat();
-                setSidebarOpen(false);
-              }}
-              className="tap flex items-center justify-center gap-2 border-2 border-emerald-500 border-dashed text-emerald-700 text-xs font-bold rounded-2xl bg-emerald-50/50 mb-4 hover:bg-emerald-50"
-            >
-              <Plus size={16} />
-              <span>{t("chat.clearHistory")}</span>
-            </button>
-
-            <div className="flex-1 overflow-y-auto space-y-1.5 no-scrollbar">
-              {sessions.map((s) => {
-                const lastMsg = s.messages[s.messages.length - 1]?.content || "";
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => handleSelectSession(s)}
-                    className={`w-full text-left p-3 rounded-xl text-xs font-semibold truncate block ${
-                      activeSessionId === s.id
-                        ? "bg-emerald-600 text-white"
-                        : "bg-slate-50 hover:bg-slate-100 text-gray-600"
-                    }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <MessageSquare size={13} />
-                      <span className="truncate">{lastMsg}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="flex-1" onClick={() => setSidebarOpen(false)}></div>
-        </div>
-      )}
-
-      {/* Chat header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-emerald-100 bg-white/95 px-4 py-3 backdrop-blur shadow-sm">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-gray-600"
-          >
-            <Menu size={20} />
-          </button>
-          <div>
-            <h1 className="text-md font-bold text-emerald-800">{t("chat.title")}</h1>
-            <p className="text-[10px] text-gray-500">{t("chat.subtitle")}</p>
-          </div>
+    <div className="font-bangla flex h-[calc(100vh-125px)] bg-slate-50 overflow-hidden">
+      {/* Desktop Sidebar (visible on md and larger) */}
+      <aside className="hidden md:flex flex-col w-64 border-r border-emerald-100 bg-white p-4 shrink-0">
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-sm font-bold text-gray-800">{t("chat.historySidebar")}</h3>
         </div>
 
         <button
           onClick={startNewChat}
-          title={t("chat.clearHistory")}
-          className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+          className="tap flex items-center justify-center gap-2 border-2 border-emerald-500 border-dashed text-emerald-700 text-xs font-bold rounded-2xl bg-emerald-50/50 mb-4 hover:bg-emerald-50 py-2.5"
         >
-          <Trash2 size={16} />
+          <Plus size={16} />
+          <span>{t("chat.clearHistory")}</span>
         </button>
-      </header>
 
-      {/* Messages listing */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
-        {messages.map((m, idx) => (
-          <div key={idx} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-            <div
-              className={`max-w-[85%] rounded-3xl p-4 card-shadow ${
-                m.role === "user"
-                  ? "bg-white text-gray-800 rounded-tr-none border border-emerald-50"
-                  : "bg-emerald-600 text-white rounded-tl-none"
-              }`}
-            >
-              <p className="text-sm leading-relaxed whitespace-pre-line">{m.content}</p>
-              <div className="mt-2 flex items-center justify-between gap-4 text-[10px]">
-                <span className={m.role === "user" ? "text-gray-400" : "text-emerald-100"}>{m.timestamp}</span>
-                {m.role === "assistant" && (
-                  <button
-                    onClick={() => speak(m.content)}
-                    className="flex items-center justify-center p-1 rounded-full bg-emerald-500 text-white hover:bg-emerald-700 active:scale-95 transition-all"
-                  >
-                    <Volume2 size={13} />
-                  </button>
-                )}
+        <div className="flex-1 overflow-y-auto space-y-1.5 no-scrollbar">
+          {sessions.map((s) => {
+            const lastMsg = s.messages[s.messages.length - 1]?.content || "";
+            return (
+              <button
+                key={s.id}
+                onClick={() => handleSelectSession(s)}
+                className={`w-full text-left p-3 rounded-xl text-xs font-semibold truncate block transition-all ${
+                  activeSessionId === s.id
+                    ? "bg-emerald-600 text-white"
+                    : "bg-slate-50 hover:bg-slate-100 text-gray-600"
+                }`}
+              >
+                <div className="flex items-center gap-1.5">
+                  <MessageSquare size={13} />
+                  <span className="truncate">{lastMsg}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* Main Chat Dialog Container */}
+      <div className="flex-1 flex flex-col relative h-full overflow-hidden">
+        {/* Mobile Sidebar Drawer (hidden on desktop) */}
+        {sidebarOpen && (
+          <div className="absolute inset-0 z-50 bg-black/40 flex justify-start md:hidden">
+            <div className="w-64 bg-white h-full p-4 flex flex-col shadow-xl animate-in slide-in-from-left duration-200">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-sm font-bold text-gray-800">{t("chat.historySidebar")}</h3>
+                <button onClick={() => setSidebarOpen(false)} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg">
+                  <X size={18} />
+                </button>
+              </div>
+
+              <button
+                onClick={() => {
+                  startNewChat();
+                  setSidebarOpen(false);
+                }}
+                className="tap flex items-center justify-center gap-2 border-2 border-emerald-500 border-dashed text-emerald-700 text-xs font-bold rounded-2xl bg-emerald-50/50 mb-4 hover:bg-emerald-50"
+              >
+                <Plus size={16} />
+                <span>{t("chat.clearHistory")}</span>
+              </button>
+
+              <div className="flex-1 overflow-y-auto space-y-1.5 no-scrollbar">
+                {sessions.map((s) => {
+                  const lastMsg = s.messages[s.messages.length - 1]?.content || "";
+                  return (
+                    <button
+                      key={s.id}
+                      onClick={() => handleSelectSession(s)}
+                      className={`w-full text-left p-3 rounded-xl text-xs font-semibold truncate block ${
+                        activeSessionId === s.id
+                          ? "bg-emerald-600 text-white"
+                          : "bg-slate-50 hover:bg-slate-100 text-gray-600"
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <MessageSquare size={13} />
+                        <span className="truncate">{lastMsg}</span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
+            <div className="flex-1" onClick={() => setSidebarOpen(false)}></div>
           </div>
-        ))}
+        )}
 
-        {loading && (
-          <div className="flex justify-start">
-            <div className="bg-emerald-600 text-white rounded-3xl rounded-tl-none p-4 card-shadow max-w-[80%] flex items-center gap-2">
-              <span className="h-2 w-2 bg-white rounded-full animate-bounce"></span>
-              <span className="h-2 w-2 bg-white rounded-full animate-bounce delay-100"></span>
-              <span className="h-2 w-2 bg-white rounded-full animate-bounce delay-200"></span>
+        {/* Chat header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-emerald-100 bg-white/95 px-4 py-3 backdrop-blur shadow-sm">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setSidebarOpen(true)}
+              className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-gray-600 md:hidden"
+            >
+              <Menu size={20} />
+            </button>
+            <div>
+              <h1 className="text-md font-bold text-emerald-800">{t("chat.title")}</h1>
+              <p className="text-[10px] text-gray-500">{t("chat.subtitle")}</p>
             </div>
           </div>
-        )}
 
-        {errorMsg && (
-          <div className="bg-rose-50 text-rose-700 p-3 rounded-2xl text-xs font-semibold border border-rose-100 text-center">
-            ⚠️ {errorMsg}
-          </div>
-        )}
-
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Input panel */}
-      <footer className="p-3 border-t border-emerald-100 bg-white flex items-center gap-2 shadow-[0_-4px_16px_rgba(29,158,117,0.04)]">
-        <VoiceButton
-          onResult={(t) => handleSend(t)}
-          onError={(msg) => setErrorMsg(msg)}
-        />
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex-1 flex gap-2"
-        >
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={t("chat.placeholder")}
-            className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-emerald-500 transition-colors"
-          />
           <button
-            type="submit"
-            disabled={loading || !input.trim()}
-            className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white disabled:opacity-40 active:scale-95 hover:bg-emerald-700 shadow-md transition-all"
+            onClick={startNewChat}
+            title={t("chat.clearHistory")}
+            className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
           >
-            <Send size={16} />
+            <Trash2 size={16} />
           </button>
-        </form>
-      </footer>
+        </header>
+
+        {/* Messages listing */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+          {messages.map((m, idx) => (
+            <div key={idx} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div
+                className={`max-w-[85%] md:max-w-[70%] rounded-3xl p-4 card-shadow ${
+                  m.role === "user"
+                    ? "bg-white text-gray-800 rounded-tr-none border border-emerald-50"
+                    : "bg-emerald-600 text-white rounded-tl-none"
+                }`}
+              >
+                <p className="text-sm leading-relaxed whitespace-pre-line">{m.content}</p>
+                <div className="mt-2 flex items-center justify-between gap-4 text-[10px]">
+                  <span className={m.role === "user" ? "text-gray-400" : "text-emerald-100"}>{m.timestamp}</span>
+                  {m.role === "assistant" && (
+                    <button
+                      onClick={() => speak(m.content)}
+                      className="flex items-center justify-center p-1 rounded-full bg-emerald-500 text-white hover:bg-emerald-700 active:scale-95 transition-all"
+                    >
+                      <Volume2 size={13} />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {loading && (
+            <div className="flex justify-start">
+              <div className="bg-emerald-600 text-white rounded-3xl rounded-tl-none p-4 card-shadow max-w-[80%] flex items-center gap-2">
+                <span className="h-2 w-2 bg-white rounded-full animate-bounce"></span>
+                <span className="h-2 w-2 bg-white rounded-full animate-bounce delay-100"></span>
+                <span className="h-2 w-2 bg-white rounded-full animate-bounce delay-200"></span>
+              </div>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div className="bg-rose-50 text-rose-700 p-3 rounded-2xl text-xs font-semibold border border-rose-100 text-center">
+              ⚠️ {errorMsg}
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Input panel */}
+        <footer className="p-3 border-t border-emerald-100 bg-white flex items-center gap-2 shadow-[0_-4px_16px_rgba(29,158,117,0.04)]">
+          <VoiceButton
+            onResult={(t) => handleSend(t)}
+            onError={(msg) => setErrorMsg(msg)}
+          />
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSend();
+            }}
+            className="flex-1 flex gap-2"
+          >
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t("chat.placeholder")}
+              className="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm outline-none focus:border-emerald-500 transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={loading || !input.trim()}
+              className="tap flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white disabled:opacity-40 active:scale-95 hover:bg-emerald-700 shadow-md transition-all"
+            >
+              <Send size={16} />
+            </button>
+          </form>
+        </footer>
+      </div>
     </div>
   );
 }

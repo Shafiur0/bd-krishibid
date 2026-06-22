@@ -5,15 +5,46 @@ import { AuthProvider, useAuth } from "@/lib/AuthContext";
 import { LanguageProvider, useLanguage } from "@/lib/LanguageContext";
 import BottomNav from "@/components/BottomNav";
 import { LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
 
 function Header() {
   const { user, logout } = useAuth();
-  const { locale, setLocale } = useLanguage();
+  const { locale, setLocale, t } = useLanguage();
+  const pathname = usePathname();
+
+  let items: Array<{ href: string; label: string }> = [];
+  if (user) {
+    if (user.role === "farmer") {
+      items = [
+        { href: "/farmer", label: t("common.home") },
+        { href: "/farmer/chat", label: t("common.chat") },
+        { href: "/farmer/doctor", label: t("common.doctor") },
+        { href: "/farmer/history", label: t("common.history") },
+        { href: "/farmer/irrigation", label: locale === "bn" ? "স্মার্ট সেচ" : "Smart Irrigation" },
+        { href: "/farmer/prices", label: locale === "bn" ? "বাজার দর" : "Market Prices" },
+        { href: "/farmer/consult", label: locale === "bn" ? "বিশেষজ্ঞ পরামর্শ" : "Consultation" },
+      ];
+    } else if (user.role === "officer") {
+      items = [
+        { href: "/officer", label: t("common.home") },
+        { href: "/officer/schedule", label: "স্লট" },
+        { href: "/officer/consultations", label: "পরামর্শ" },
+      ];
+    } else if (user.role === "admin") {
+      items = [
+        { href: "/admin", label: "ড্যাশবোর্ড" },
+        { href: "/admin/users", label: "গ্রাহক" },
+        { href: "/admin/officers", label: "অফিসার" },
+        { href: "/admin/prices", label: "বাজার দর" },
+      ];
+    }
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-emerald-100 bg-white/95 shadow-sm backdrop-blur">
       <div className="max-w-6xl mx-auto flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-1.5 font-bangla">
+        <div className="flex items-center gap-1.5 font-bangla shrink-0">
           <span className="text-xl">🌾</span>
           <div>
             <span className="text-sm font-bold text-emerald-800 tracking-tight block">BDকৃষিবিদ</span>
@@ -25,7 +56,28 @@ function Header() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {user && (
+          <nav className="hidden md:flex items-center gap-1 lg:gap-2.5 font-bangla mx-4 overflow-x-auto no-scrollbar">
+            {items.map(({ href, label }) => {
+              const active = pathname === href || (href !== "/farmer" && href !== "/officer" && href !== "/admin" && pathname.startsWith(href));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`px-2.5 py-1.5 text-xs font-bold rounded-xl transition-all whitespace-nowrap ${
+                    active
+                      ? "bg-emerald-600 text-white shadow-sm"
+                      : "text-gray-600 hover:text-emerald-700 hover:bg-emerald-50/50"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
+
+        <div className="flex items-center gap-3 shrink-0">
           {/* Language selector toggle button */}
           <button
             onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
@@ -53,7 +105,7 @@ function MainLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Header />
-      <main className="flex-1 w-full max-w-6xl mx-auto pb-24 relative">{children}</main>
+      <main className="flex-1 w-full max-w-6xl mx-auto pb-24 md:pb-8 relative">{children}</main>
       <BottomNav />
     </>
   );

@@ -25,6 +25,8 @@ export default function ExpertConsultationPage() {
   const [showBkash, setShowBkash] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
+  const [consultTopic, setConsultTopic] = useState("");
+  const [consultDetails, setConsultDetails] = useState("");
 
   const districts = ["বগুড়া", "ঢাকা", "রংপুর", "মুন্সিগঞ্জ", "খুলনা", "রাজশাহী"];
 
@@ -52,6 +54,8 @@ export default function ExpertConsultationPage() {
   const openBookingModal = (officer: OfficerProfile) => {
     setSelectedOfficer(officer);
     setSelectedSlot(officer.available_slots[0] || null);
+    setConsultTopic(officer.specialties[0] || "");
+    setConsultDetails("");
     setError("");
   };
 
@@ -75,6 +79,8 @@ export default function ExpertConsultationPage() {
           officerId: selectedOfficer.user_id,
           slotTime: selectedSlot,
           fee: selectedOfficer.fee_per_session,
+          diseaseName: consultTopic.trim() || (locale === "bn" ? "সাধারণ আলোচনা" : "General Discussion"),
+          symptoms: consultDetails.trim() || undefined,
         }),
       });
 
@@ -153,55 +159,57 @@ export default function ExpertConsultationPage() {
       )}
 
       {/* Officers List */}
-      <div className="p-4 space-y-4">
+      <div className="p-4">
         {loading ? (
           <div className="text-center py-10 flex flex-col items-center justify-center gap-2">
             <div className="animate-spin h-6 w-6 border-2 border-emerald-600 border-t-transparent rounded-full"></div>
             <span className="text-xs text-gray-400 font-bold">{t("common.loading")}</span>
           </div>
         ) : officers.length > 0 ? (
-          officers.map((officer) => (
-            <div
-              key={officer.id}
-              className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50/50 flex gap-4 hover-scale"
-            >
-              <div className="h-16 w-16 shrink-0 rounded-2xl bg-emerald-50 border border-emerald-100 overflow-hidden">
-                <img
-                  src={`https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150`}
-                  alt={officer.name}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-
-              <div className="flex-1 space-y-1.5 min-w-0">
-                <div className="flex items-start justify-between gap-1">
-                  <h4 className="text-sm font-bold text-gray-800 leading-tight">{officer.name}</h4>
-                  <div className="flex items-center gap-0.5 text-xs text-amber-500 shrink-0">
-                    <Star size={12} fill="currentColor" />
-                    <span className="font-bold">{officer.rating}</span>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {officers.map((officer) => (
+              <div
+                key={officer.id}
+                className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50/50 flex gap-4 hover-scale"
+              >
+                <div className="h-16 w-16 shrink-0 rounded-2xl bg-emerald-50 border border-emerald-100 overflow-hidden">
+                  <img
+                    src={`https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150`}
+                    alt={officer.name}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
-                <p className="text-[11px] text-gray-400 font-semibold">
-                  {officer.district} • {locale === "bn" ? "বিশেষজ্ঞতা: " : "Specialty: "}{officer.specialties.join(", ")}
-                </p>
-
-                <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{officer.bio}</p>
-
-                <div className="flex justify-between items-center pt-2">
-                  <div className="text-xs font-bold text-emerald-800">
-                    {t("consult.fee")}: <span className="text-sm">৳{officer.fee_per_session}</span>
+                <div className="flex-1 space-y-1.5 min-w-0">
+                  <div className="flex items-start justify-between gap-1">
+                    <h4 className="text-sm font-bold text-gray-800 leading-tight">{officer.name}</h4>
+                    <div className="flex items-center gap-0.5 text-xs text-amber-500 shrink-0">
+                      <Star size={12} fill="currentColor" />
+                      <span className="font-bold">{officer.rating}</span>
+                    </div>
                   </div>
-                  <button
-                    onClick={() => openBookingModal(officer)}
-                    className="tap px-4 flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm"
-                  >
-                    {t("consult.bookBtn")}
-                  </button>
+
+                  <p className="text-[11px] text-gray-400 font-semibold">
+                    {officer.district} • {locale === "bn" ? "বিশেষজ্ঞতা: " : "Specialty: "}{officer.specialties.join(", ")}
+                  </p>
+
+                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{officer.bio}</p>
+
+                  <div className="flex justify-between items-center pt-2">
+                    <div className="text-xs font-bold text-emerald-800">
+                      {t("consult.fee")}: <span className="text-sm">৳{officer.fee_per_session}</span>
+                    </div>
+                    <button
+                      onClick={() => openBookingModal(officer)}
+                      className="tap px-4 flex items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm"
+                    >
+                      {t("consult.bookBtn")}
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         ) : (
           <div className="text-center py-10 text-xs text-gray-400">
             {locale === "bn" ? "কোন কৃষি কর্মকর্তা খুঁজে পাওয়া যায়নি।" : "No agriculture officers found."}
@@ -212,7 +220,7 @@ export default function ExpertConsultationPage() {
       {/* Booking Slot Modal */}
       {selectedOfficer && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-white rounded-3xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 space-y-4 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto no-scrollbar">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-800">{t("consult.confirmTitle")}</h3>
@@ -228,14 +236,14 @@ export default function ExpertConsultationPage() {
 
             {/* Time Slots grid */}
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-2">স্লট নির্বাচন করুন</label>
+              <label className="block text-[11px] font-bold text-gray-500 mb-2">স্লট নির্বাচন করুন</label>
               <div className="grid grid-cols-2 gap-2">
                 {selectedOfficer.available_slots.map((slot) => (
                   <button
                     key={slot}
                     type="button"
                     onClick={() => setSelectedSlot(slot)}
-                    className={`tap flex items-center justify-center rounded-2xl border text-xs font-bold transition-all ${
+                    className={`tap flex items-center justify-center py-2 rounded-2xl border text-xs font-bold transition-all ${
                       selectedSlot === slot
                         ? "border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm"
                         : "border-gray-200 bg-white text-gray-500"
@@ -247,6 +255,30 @@ export default function ExpertConsultationPage() {
               </div>
             </div>
 
+            {/* Topic Input */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-gray-500">পরামর্শের বিষয় / ফসল</label>
+              <input
+                type="text"
+                value={consultTopic}
+                onChange={(e) => setConsultTopic(e.target.value)}
+                placeholder="যেমন: আলু চাষের পরিকল্পনা, ধান চাষের সমস্যা..."
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 bg-slate-50/40 text-gray-700 font-semibold"
+              />
+            </div>
+
+            {/* Details Description Textarea */}
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold text-gray-500">সমস্যার বিবরণ ও চাষের পরিকল্পনা</label>
+              <textarea
+                value={consultDetails}
+                onChange={(e) => setConsultDetails(e.target.value)}
+                rows={3}
+                placeholder="আপনার মুখোমুখি হওয়া সমস্যাগুলি বা নতুন ফসল চাষ শুরু করার ব্যাপারে বিস্তারিত লিখুন (যেমন: মাটির ধরণ, জলের উৎস)..."
+                className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 bg-slate-50/40 text-gray-700 leading-normal resize-none"
+              />
+            </div>
+
             <div className="bg-emerald-50 rounded-2xl p-4 flex justify-between items-center">
               <span className="text-xs text-emerald-800 font-bold">{locale === "bn" ? "পেমেন্ট করতে হবে:" : "Amount Payable:"}</span>
               <span className="text-md font-bold text-emerald-700">৳{selectedOfficer.fee_per_session}</span>
@@ -255,7 +287,7 @@ export default function ExpertConsultationPage() {
             <button
               onClick={handleProceedPayment}
               disabled={!selectedSlot}
-              className="tap w-full flex items-center justify-center bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow hover:bg-emerald-700 active:scale-95 transition-all"
+              className="tap w-full flex items-center justify-center bg-emerald-600 text-white rounded-2xl font-bold py-3 text-xs shadow hover:bg-emerald-700 active:scale-95 transition-all"
             >
               {locale === "bn" ? "পেমেন্ট ধাপে এগিয়ে যান" : "Proceed to Payment"}
             </button>
