@@ -391,6 +391,19 @@ export default function HistoryPage() {
                           <span className="font-normal text-gray-600">{p.notes}</span>
                         </div>
                       )}
+                      {p.created_at && (
+                        <div className="text-[9px] text-gray-400 font-bold pt-1.5 border-t border-emerald-100/30 text-right">
+                          {locale === "bn" ? "প্রদানের তারিখ: " : "Prescribed on: "}
+                          {new Date(p.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </div>
+                      )}
                     </div>
 
                     {p.product_url && (
