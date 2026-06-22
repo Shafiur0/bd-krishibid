@@ -1,6 +1,6 @@
 # 🌾 BDকৃষিবিদ (BD Krishibid) — কৃষকের ডিজিটাল সঙ্গী
 
-AI-powered, Bangla-first, voice-enabled smart farming platform for Bangladeshi farmers.
+AI-powered, Bangla-first, voice-enabled smart farming platform for Bangladeshi farmers (Showcase Edition).
 Designed icon-first for low-literacy users on low-end Android phones.
 
 ## Features
