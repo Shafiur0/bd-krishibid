@@ -211,8 +211,8 @@ export default function ExpertConsultationPage() {
 
       {/* Booking Slot Modal */}
       {selectedOfficer && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center">
-          <div className="w-full max-w-lg bg-white rounded-t-[2.5rem] p-6 space-y-4 animate-in slide-in-from-bottom duration-200">
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-white rounded-3xl p-6 space-y-4 animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
               <div>
                 <h3 className="text-sm font-bold text-gray-800">{t("consult.confirmTitle")}</h3>
