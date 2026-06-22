@@ -25,6 +25,7 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState("");
   const [error, setError] = useState("");
+  const [activeImage, setActiveImage] = useState<string | null>(null);
 
   useEffect(() => {
     const loadBooking = async () => {
@@ -127,6 +128,18 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
               <div className="col-span-2 text-[10px] text-gray-400 font-bold">
                 স্লট সময়: {booking.slot_time}
               </div>
+              {booking.created_at && (
+                <div className="col-span-2 text-[9px] text-emerald-700/80 font-bold mt-0.5">
+                  {locale === "bn" ? "অনুরোধের সময়: " : "Requested: "}
+                  {new Date(booking.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+                    month: "short",
+                    day: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </div>
+              )}
             </div>
           </div>
 
@@ -140,7 +153,8 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
                 <img
                   src={booking.crop_image}
                   alt="আক্রান্ত ফসল"
-                  className="h-24 w-24 rounded-2xl object-cover border border-emerald-100 shadow-sm shrink-0"
+                  onClick={() => setActiveImage(booking.crop_image || null)}
+                  className="h-24 w-24 rounded-2xl object-cover border border-emerald-100 shadow-sm shrink-0 cursor-pointer hover:opacity-85 transition-opacity"
                 />
                 <div className="text-[11px] text-gray-600 font-semibold space-y-2.5 w-full">
                   <div>
@@ -272,6 +286,28 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
         </div>
       ) : (
         <div className="text-center py-10 text-xs text-gray-400">বুকিং তথ্য পাওয়া যায়নি।</div>
+      )}
+
+      {/* Lightbox Modal */}
+      {activeImage && (
+        <div 
+          onClick={() => setActiveImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div className="relative max-w-3xl max-h-[85vh] w-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={activeImage}
+              alt="Enlarged crop view"
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+            />
+            <button
+              onClick={() => setActiveImage(null)}
+              className="absolute -top-10 right-0 text-white hover:text-gray-300 font-bold text-sm bg-black/40 px-3 py-1.5 rounded-xl border border-white/20 transition-all"
+            >
+              {locale === "bn" ? "বন্ধ করুন" : "Close"}
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

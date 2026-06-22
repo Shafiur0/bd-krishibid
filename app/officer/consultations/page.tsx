@@ -16,6 +16,7 @@ export default function OfficerConsultationsPage() {
   const [prescriptions, setPrescriptions] = useState<Record<string, Prescription>>({});
   const [tab, setTab] = useState<"active" | "past">("active");
   const [loading, setLoading] = useState(true);
+  const [activeImage, setActiveImage] = useState<string | null>(null);
 
   const loadData = async () => {
     if (!user) return;
@@ -109,6 +110,18 @@ export default function OfficerConsultationsPage() {
                   <div>
                     <h4 className="text-sm font-bold text-gray-800 leading-tight">{b.farmer_name}</h4>
                     <p className="text-[10px] text-gray-400 font-bold mt-1">সময়: {b.slot_time}</p>
+                    {b.created_at && (
+                      <p className="text-[9px] text-emerald-700/80 font-bold mt-0.5">
+                        {locale === "bn" ? "অনুরোধের সময়: " : "Requested: "}
+                        {new Date(b.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+                          month: "short",
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: true,
+                        })}
+                      </p>
+                    )}
                   </div>
                   <span
                     className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${
@@ -125,7 +138,8 @@ export default function OfficerConsultationsPage() {
                       <img
                         src={b.crop_image}
                         alt="আক্রান্ত ফসল"
-                        className="h-16 w-16 rounded-xl object-cover border border-emerald-100 shrink-0"
+                        onClick={() => setActiveImage(b.crop_image || null)}
+                        className="h-16 w-16 rounded-xl object-cover border border-emerald-100 shrink-0 cursor-pointer hover:opacity-85 transition-opacity"
                       />
                       <div className="text-xs min-w-0 flex-1 space-y-1">
                         <div className="font-bold text-gray-900 text-sm">নির্ণয়কৃত রোগ: {b.disease_name}</div>
@@ -233,6 +247,28 @@ export default function OfficerConsultationsPage() {
           <div className="text-center py-10 text-xs text-gray-400">কোনো সম্পন্ন সেশন রেকর্ড নেই।</div>
         )}
       </div>
+
+      {/* Lightbox Modal */}
+      {activeImage && (
+        <div 
+          onClick={() => setActiveImage(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+        >
+          <div className="relative max-w-3xl max-h-[85vh] w-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={activeImage}
+              alt="Enlarged crop view"
+              className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl animate-in zoom-in-95 duration-200"
+            />
+            <button
+              onClick={() => setActiveImage(null)}
+              className="absolute -top-10 right-0 text-white hover:text-gray-300 font-bold text-sm bg-black/40 px-3 py-1.5 rounded-xl border border-white/20 transition-all"
+            >
+              {locale === "bn" ? "বন্ধ করুন" : "Close"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

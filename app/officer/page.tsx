@@ -128,6 +128,18 @@ export default function OfficerDashboard() {
                     <span className="text-xs font-bold text-gray-800 truncate">{b.farmer_name}</span>
                   </div>
                   <p className="text-[10px] text-gray-400 font-bold">স্লট সময়: {b.slot_time}</p>
+                  {b.created_at && (
+                    <p className="text-[9px] text-emerald-700/80 font-bold mt-0.5">
+                      {locale === "bn" ? "অনুরোধের সময়: " : "Requested: "}
+                      {new Date(b.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true,
+                      })}
+                    </p>
+                  )}
                 </div>
 
                 <Link
