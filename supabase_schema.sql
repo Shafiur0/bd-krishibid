@@ -156,3 +156,56 @@ VALUES
   ('p6', 'টমেটো', 'ঢাকা বাজার', 'ঢাকা', 45.00, NOW(), 'স্থানীয় বাজার')
 ON CONFLICT (id) DO UPDATE 
 SET price_per_kg = EXCLUDED.price_per_kg, date = EXCLUDED.date;
+
+
+-- =========================================================================
+-- 5. SEED STORE SCHEMA ADDITIONS
+-- =========================================================================
+
+-- Seed Store Products Table
+CREATE TABLE IF NOT EXISTS agri_seeds (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  name_en TEXT NOT NULL,
+  crop_type TEXT NOT NULL,
+  crop_type_en TEXT NOT NULL,
+  price NUMERIC NOT NULL,
+  germination_rate TEXT NOT NULL,
+  purity TEXT NOT NULL,
+  description TEXT NOT NULL,
+  description_en TEXT NOT NULL,
+  image_url TEXT,
+  availability TEXT CHECK (availability IN ('in_stock', 'out_of_stock')) DEFAULT 'in_stock'
+);
+
+-- Seed Store Orders Table
+CREATE TABLE IF NOT EXISTS agri_seed_orders (
+  id TEXT PRIMARY KEY,
+  farmer_id TEXT REFERENCES agri_users(id) ON DELETE CASCADE,
+  farmer_name TEXT NOT NULL,
+  farmer_phone TEXT NOT NULL,
+  items JSONB DEFAULT '[]'::jsonb,
+  total_amount NUMERIC NOT NULL,
+  shipping_address TEXT NOT NULL,
+  payment_method TEXT CHECK (payment_method IN ('cod', 'bkash')) NOT NULL,
+  bkash_number TEXT,
+  transaction_id TEXT,
+  status TEXT CHECK (status IN ('pending', 'processing', 'shipped', 'delivered', 'cancelled')) DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Disable Row-Level Security for ease of demonstration
+ALTER TABLE agri_seeds DISABLE ROW LEVEL SECURITY;
+ALTER TABLE agri_seed_orders DISABLE ROW LEVEL SECURITY;
+
+-- Seed default seeds data
+INSERT INTO agri_seeds (id, name, name_en, crop_type, crop_type_en, price, germination_rate, purity, description, description_en, image_url, availability)
+VALUES
+  ('seed-1', 'ব্রি ধান ২৮ (উন্নত বীজ)', 'BRRI Dhan 28 (Premium)', 'ধান', 'Rice', 120, '৯৮%', '৯৯%', 'লবণাক্ততা সহনশীল ও অধিক ফলনশীল বোরো ধান বীজ। কম সময়ে বেশি ফলন দেয়।', 'Salinity tolerant and high-yielding Boro rice seeds. Produces maximum yield in short duration.', 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400', 'in_stock'),
+  ('seed-2', 'বারি আলু ৭ (ডায়মন্ড)', 'BARI Alu 7 (Diamant)', 'আলু', 'Potato', 80, '৯৫%', '৯৮%', 'লেট ব্লাইট বা ঝলসানো রোগ প্রতিরোধী এবং বাজারে উচ্চ চাহিদা সম্পন্ন আলু বীজ।', 'Late blight resistant and high market demand potato seed tubers.', 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400', 'in_stock'),
+  ('seed-3', 'লাল তীর লাল শাক বীজ', 'Lal Teer Red Amaranth Seeds', 'সবজি', 'Vegetables', 350, '৯০%', '৯৭%', 'দ্রুত বর্ধনশীল ও সুস্বাদু লাল শাক বীজ। বছরের যেকোনো সময় চাষযোগ্য এবং অত্যন্ত পুষ্টিকর।', 'Fast-growing and tasty red amaranth seeds. Suitable for year-round cultivation and highly nutritious.', 'https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?w=400', 'in_stock'),
+  ('seed-4', 'বারি টমেটো ১৪ (উন্নত জাত)', 'BARI Tomato 14 (High Quality)', 'সবজি', 'Vegetables', 450, '৯২%', '৯৮%', 'উচ্চ ফলনশীল, সুস্বাদু ও দীর্ঘস্থায়ী টমেটো বীজ। রোগ বালাই সহনশীল জাত।', 'High-yielding, tasty and long shelf-life tomato seeds. Pest and disease resistant variety.', 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400', 'in_stock'),
+  ('seed-5', 'বারি গম ২৮ (উন্নত)', 'BARI Wheat 28 (Premium)', 'গম', 'Wheat', 150, '৯৬%', '৯৯%', 'তাপ সহনশীল ও মরিচা রোগ প্রতিরোধী উন্নত জাতের গম বীজ। মাঠ পর্যায়ে নির্ভরযোগ্য ফসল।', 'Heat-tolerant and rust-resistant high-quality wheat seeds. A reliable crop at the field level.', 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400', 'in_stock')
+ON CONFLICT (id) DO UPDATE 
+SET price = EXCLUDED.price;
+

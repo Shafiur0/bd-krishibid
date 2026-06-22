@@ -20,6 +20,7 @@ function Header() {
         { href: "/farmer", label: t("common.home") },
         { href: "/farmer/chat", label: t("common.chat") },
         { href: "/farmer/doctor", label: t("common.doctor") },
+        { href: "/farmer/seeds", label: locale === "bn" ? "বীজ বাজার" : "Seed Store" },
         { href: "/farmer/history", label: t("common.history") },
         { href: "/farmer/irrigation", label: locale === "bn" ? "স্মার্ট সেচ" : "Smart Irrigation" },
         { href: "/farmer/prices", label: locale === "bn" ? "বাজার দর" : "Market Prices" },

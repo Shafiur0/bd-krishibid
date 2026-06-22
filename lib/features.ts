@@ -5,6 +5,7 @@ import {
   CloudSun,
   Users,
   History,
+  Sprout,
 } from "lucide-react";
 
 export const FEATURES = [
@@ -21,6 +22,13 @@ export const FEATURES = [
     subtitle: "ছবি তুলে রোগ নির্ণয়",
     icon: Stethoscope,
     color: "bg-rose-100 text-rose-700",
+  },
+  {
+    href: "/farmer/seeds",
+    title: "বীজ বাজার",
+    subtitle: "উন্নত মানের বীজ অর্ডার",
+    icon: Sprout,
+    color: "bg-emerald-100 text-emerald-700",
   },
   {
     href: "/farmer/prices",

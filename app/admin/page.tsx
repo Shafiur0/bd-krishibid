@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb } from "@/lib/supabase";
-import { Users, ShieldCheck, Stethoscope, Calendar, ArrowRight, Settings, UsersRound, TrendingUp } from "lucide-react";
+import { Users, ShieldCheck, Stethoscope, Calendar, ArrowRight, Settings, UsersRound, TrendingUp, ShoppingCart } from "lucide-react";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -16,6 +16,7 @@ export default function AdminDashboard() {
     officersCount: 0,
     diagnosesCount: 0,
     bookingsCount: 0,
+    seedOrdersCount: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -27,12 +28,14 @@ export default function AdminDashboard() {
         const verified = profilesList.filter((p) => p.verified).length;
         const diags = await mockDb.getDiagnoses();
         const pricesList = await mockDb.getMarketPrices(); // trigger seed
+        const ordersList = await mockDb.getSeedOrders();
 
         setStats({
           usersCount: usersList.length,
           officersCount: verified,
           diagnosesCount: diags.length,
           bookingsCount: profilesList.length, // general marker
+          seedOrdersCount: ordersList.length,
         });
       } catch (e) {
         console.error(e);
@@ -55,7 +58,7 @@ export default function AdminDashboard() {
       </section>
 
       {/* Analytics matrix */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="bg-white rounded-2xl p-4 card-shadow border border-emerald-50/50">
           <Users className="text-slate-500 mb-1" size={24} />
           <div className="text-xl font-bold text-gray-800">
@@ -87,12 +90,20 @@ export default function AdminDashboard() {
           </div>
           <div className="text-[10px] text-gray-400 font-semibold uppercase">মোট পরামর্শদাতা</div>
         </div>
+
+        <div className="bg-white rounded-2xl p-4 card-shadow border border-emerald-50/50">
+          <ShoppingCart className="text-pink-600 mb-1" size={24} />
+          <div className="text-xl font-bold text-gray-800">
+            {loading ? "..." : stats.seedOrdersCount}
+          </div>
+          <div className="text-[10px] text-gray-400 font-semibold uppercase">বীজ অর্ডারসমূহ</div>
+        </div>
       </section>
 
       {/* Admin Modules Links */}
       <section className="space-y-3">
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider block">সিস্টেম মডিউলসমূহ</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link
             href="/admin/users"
             className="tap flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl card-shadow hover-scale text-left"
@@ -130,6 +141,20 @@ export default function AdminDashboard() {
               <div>
                 <span className="text-xs font-bold text-gray-800 block">বাজার দর হালনাগাদ</span>
                 <span className="text-[9px] text-gray-400 block mt-0.5">ফসলের জেলাভিত্তিক মূল্য পরিবর্তন</span>
+              </div>
+            </div>
+            <ArrowRight size={16} className="text-slate-500" />
+          </Link>
+
+          <Link
+            href="/admin/seeds"
+            className="tap flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl card-shadow hover-scale text-left"
+          >
+            <div className="flex items-center gap-3">
+              <span className="p-2.5 bg-pink-50 text-pink-700 rounded-xl"><ShoppingCart size={18} /></span>
+              <div>
+                <span className="text-xs font-bold text-gray-800 block">বীজ অর্ডারসমূহ</span>
+                <span className="text-[9px] text-gray-400 block mt-0.5 font-semibold">গ্রাহকের বীজ ক্রয় পরিচালনা করুন</span>
               </div>
             </div>
             <ArrowRight size={16} className="text-slate-500" />

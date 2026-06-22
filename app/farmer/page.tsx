@@ -84,21 +84,49 @@ export default function FarmerDashboard() {
           <section className="space-y-3">
             <h3 className="text-sm font-bold text-emerald-900">{locale === "bn" ? "সকল কৃষি সেবা" : "All Services"}</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {FEATURES.map(({ href, title, subtitle, icon: Icon, color }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="tap flex flex-col gap-2 rounded-3xl bg-white p-4 card-shadow hover-scale border border-emerald-50/50"
-                >
-                  <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${color}`}>
-                    <Icon size={20} />
-                  </span>
-                  <div>
-                    <span className="text-xs font-bold text-gray-800 block leading-tight">{title}</span>
-                    <span className="text-[10px] text-gray-400 mt-0.5 block truncate">{subtitle}</span>
-                  </div>
-                </Link>
-              ))}
+              {FEATURES.map(({ href, title, subtitle, icon: Icon, color }) => {
+                let displayTitle = title;
+                let displaySubtitle = subtitle;
+                if (locale === "en") {
+                  if (href === "/farmer/chat") {
+                    displayTitle = "AgriGPT";
+                    displaySubtitle = "Agri Assistant (Voice)";
+                  } else if (href === "/farmer/doctor") {
+                    displayTitle = "Crop Doctor";
+                    displaySubtitle = "Diagnose Crop Diseases";
+                  } else if (href === "/farmer/seeds") {
+                    displayTitle = "Seed Store";
+                    displaySubtitle = "Order Premium Seeds";
+                  } else if (href === "/farmer/prices") {
+                    displayTitle = "Market Prices";
+                    displaySubtitle = "Current Rates & Trends";
+                  } else if (href === "/farmer/irrigation") {
+                    displayTitle = "Smart Irrigation";
+                    displaySubtitle = "Weather Advisor";
+                  } else if (href === "/farmer/consult") {
+                    displayTitle = "Expert Consult";
+                    displaySubtitle = "Book Officers";
+                  } else if (href === "/farmer/history") {
+                    displayTitle = "History";
+                    displaySubtitle = "Past Diagnoses & Bookings";
+                  }
+                }
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="tap flex flex-col gap-2 rounded-3xl bg-white p-4 card-shadow hover-scale border border-emerald-50/50"
+                  >
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${color}`}>
+                      <Icon size={20} />
+                    </span>
+                    <div>
+                      <span className="text-xs font-bold text-gray-800 block leading-tight">{displayTitle}</span>
+                      <span className="text-[10px] text-gray-400 mt-0.5 block truncate">{displaySubtitle}</span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </section>
         </div>

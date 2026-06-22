@@ -92,6 +92,42 @@ export interface Prescription {
   created_at: string;
 }
 
+export interface SeedProduct {
+  id: string;
+  name: string;
+  name_en: string;
+  crop_type: string;
+  crop_type_en: string;
+  price: number;
+  germination_rate: string;
+  purity: string;
+  description: string;
+  description_en: string;
+  image_url: string;
+  availability: "in_stock" | "out_of_stock";
+}
+
+export interface SeedOrder {
+  id: string;
+  farmer_id: string;
+  farmer_name: string;
+  farmer_phone: string;
+  items: Array<{
+    seed_id: string;
+    name: string;
+    name_en: string;
+    quantity: number;
+    price: number;
+  }>;
+  total_amount: number;
+  shipping_address: string;
+  payment_method: "cod" | "bkash";
+  bkash_number?: string;
+  transaction_id?: string;
+  status: "pending" | "processing" | "shipped" | "delivered" | "cancelled";
+  created_at: string;
+}
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
@@ -182,6 +218,79 @@ const SEED_MARKET_PRICES: MarketPrice[] = [
   { id: "p6", crop_name: "টমেটো", market_name: "ঢাকা বাজার", district: "ঢাকা", price_per_kg: 45.00, date: new Date().toISOString(), source: "স্থানীয় বাজার" },
 ];
 
+const SEED_PRODUCTS: SeedProduct[] = [
+  {
+    id: "seed-1",
+    name: "ব্রি ধান ২৮ (উнят বীজ)",
+    name_en: "BRRI Dhan 28 (Premium)",
+    crop_type: "ধান",
+    crop_type_en: "Rice",
+    price: 120,
+    germination_rate: "৯৮%",
+    purity: "৯৯%",
+    description: "লবণাক্ততা সহনশীল ও অধিক ফলনশীল বোরো ধান বীজ। কম সময়ে বেশি ফলন দেয়।",
+    description_en: "Salinity tolerant and high-yielding Boro rice seeds. Produces maximum yield in short duration.",
+    image_url: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400",
+    availability: "in_stock"
+  },
+  {
+    id: "seed-2",
+    name: "বারি আলু ৭ (ডায়মন্ড)",
+    name_en: "BARI Alu 7 (Diamant)",
+    crop_type: "আলু",
+    crop_type_en: "Potato",
+    price: 80,
+    germination_rate: "৯৫%",
+    purity: "৯৮%",
+    description: "লেট ব্লাইট বা ঝলসানো রোগ প্রতিরোধী এবং বাজারে উচ্চ চাহিদা সম্পন্ন আলু বীজ।",
+    description_en: "Late blight resistant and high market demand potato seed tubers.",
+    image_url: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=400",
+    availability: "in_stock"
+  },
+  {
+    id: "seed-3",
+    name: "লাল তীর লাল শাক বীজ",
+    name_en: "Lal Teer Red Amaranth Seeds",
+    crop_type: "সবজি",
+    crop_type_en: "Vegetables",
+    price: 350,
+    germination_rate: "৯০%",
+    purity: "৯৭%",
+    description: "দ্রুত বর্ধনশীল ও সুস্বাদু লাল শাক বীজ। বছরের যেকোনো সময় চাষযোগ্য এবং অত্যন্ত পুষ্টিকর।",
+    description_en: "Fast-growing and tasty red amaranth seeds. Suitable for year-round cultivation and highly nutritious.",
+    image_url: "https://images.unsplash.com/photo-1592417817098-8f3d6eb19675?w=400",
+    availability: "in_stock"
+  },
+  {
+    id: "seed-4",
+    name: "বারি টমেটো ১৪ (উন্নত জাত)",
+    name_en: "BARI Tomato 14 (High Quality)",
+    crop_type: "সবজি",
+    crop_type_en: "Vegetables",
+    price: 450,
+    germination_rate: "৯২%",
+    purity: "৯৮%",
+    description: "উচ্চ ফলনশীল, সুস্বাদু ও দীর্ঘস্থায়ী টমেটো বীজ। রোগ বালাই সহনশীল জাত।",
+    description_en: "High-yielding, tasty and long shelf-life tomato seeds. Pest and disease resistant variety.",
+    image_url: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=400",
+    availability: "in_stock"
+  },
+  {
+    id: "seed-5",
+    name: "বারি গম ২৮ (উন্নত)",
+    name_en: "BARI Wheat 28 (Premium)",
+    crop_type: "গম",
+    crop_type_en: "Wheat",
+    price: 150,
+    germination_rate: "৯৬%",
+    purity: "৯৯%",
+    description: "তাপ সহনশীল ও মরিচা রোগ প্রতিরোধী উন্নত জাতের গম বীজ। মাঠ পর্যায়ে নির্ভরযোগ্য ফসল।",
+    description_en: "Heat-tolerant and rust-resistant high-quality wheat seeds. A reliable crop at the field level.",
+    image_url: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400",
+    availability: "in_stock"
+  }
+];
+
 // Initialize localStorage databases if not present
 function initializeMockDB() {
   if (typeof window === "undefined") return;
@@ -199,6 +308,8 @@ function initializeMockDB() {
   initData("agri_chat_sessions", []);
   initData("agri_consultations", []);
   initData("agri_prescriptions", []);
+  initData("agri_seeds", SEED_PRODUCTS);
+  initData("agri_seed_orders", []);
 }
 
 // Local mock database controller
@@ -683,5 +794,95 @@ export const mockDb = {
     }
     const chats = mockDb.getItems<ChatSession>("agri_chat_sessions");
     return chats.filter((c) => c.user_id === userId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  // Seeds & Seed Orders
+  getSeeds: async (): Promise<SeedProduct[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_seeds")
+        .select("*");
+      if (!error) {
+        return data || [];
+      }
+      console.warn("Supabase table 'agri_seeds' not found, falling back to mock database:", error);
+    }
+    return mockDb.getItems<SeedProduct>("agri_seeds");
+  },
+
+  createSeedOrder: async (order: Omit<SeedOrder, "id" | "created_at" | "status">): Promise<SeedOrder> => {
+    const newOrder: SeedOrder = {
+      ...order,
+      id: "order-" + Math.random().toString(36).substr(2, 9),
+      status: "pending",
+      created_at: new Date().toISOString(),
+    };
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_seed_orders")
+        .insert(newOrder)
+        .select()
+        .single();
+      if (!error) {
+        return data;
+      }
+      console.warn("Supabase table 'agri_seed_orders' not found, falling back to mock database:", error);
+    }
+    const orders = mockDb.getItems<SeedOrder>("agri_seed_orders");
+    orders.push(newOrder);
+    mockDb.setItems("agri_seed_orders", orders);
+    return newOrder;
+  },
+
+  getSeedOrdersByFarmer: async (farmerId: string): Promise<SeedOrder[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_seed_orders")
+        .select("*")
+        .eq("farmer_id", farmerId)
+        .order("created_at", { ascending: false });
+      if (!error) {
+        return data || [];
+      }
+      console.warn("Supabase table 'agri_seed_orders' not found, falling back to mock database:", error);
+    }
+    const orders = mockDb.getItems<SeedOrder>("agri_seed_orders");
+    return orders.filter((o) => o.farmer_id === farmerId).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  getSeedOrders: async (): Promise<SeedOrder[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_seed_orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!error) {
+        return data || [];
+      }
+      console.warn("Supabase table 'agri_seed_orders' not found, falling back to mock database:", error);
+    }
+    const orders = mockDb.getItems<SeedOrder>("agri_seed_orders");
+    return orders.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  },
+
+  updateSeedOrderStatus: async (orderId: string, status: SeedOrder["status"]): Promise<SeedOrder | null> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_seed_orders")
+        .update({ status })
+        .eq("id", orderId)
+        .select()
+        .maybeSingle();
+      if (!error) {
+        return data;
+      }
+      console.warn("Supabase table 'agri_seed_orders' not found, falling back to mock database:", error);
+    }
+    const orders = mockDb.getItems<SeedOrder>("agri_seed_orders");
+    const idx = orders.findIndex((o) => o.id === orderId);
+    if (idx === -1) return null;
+    orders[idx].status = status;
+    mockDb.setItems("agri_seed_orders", orders);
+    return orders[idx];
   },
 };
