@@ -102,7 +102,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="font-bangla px-4 py-8 max-w-md mx-auto flex flex-col justify-center min-h-[calc(100vh-100px)]">
+    <div className="font-bangla px-4 py-8 w-full max-w-2xl mx-auto flex flex-col justify-center min-h-[calc(100vh-100px)]">
       {/* Inline styles for custom marquee animation */}
       <style>{`
         @keyframes marquee {
@@ -115,13 +115,13 @@ export default function LoginPage() {
         }
       `}</style>
 
-      <div className="bg-white rounded-3xl p-6 shadow-xl border border-emerald-50 relative overflow-hidden">
+      <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-emerald-50 relative overflow-hidden">
         {/* Visual brand indicator */}
         <div className="absolute top-0 left-0 w-full h-1.5 bg-emerald-500"></div>
 
         {/* Animated Tagline Ticker */}
-        <div className="w-full overflow-hidden bg-emerald-50/50 rounded-2xl py-2.5 px-3.5 mb-5 border border-emerald-100/50 relative">
-          <div className="whitespace-nowrap text-[10px] text-emerald-800 font-extrabold animate-marquee-text">
+        <div className="w-full overflow-hidden bg-emerald-50/50 rounded-2xl py-3 px-4 mb-6 border border-emerald-100/50 relative">
+          <div className="whitespace-nowrap text-xs md:text-sm text-emerald-800 font-extrabold animate-marquee-text">
             {locale === "bn" 
               ? "🌾 কৃষির উন্নয়নে স্মার্ট প্রযুক্তি — এআই ও অভিজ্ঞ কৃষিবিদের সমন্বিত সেবা" 
               : "🌾 Bridging fields and expertise with AI diagnostics and real-time expert reviews"}
@@ -129,9 +129,9 @@ export default function LoginPage() {
         </div>
 
         <div className="text-center mb-6">
-          <span className="text-4xl inline-block mb-2">🌾</span>
-          <h2 className="text-xl font-bold text-gray-800">{t("login.title")}</h2>
-          <p className="text-xs text-gray-400 mt-1">{t("login.subtitle")}</p>
+          <span className="text-5xl inline-block mb-3">🌾</span>
+          <h2 className="text-2xl md:text-3xl font-bold text-gray-800">{t("login.title")}</h2>
+          <p className="text-sm md:text-base text-gray-400 mt-1.5">{t("login.subtitle")}</p>
         </div>
 
         {error && (
