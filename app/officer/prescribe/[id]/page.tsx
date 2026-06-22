@@ -130,6 +130,38 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
             </div>
           </div>
 
+          {/* AI Diagnosis and Symptoms Dossier */}
+          {booking.crop_image && (
+            <div className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3">
+              <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wider block border-b border-gray-100 pb-2">
+                রোগ নির্ণয় ও লক্ষণের বিবরণ (AI Analysis Details)
+              </h3>
+              <div className="flex flex-col sm:flex-row gap-4 items-start pt-1">
+                <img
+                  src={booking.crop_image}
+                  alt="আক্রান্ত ফসল"
+                  className="h-24 w-24 rounded-2xl object-cover border border-emerald-100 shadow-sm shrink-0"
+                />
+                <div className="text-xs text-gray-700 space-y-2.5 w-full">
+                  <div>
+                    <span className="font-bold text-gray-500 block mb-1">নির্ণয়কৃত রোগ (AI Diagnosed):</span>
+                    <span className="text-emerald-800 font-bold bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg inline-block">
+                      {booking.disease_name}
+                    </span>
+                  </div>
+                  {booking.symptoms && (
+                    <div>
+                      <span className="font-bold text-gray-500 block mb-1">কৃষকের বর্ণিত লক্ষণ (Farmer Symptoms):</span>
+                      <p className="text-gray-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100/50 italic leading-relaxed">
+                        "{booking.symptoms}"
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Prescription Form */}
           <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-4">
             <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wider block border-b border-gray-100 pb-2">
