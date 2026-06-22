@@ -1,4 +1,4 @@
-# 🌾 AgriConnect BD — কৃষকের ডিজিটাল সঙ্গী
+# 🌾 BDকৃষিবিদ (BD Krishibid) — কৃষকের ডিজিটাল সঙ্গী
 
 AI-powered, Bangla-first, voice-enabled smart farming platform for Bangladeshi farmers.
 Designed icon-first for low-literacy users on low-end Android phones.
