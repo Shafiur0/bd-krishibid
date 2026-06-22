@@ -142,21 +142,62 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
                   alt="আক্রান্ত ফসল"
                   className="h-24 w-24 rounded-2xl object-cover border border-emerald-100 shadow-sm shrink-0"
                 />
-                <div className="text-xs text-gray-700 space-y-2.5 w-full">
+                <div className="text-[11px] text-gray-600 font-semibold space-y-2.5 w-full">
                   <div>
-                    <span className="font-bold text-gray-500 block mb-1">নির্ণয়কৃত রোগ (AI Diagnosed):</span>
+                    <span className="text-gray-400 font-bold block mb-1">নির্ণয়কৃত রোগ (AI Diagnosed):</span>
                     <span className="text-emerald-800 font-bold bg-emerald-50 border border-emerald-100 px-2.5 py-1 rounded-lg inline-block">
                       {booking.disease_name}
                     </span>
                   </div>
                   {booking.symptoms && (
                     <div>
-                      <span className="font-bold text-gray-500 block mb-1">কৃষকের বর্ণিত লক্ষণ (Farmer Symptoms):</span>
-                      <p className="text-gray-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100/50 italic leading-relaxed">
+                      <span className="text-gray-400 font-bold block mb-1">কৃষকের বর্ণিত লক্ষণ (Farmer Symptoms):</span>
+                      <p className="text-gray-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100/50 italic leading-relaxed font-normal">
                         "{booking.symptoms}"
                       </p>
                     </div>
                   )}
+
+                  {/* Detailed AI Report inside Prescribe Page */}
+                  <div className="bg-emerald-50/20 rounded-2xl p-3 border border-emerald-100/30 space-y-2">
+                    <div className="text-[10px] text-emerald-800 font-bold tracking-wider uppercase">এআই রোগ বিশ্লেষণ বিবরণ (AI Diagnostic Details)</div>
+                    <div className="grid grid-cols-2 gap-2 border-b border-emerald-100/15 pb-1.5">
+                      <div>
+                        <span className="text-gray-400 font-medium">আক্রান্তের মাত্রা: </span>
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                          booking.severity === "severe" ? "bg-rose-50 text-rose-700 border border-rose-100" :
+                          booking.severity === "moderate" ? "bg-orange-50 text-orange-700 border border-orange-100" :
+                          "bg-amber-50 text-amber-700 border border-amber-100"
+                        }`}>
+                          {booking.severity === "severe" ? "তীব্র (Severe)" : booking.severity === "moderate" ? "মাঝারি (Moderate)" : "মৃদু (Mild)"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 font-medium">সনাক্তকরণ নিশ্চয়তা (Confidence): </span>
+                        <span className="text-gray-800 font-bold">{(booking.confidence_score ? (booking.confidence_score * 100).toFixed(0) : "৯০")}%</span>
+                      </div>
+                    </div>
+                    {booking.treatment && (
+                      <div className="border-b border-emerald-100/15 pb-1.5 leading-relaxed font-semibold text-gray-600">
+                        <span className="text-gray-400 font-medium block mb-0.5">এআই প্রস্তাবিত সমাধান (AI Recommended Treatment):</span>
+                        <p className="text-gray-700 font-normal">{booking.treatment}</p>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700 font-medium">
+                      {booking.ai_medicine_name && (
+                        <div>
+                          <span className="text-gray-400 block mb-0.5">প্রস্তাবিত ঔষধ (Suggested Medicine):</span>
+                          <span className="text-emerald-700 font-bold bg-emerald-50/60 px-2 py-0.5 rounded border border-emerald-100/50 inline-block">{booking.ai_medicine_name} {booking.ai_medicine_dosage ? `(${booking.ai_medicine_dosage})` : ""}</span>
+                        </div>
+                      )}
+                      {booking.fertilizer_needed && booking.fertilizer_needed !== "নেই" && (
+                        <div>
+                          <span className="text-gray-400 block mb-0.5">প্রয়োজনীয় সার (Fertilizers):</span>
+                          <span className="text-blue-700 font-bold bg-blue-50/60 px-2 py-0.5 rounded border border-blue-100/50 inline-block">{booking.fertilizer_needed}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

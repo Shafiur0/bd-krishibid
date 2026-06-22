@@ -64,6 +64,12 @@ export interface Consultation {
   crop_image?: string;
   disease_name?: string;
   symptoms?: string;
+  severity?: string;
+  treatment?: string;
+  ai_medicine_name?: string;
+  ai_medicine_dosage?: string;
+  fertilizer_needed?: string;
+  confidence_score?: number;
 }
 
 export interface MarketPrice {

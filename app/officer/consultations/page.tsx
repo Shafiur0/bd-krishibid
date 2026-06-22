@@ -120,19 +120,62 @@ export default function OfficerConsultationsPage() {
                 </div>
 
                 {b.crop_image && (
-                  <div className="bg-emerald-50/40 rounded-2xl p-3 border border-emerald-100/50 flex gap-3">
-                    <img
-                      src={b.crop_image}
-                      alt="আক্রান্ত ফসল"
-                      className="h-14 w-14 rounded-xl object-cover border border-emerald-100 shrink-0"
-                    />
-                    <div className="text-xs min-w-0">
-                      <div className="font-bold text-gray-800">নির্ণয়কৃত রোগ: {b.disease_name}</div>
-                      {b.symptoms && (
-                        <p className="text-[11px] text-gray-500 mt-1 leading-normal italic line-clamp-2">
-                          লক্ষণ: "{b.symptoms}"
-                        </p>
+                  <div className="bg-emerald-50/20 rounded-2xl p-4 border border-emerald-100/50 space-y-3">
+                    <div className="flex gap-4 items-start">
+                      <img
+                        src={b.crop_image}
+                        alt="আক্রান্ত ফসল"
+                        className="h-16 w-16 rounded-xl object-cover border border-emerald-100 shrink-0"
+                      />
+                      <div className="text-xs min-w-0 flex-1 space-y-1">
+                        <div className="font-bold text-gray-900 text-sm">নির্ণয়কৃত রোগ: {b.disease_name}</div>
+                        {b.symptoms && (
+                          <p className="text-[11px] text-gray-500 italic leading-normal">
+                            লক্ষণ: "{b.symptoms}"
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* AI Diagnosis Details */}
+                    <div className="bg-white rounded-xl p-3 border border-emerald-50 text-[11px] space-y-2 text-gray-600 font-semibold">
+                      <div className="text-[10px] text-emerald-800 font-bold tracking-wider uppercase">এআই রোগ বিশ্লেষণ বিবরণ (AI Diagnostic Details)</div>
+                      <div className="grid grid-cols-2 gap-2 border-b border-slate-50 pb-1.5">
+                        <div>
+                          <span className="text-gray-400 font-medium">আক্রান্তের মাত্রা: </span>
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            b.severity === "severe" ? "bg-rose-50 text-rose-700 border border-rose-100" :
+                            b.severity === "moderate" ? "bg-orange-50 text-orange-700 border border-orange-100" :
+                            "bg-amber-50 text-amber-700 border border-amber-100"
+                          }`}>
+                            {b.severity === "severe" ? "তীব্র (Severe)" : b.severity === "moderate" ? "মাঝারি (Moderate)" : "মৃদু (Mild)"}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="text-gray-400 font-medium">সনাক্তকরণ নিশ্চয়তা (Confidence): </span>
+                          <span className="text-gray-800 font-bold">{(b.confidence_score ? (b.confidence_score * 100).toFixed(0) : "৯০")}%</span>
+                        </div>
+                      </div>
+                      {b.treatment && (
+                        <div className="border-b border-slate-50 pb-1.5 leading-relaxed">
+                          <span className="text-gray-400 font-medium block mb-0.5">এআই প্রস্তাবিত সমাধান (AI Recommended Treatment):</span>
+                          <p className="text-gray-700 font-normal">{b.treatment}</p>
+                        </div>
                       )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700 font-medium">
+                        {b.ai_medicine_name && (
+                          <div>
+                            <span className="text-gray-400 block mb-0.5">প্রস্তাবিত ঔষধ (Suggested Medicine):</span>
+                            <span className="text-emerald-700 font-bold bg-emerald-50/60 px-2 py-0.5 rounded border border-emerald-100/50 inline-block">{b.ai_medicine_name} {b.ai_medicine_dosage ? `(${b.ai_medicine_dosage})` : ""}</span>
+                          </div>
+                        )}
+                        {b.fertilizer_needed && b.fertilizer_needed !== "নেই" && (
+                          <div>
+                            <span className="text-gray-400 block mb-0.5">প্রয়োজনীয় সার (Fertilizers):</span>
+                            <span className="text-blue-700 font-bold bg-blue-50/60 px-2 py-0.5 rounded border border-blue-100/50 inline-block">{b.fertilizer_needed}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}

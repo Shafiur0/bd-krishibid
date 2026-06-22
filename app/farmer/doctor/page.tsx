@@ -121,6 +121,12 @@ export default function CropDoctorPage() {
           cropImage: result.imageUrl,
           diseaseName: result.disease_name,
           symptoms: symptoms.trim() || (locale === "bn" ? "কোন লক্ষণ বর্ণিত নেই" : "No symptoms described"),
+          severity: result.severity,
+          treatment: result.treatment,
+          aiMedicineName: result.medicine_name,
+          aiMedicineDosage: result.medicine_dosage,
+          fertilizerNeeded: result.fertilizer_needed,
+          confidenceScore: result.confidence_score,
         }),
       });
       

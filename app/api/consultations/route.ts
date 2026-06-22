@@ -5,7 +5,21 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const { farmerId, officerId, slotTime, fee, cropImage, diseaseName, symptoms } = await req.json();
+    const { 
+      farmerId, 
+      officerId, 
+      slotTime, 
+      fee, 
+      cropImage, 
+      diseaseName, 
+      symptoms,
+      severity,
+      treatment,
+      aiMedicineName,
+      aiMedicineDosage,
+      fertilizerNeeded,
+      confidenceScore
+    } = await req.json();
 
     if (!farmerId || !officerId || !slotTime || !fee) {
       return NextResponse.json({ error: "Missing required booking details" }, { status: 400 });
@@ -20,6 +34,12 @@ export async function POST(req: NextRequest) {
       crop_image: cropImage || undefined,
       disease_name: diseaseName || undefined,
       symptoms: symptoms || undefined,
+      severity: severity || undefined,
+      treatment: treatment || undefined,
+      ai_medicine_name: aiMedicineName || undefined,
+      ai_medicine_dosage: aiMedicineDosage || undefined,
+      fertilizer_needed: fertilizerNeeded || undefined,
+      confidence_score: confidenceScore ? Number(confidenceScore) : undefined,
     });
 
     // Mock payment completed instantly
