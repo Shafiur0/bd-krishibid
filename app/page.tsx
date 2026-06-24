@@ -58,10 +58,10 @@ export default function Home() {
         <h1 className="text-3xl font-bold tracking-tight">
           {locale === "bn" ? "স্মার্ট চাষী, সমৃদ্ধ বাংলাদেশ" : "Smart Farming, Better Bangladesh"}
         </h1>
-        <p className="mt-2 text-sm text-emerald-50 max-w-sm mx-auto">
+        <p className="mt-2 text-sm text-emerald-50 max-w-md mx-auto">
           {locale === "bn" 
-            ? "কৃষকের ডিজিটাল সহকারী — বাংলায় কথা বলুন, রোগ সনাক্ত করুন এবং বাজার দর জানুন।" 
-            : "Your digital farming partner — speak in Bangla, diagnose crop illnesses, and predict prices."}
+            ? "কৃষকের ডিজিটাল সহকারী — বাংলায় কথা বলুন, রোগ সনাক্ত করুন, বাজার দর জানুন এবং বিশেষজ্ঞ কৃষিবিদের সেবা নিন।" 
+            : "Your digital farming partner — speak in Bangla, diagnose crop illnesses, check market prices, and consult expert agricultural scientists."}
         </p>
 
         <div className="mt-8 flex flex-col gap-3 max-w-sm mx-auto">
