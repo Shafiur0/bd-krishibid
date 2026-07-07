@@ -491,21 +491,6 @@ export default function CropDoctorPage() {
                   </div>
                 </div>
 
-                {/* Real-time Crop Health Trend Comparison Diagram */}
-                {comparisonText && (
-                  <div className={`p-4 rounded-2xl border flex flex-col gap-1.5 shadow-sm ${comparisonColor}`}>
-                    <div className="flex items-center gap-1.5 text-xs font-bold">
-                      <span>{comparisonIcon}</span>
-                      <span>{comparisonText}</span>
-                    </div>
-                    {prevSeverityText && (
-                      <div className="text-[10px] text-gray-500 font-semibold leading-normal">
-                        {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels[result.severity as "mild" | "moderate" | "severe"]}` : `Current: ${result.severity}`}
-                      </div>
-                    )}
-                  </div>
-                )}
-
                 {/* AI Disclaimer & Expert Doctor Review Recommendation */}
                 <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-start gap-2.5 text-slate-800">
                   <span className="text-base shrink-0 mt-0.5">🤖</span>
@@ -528,6 +513,21 @@ export default function CropDoctorPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Real-time Crop Health Trend Comparison Diagram */}
+                {comparisonText && (
+                  <div className={`p-4 rounded-2xl border flex flex-col gap-1.5 shadow-sm ${comparisonColor}`}>
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <span>{comparisonIcon}</span>
+                      <span>{comparisonText}</span>
+                    </div>
+                    {prevSeverityText && (
+                      <div className="text-[10px] text-gray-500 font-semibold leading-normal">
+                        {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels[result.severity as "mild" | "moderate" | "severe"]}` : `Current: ${result.severity}`}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Warning if confidence score is low (<70%) */}
                 {result.confidence < 70 && (
