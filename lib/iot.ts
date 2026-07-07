@@ -5,6 +5,8 @@ import path from "path";
 export interface IotState {
   id: string;
   moisture: number;
+  temperature?: number;
+  humidity?: number;
   pump: boolean;
   aux: boolean;
   mode: "manual" | "auto";
@@ -17,6 +19,8 @@ export interface IotState {
 const DEFAULT_STATE: IotState = {
   id: "esp32_01",
   moisture: 45,
+  temperature: 24.5,
+  humidity: 62,
   pump: false,
   aux: false,
   mode: "manual",
@@ -104,11 +108,17 @@ export async function getIotState(): Promise<IotState> {
   };
 }
 
-export async function updateIotSensorData(moisture: number): Promise<IotState> {
+export async function updateIotSensorData(
+  moisture: number,
+  temperature?: number,
+  humidity?: number
+): Promise<IotState> {
   const currentState = await getIotState();
   
-  // Update moisture and timestamp
+  // Update moisture, temperature, humidity and timestamp
   currentState.moisture = moisture;
+  if (temperature !== undefined) currentState.temperature = temperature;
+  if (humidity !== undefined) currentState.humidity = humidity;
   currentState.last_seen = new Date().toISOString();
 
   // If in Auto Mode, adjust pump status based on threshold
@@ -122,6 +132,8 @@ export async function updateIotSensorData(moisture: number): Promise<IotState> {
         .from("agri_iot")
         .update({
           moisture: currentState.moisture,
+          temperature: currentState.temperature,
+          humidity: currentState.humidity,
           pump: currentState.pump,
           last_seen: currentState.last_seen,
         })

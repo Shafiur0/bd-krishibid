@@ -218,6 +218,8 @@ SET price = EXCLUDED.price;
 CREATE TABLE IF NOT EXISTS agri_iot (
   id TEXT PRIMARY KEY,
   moisture NUMERIC DEFAULT 0,
+  temperature NUMERIC DEFAULT 0,
+  humidity NUMERIC DEFAULT 0,
   pump BOOLEAN DEFAULT FALSE,
   aux BOOLEAN DEFAULT FALSE,
   mode TEXT CHECK (mode IN ('manual', 'auto')) DEFAULT 'manual',
@@ -226,12 +228,16 @@ CREATE TABLE IF NOT EXISTS agri_iot (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Migration for existing databases
+ALTER TABLE agri_iot ADD COLUMN IF NOT EXISTS temperature NUMERIC DEFAULT 0;
+ALTER TABLE agri_iot ADD COLUMN IF NOT EXISTS humidity NUMERIC DEFAULT 0;
+
 -- Disable Row-Level Security for ease of demonstration
 ALTER TABLE agri_iot DISABLE ROW LEVEL SECURITY;
 
 -- Seed default IoT state
-INSERT INTO agri_iot (id, moisture, pump, aux, mode, threshold, last_seen)
-VALUES ('esp32_01', 45, false, false, 'manual', 30, NOW())
+INSERT INTO agri_iot (id, moisture, temperature, humidity, pump, aux, mode, threshold, last_seen)
+VALUES ('esp32_01', 45, 24.5, 62, false, false, 'manual', 30, NOW())
 ON CONFLICT (id) DO NOTHING;
 
 

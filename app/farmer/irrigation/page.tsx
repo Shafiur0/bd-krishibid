@@ -36,6 +36,8 @@ interface WeatherForecastItem {
 interface IotState {
   id: string;
   moisture: number;
+  temperature?: number;
+  humidity?: number;
   pump: boolean;
   aux: boolean;
   mode: "manual" | "auto";
@@ -209,9 +211,10 @@ export default function IrrigationAdvisorPage() {
   // preconfigured Arduino C++ code
   const arduinoCode = `/*
   * BD Krishibid (BDকৃষিবিদ) Smart Irrigation Controller
-  * Hardware: ESP32 DevKit V1, Soil Moisture Sensor, 2-Channel Relay
+  * Hardware: ESP32 DevKit V1, Soil Moisture Sensor, DHT Sensor, 2-Channel Relay
   * Connections:
   *   - Soil Moisture Sensor Analog Out -> Pin 34 (ADC1)
+  *   - DHT Temperature & Humidity Sensor -> Pin 4
   *   - Relay 1 (Water Pump) -> Pin 25
   *   - Relay 2 (Aux Light/Fan) -> Pin 26
   *   - Built-in Blue LED -> Pin 2
@@ -220,6 +223,7 @@ export default function IrrigationAdvisorPage() {
 #include <WiFi.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h> // Make sure to install this library via Library Manager
+#include <DHT.h>         // Make sure to install DHT sensor library via Library Manager
 
 // WiFi Credentials
 const char* ssid = "YOUR_WIFI_SSID";
@@ -234,6 +238,11 @@ const int RELAY_PUMP_PIN = 25;  // Digital output
 const int RELAY_AUX_PIN = 26;   // Digital output
 const int BLUE_LED_PIN = 2;     // Built-in blue LED on ESP32 DevKit V1
 
+// DHT Sensor Configuration
+const int DHT_PIN = 4;          // Digital pin connected to the DHT sensor (GPIO 4)
+#define DHT_TYPE DHT11          // Set to DHT11 or DHT22 depending on your sensor
+DHT dht(DHT_PIN, DHT_TYPE);
+
 // Relay Active Logic (Set to true if using an Active-Low relay module)
 const bool RELAY_ACTIVE_LOW = true; 
 
@@ -244,6 +253,8 @@ const int WET_VALUE = 1200; // Raw analog value in water
 void setup() {
   Serial.begin(115200);
   delay(1000);
+  
+  dht.begin(); // Initialize DHT sensor
   
   pinMode(RELAY_PUMP_PIN, OUTPUT);
   pinMode(RELAY_AUX_PIN, OUTPUT);
@@ -282,14 +293,29 @@ void loop() {
 
     Serial.printf("Raw Analog: %d, Soil Moisture: %d%%\\n", rawVal, moisturePercent);
 
+    // Read temperature and humidity from DHT sensor
+    float tempVal = dht.readTemperature();
+    float humidVal = dht.readHumidity();
+
+    bool dhtValid = !isnan(tempVal) && !isnan(humidVal);
+    if (!dhtValid) {
+      Serial.println("Warning: Failed to read from DHT sensor!");
+    } else {
+      Serial.printf("DHT Temp: %.1f C, Humidity: %.1f%%\\n", tempVal, humidVal);
+    }
+
     // Send payload to Next.js API
     HTTPClient http;
     http.begin(serverUrl);
     http.addHeader("Content-Type", "application/json");
 
-    StaticJsonDocument<200> doc;
+    StaticJsonDocument<300> doc;
     doc["device_id"] = "esp32_01";
     doc["moisture"] = moisturePercent;
+    if (dhtValid) {
+      doc["temperature"] = tempVal;
+      doc["humidity"] = humidVal;
+    }
 
     String jsonString;
     serializeJson(doc, jsonString);
@@ -333,6 +359,19 @@ void loop() {
     WiFi.disconnect();
     WiFi.reconnect();
     digitalWrite(BLUE_LED_PIN, LOW); // Turn off LED if WiFi is down
+  }
+  
+  delay(5000); // Poll server every 5 seconds
+}
+
+void writeRelay(int pin, bool state) {
+  if (RELAY_ACTIVE_LOW) {
+    digitalWrite(pin, state ? LOW : HIGH);
+  } else {
+    digitalWrite(pin, state ? HIGH : LOW);
+  }
+}
+\`;LED if WiFi is down
   }
   
   delay(5000); // Poll server every 5 seconds
@@ -416,7 +455,7 @@ void writeRelay(int pin, bool state) {
               <span className="text-xs font-bold">{t("common.loading")}</span>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-stretch">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
               {/* Card 1: Soil Moisture Sensor Reading */}
               <div className="bg-slate-50/50 border border-gray-100 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative shadow-sm">
                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
@@ -468,6 +507,98 @@ void writeRelay(int pin, bool state) {
                   <Sliders size={12} />
                   <span>{t("irrigation.useSensorValue")}</span>
                 </button>
+              </div>
+
+              {/* Card 2: Air Temperature (DHT) */}
+              <div className="bg-slate-50/50 border border-gray-100 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative shadow-sm">
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
+                  {locale === "bn" ? "বাতাসের তাপমাত্রা (DHT)" : "Air Temperature (DHT)"}
+                </span>
+
+                <div className="relative flex items-center justify-center h-28 w-28">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="48"
+                      className="text-slate-100"
+                      strokeWidth="10"
+                      stroke="currentColor"
+                      fill="transparent"
+                    />
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="48"
+                      className="text-amber-500 transition-all duration-1000"
+                      strokeWidth="10"
+                      strokeDasharray={301.6}
+                      strokeDashoffset={301.6 - (301.6 * Math.min(Math.max(iotState?.temperature || 0, 0), 50)) / 50}
+                      strokeLinecap="round"
+                      stroke="currentColor"
+                      fill="transparent"
+                    />
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center">
+                    <span className="text-2xl font-black text-slate-800">
+                      {locale === "bn" ? toBanglaNum((iotState?.temperature || 0).toFixed(1)) : (iotState?.temperature || 0).toFixed(1)}°C
+                    </span>
+                    <span className="text-[9px] text-amber-600 font-black mt-0.5 flex items-center gap-0.5">
+                      <Thermometer size={10} className="animate-pulse" />
+                      <span>{locale === "bn" ? "তাপমাত্রা" : "Temperature"}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-[10px] text-gray-400 font-bold mt-4">
+                  {locale === "bn" ? "বাস্তব সময় রিডিং" : "Real-time reading"}
+                </div>
+              </div>
+
+              {/* Card 3: Air Humidity (DHT) */}
+              <div className="bg-slate-50/50 border border-gray-100 rounded-2xl p-5 flex flex-col items-center justify-between text-center relative shadow-sm">
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2">
+                  {locale === "bn" ? "বাতাসের আর্দ্রতা (DHT)" : "Air Humidity (DHT)"}
+                </span>
+
+                <div className="relative flex items-center justify-center h-28 w-28">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="48"
+                      className="text-slate-100"
+                      strokeWidth="10"
+                      stroke="currentColor"
+                      fill="transparent"
+                    />
+                    <circle
+                      cx="56"
+                      cy="56"
+                      r="48"
+                      className="text-teal-500 transition-all duration-1000"
+                      strokeWidth="10"
+                      strokeDasharray={301.6}
+                      strokeDashoffset={301.6 - (301.6 * (iotState?.humidity || 0)) / 100}
+                      strokeLinecap="round"
+                      stroke="currentColor"
+                      fill="transparent"
+                    />
+                  </svg>
+                  <div className="absolute flex flex-col items-center justify-center">
+                    <span className="text-2xl font-black text-slate-800">
+                      {locale === "bn" ? toBanglaNum(Math.round(iotState?.humidity || 0)) : Math.round(iotState?.humidity || 0)}%
+                    </span>
+                    <span className="text-[9px] text-teal-600 font-black mt-0.5 flex items-center gap-0.5">
+                      <Droplet size={10} />
+                      <span>{locale === "bn" ? "আর্দ্রতা" : "Humidity"}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-[10px] text-gray-400 font-bold mt-4">
+                  {locale === "bn" ? "বাস্তব সময় রিডিং" : "Real-time reading"}
+                </div>
               </div>
 
               {/* Card 2: Control Mode Toggle */}
@@ -821,7 +952,7 @@ void writeRelay(int pin, bool state) {
                   <span>১. হার্ডওয়্যার সংযোগ গাইড (Wiring Diagram)</span>
                 </h4>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Moisture sensor wiring card */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
                     <span className="font-black text-sky-800 block">মাটির আর্দ্রতা সেন্সর (Soil Moisture Sensor)</span>
@@ -849,9 +980,36 @@ void writeRelay(int pin, bool state) {
                     </table>
                   </div>
 
+                  {/* DHT sensor wiring card */}
+                  <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
+                    <span className="font-black text-teal-800 block">বাতাসের তাপমাত্রা ও আর্দ্রতা সেন্সর (DHT11/22)</span>
+                    <table className="w-full text-left font-bold text-[11px] leading-relaxed">
+                      <thead>
+                        <tr className="border-b border-gray-200 text-gray-400">
+                          <th className="py-1">Sensor Pin</th>
+                          <th className="py-1">ESP32 Pin</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td className="py-1 text-gray-800">VCC</td>
+                          <td className="py-1 text-emerald-700">3V3 (3.3V Power)</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-gray-800">GND</td>
+                          <td className="py-1 text-emerald-700">GND (Ground)</td>
+                        </tr>
+                        <tr>
+                          <td className="py-1 text-gray-800">DATA</td>
+                          <td className="py-1 text-emerald-700">GPIO 4</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
                   {/* Relay module wiring card */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
-                    <span className="font-black text-amber-800 block">২-চ্যানেল রিলে মডিউল (2-Channel Relay Module)</span>
+                    <span className="font-black text-amber-800 block">২-চ্যানেল রিলে মডিউল (2-Ch Relay)</span>
                     <table className="w-full text-left font-bold text-[11px] leading-relaxed">
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-400">

@@ -20,6 +20,7 @@
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
+#include <DHT.h> // Library for DHT Temperature & Humidity Sensors
 
 // WiFi Configuration - Change these to match your network
 const char *ssid = "YOUR_WIFI_SSID";
@@ -35,6 +36,11 @@ const int RELAY_PUMP_PIN = 25;  // Digital output pin for Relay 1 (Water Pump)
 const int RELAY_AUX_PIN =
     26; // Digital output pin for Relay 2 (Auxiliary Light/Fan)
 const int BLUE_LED_PIN = 2; // Built-in blue LED on ESP32 DevKit V1
+
+// DHT Sensor Configuration
+const int DHT_PIN = 4;          // Digital pin connected to the DHT sensor (GPIO 4)
+#define DHT_TYPE DHT11          // Set to DHT11 or DHT22 depending on your sensor
+DHT dht(DHT_PIN, DHT_TYPE);
 
 // Relay Trigger Logic
 // Most 2-channel relay modules are ACTIVE-LOW (trigger on LOW signal).
@@ -53,6 +59,8 @@ const int WET_VALUE = 1200; // Raw analog value in water
 void setup() {
   Serial.begin(115200);
   delay(1000);
+
+  dht.begin(); // Initialize DHT sensor
 
   // Set relay and LED pins as output
   pinMode(RELAY_PUMP_PIN, OUTPUT);
@@ -105,15 +113,30 @@ void loop() {
     Serial.print(moisturePercent);
     Serial.println("%");
 
+    // Read temperature and humidity from DHT sensor
+    float tempVal = dht.readTemperature();
+    float humidVal = dht.readHumidity();
+
+    bool dhtValid = !isnan(tempVal) && !isnan(humidVal);
+    if (!dhtValid) {
+      Serial.println("Warning: Failed to read from DHT sensor!");
+    } else {
+      Serial.printf("DHT Temp: %.1f C, Humidity: %.1f%%\n", tempVal, humidVal);
+    }
+
     // Initiate HTTP Client connection
     HTTPClient http;
     http.begin(serverUrl);
     http.addHeader("Content-Type", "application/json");
 
     // Create JSON Payload
-    StaticJsonDocument<200> doc;
+    StaticJsonDocument<300> doc;
     doc["device_id"] = "esp32_01";
     doc["moisture"] = moisturePercent;
+    if (dhtValid) {
+      doc["temperature"] = tempVal;
+      doc["humidity"] = humidVal;
+    }
 
     String jsonString;
     serializeJson(doc, jsonString);
