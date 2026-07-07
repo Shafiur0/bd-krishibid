@@ -15,11 +15,10 @@ export const isAiMockMode = !apiKey;
 export const CHAT_MODEL = process.env.CHAT_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "deepseek-v4-flash" : "claude-3-5-sonnet-20241022"));
 export const VISION_MODEL = process.env.VISION_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "claude-sonnet-4-6" : "claude-3-5-sonnet-20241022"));
 
-// Create Anthropic client only if using Anthropic/OpenModel via Anthropic SDK format
-export const anthropic = (!isAiMockMode && !openaiKey)
+// Create Anthropic client only if using pure Anthropic API
+export const anthropic = (!isAiMockMode && !openaiKey && !openModelKey)
   ? new Anthropic({
       apiKey: apiKey,
-      baseURL: openModelBaseUrl || undefined,
     })
   : null;
 
@@ -49,13 +48,22 @@ export async function getChatCompletion(
     return getMockChatResponse(lastMessage);
   }
 
-  if (openaiKey) {
-    const url = `${openaiBaseUrl || "https://api.openai.com/v1"}/chat/completions`;
+  if (openaiKey || openModelKey) {
+    const activeKey = openaiKey || openModelKey;
+    let baseUrl = openaiKey ? (openaiBaseUrl || "https://api.openai.com/v1") : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+    if (baseUrl.endsWith("/")) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
+    if (!baseUrl.includes("/v1") && !baseUrl.includes("/chat")) {
+      baseUrl += "/v1";
+    }
+    const url = `${baseUrl}/chat/completions`;
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${openaiKey}`,
+        "Authorization": `Bearer ${activeKey}`,
       },
       body: JSON.stringify({
         model: CHAT_MODEL,
@@ -68,7 +76,7 @@ export async function getChatCompletion(
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`OpenAI Chat Error (${response.status}): ${errorText}`);
+      throw new Error(`AI Chat Error (${response.status}): ${errorText}`);
     }
 
     const data = await response.json();
@@ -105,13 +113,22 @@ export async function getVisionCompletion(
 
   const cleanedBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
 
-  if (openaiKey) {
-    const url = `${openaiBaseUrl || "https://api.openai.com/v1"}/chat/completions`;
+  if (openaiKey || openModelKey) {
+    const activeKey = openaiKey || openModelKey;
+    let baseUrl = openaiKey ? (openaiBaseUrl || "https://api.openai.com/v1") : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+    if (baseUrl.endsWith("/")) {
+      baseUrl = baseUrl.slice(0, -1);
+    }
+    if (!baseUrl.includes("/v1") && !baseUrl.includes("/chat")) {
+      baseUrl += "/v1";
+    }
+    const url = `${baseUrl}/chat/completions`;
+
     const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${openaiKey}`,
+        "Authorization": `Bearer ${activeKey}`,
       },
       body: JSON.stringify({
         model: VISION_MODEL,
@@ -134,7 +151,7 @@ export async function getVisionCompletion(
 
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`OpenAI Vision Error (${response.status}): ${errorText}`);
+      throw new Error(`AI Vision Error (${response.status}): ${errorText}`);
     }
 
     const data = await response.json();
