@@ -39,7 +39,7 @@ const int BLUE_LED_PIN = 2; // Built-in blue LED on ESP32 DevKit V1
 
 // DHT Sensor Configuration
 const int DHT_PIN = 4;          // Digital pin connected to the DHT sensor (GPIO 4)
-#define DHT_TYPE DHT11          // Set to DHT11 or DHT22 depending on your sensor
+#define DHT_TYPE DHT22          // Set to DHT11 or DHT22 depending on your sensor
 DHT dht(DHT_PIN, DHT_TYPE);
 
 // Relay Trigger Logic
