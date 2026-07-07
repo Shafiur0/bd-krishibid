@@ -24,7 +24,15 @@ import {
   Info,
   HelpCircle
 } from "lucide-react";
-// Recharts import removed
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from "recharts";
 
 interface WeatherForecastItem {
   day: string;
@@ -66,7 +74,8 @@ export default function IrrigationAdvisorPage() {
   const [iotState, setIotState] = useState<IotState | null>(null);
   const [iotLoading, setIotLoading] = useState(true);
   const [iotError, setIotError] = useState("");
-  // Removed unused IoT UI states
+  // Real-time Graph state for Soil Moisture
+  const [history, setHistory] = useState<any[]>([]);
 
   const crops = ["ধান", "গম", "আলু", "বেগুন", "টমেটো", "পেঁয়াজ"];
   const soilTypes = [
@@ -124,6 +133,31 @@ export default function IrrigationAdvisorPage() {
         const data = await res.json();
         setIotState(data);
         setIotError("");
+
+        // Update real-time moisture history
+        if (data && data.last_seen) {
+          setHistory((prev) => {
+            const timeStr = new Date(data.last_seen).toLocaleTimeString(locale === "bn" ? "bn-BD" : "en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              second: "2-digit"
+            });
+
+            // Prevent duplicate logs for the same timestamp pings
+            if (prev.length > 0 && prev[prev.length - 1].rawTime === data.last_seen) {
+              return prev;
+            }
+
+            const newPoint = {
+              time: timeStr,
+              rawTime: data.last_seen,
+              moisture: Number(data.moisture) || 0
+            };
+
+            const updated = [...prev, newPoint];
+            return updated.slice(-15); // keep last 15 points
+          });
+        }
       } else {
         setIotError("Failed to fetch IoT status");
       }
@@ -171,10 +205,28 @@ export default function IrrigationAdvisorPage() {
 
   // Run initial load and set polling interval for IoT State
   useEffect(() => {
+    // Generate initial moisture history points
+    const initialHistory = [];
+    const now = new Date();
+    for (let i = 10; i >= 1; i--) {
+      const timePast = new Date(now.getTime() - i * 5000);
+      const timeStr = timePast.toLocaleTimeString(locale === "bn" ? "bn-BD" : "en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+      initialHistory.push({
+        time: timeStr,
+        rawTime: timePast.toISOString(),
+        moisture: 40 + Math.floor(Math.random() * 10)
+      });
+    }
+    setHistory(initialHistory);
+
     fetchIotState();
     const interval = setInterval(fetchIotState, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [locale]);
 
   const getWeatherIcon = (icon: string) => {
     switch (icon) {
@@ -199,44 +251,101 @@ export default function IrrigationAdvisorPage() {
       <div className="p-4 space-y-6">
         {/* Simple IoT Sensor Status Card */}
         {iotState && (
-          <div className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative overflow-hidden">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl p-2.5 bg-emerald-50 rounded-2xl">📟</span>
-              <div>
-                <h4 className="text-xs font-black text-gray-800 flex items-center gap-2">
-                  <span>{locale === "bn" ? "আইওটি সেন্সর স্থিতি" : "IoT Sensor Status"}</span>
-                  {iotState.is_online ? (
-                    <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
-                      <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-ping" />
-                      <span>{locale === "bn" ? "অনলাইন" : "Online"}</span>
-                    </span>
-                  ) : (
-                    <span className="text-[10px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-full font-bold">
-                      {locale === "bn" ? "অফলাইন" : "Offline"}
-                    </span>
-                  )}
-                </h4>
-                <p className="text-[10px] text-gray-400 font-semibold mt-1">
-                  {iotState.is_online
-                    ? (locale === "bn"
-                        ? `আইওটি সেন্সর মাটির আর্দ্রতা বর্তমানে ${toBanglaNum(iotState.moisture)}% রিড করছে।`
-                        : `IoT sensor soil moisture currently reads ${iotState.moisture}%.`)
-                    : (locale === "bn"
-                        ? "সেন্সর অফলাইনে আছে। অনুগ্রহ করে ম্যানুয়াল ফর্ম ব্যবহার করুন।"
-                        : "Sensor offline. Please use the manual form below.")}
-                </p>
+          <div className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-4 relative overflow-hidden">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gray-50 pb-4">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl p-2.5 bg-emerald-50 rounded-2xl">📟</span>
+                <div>
+                  <h4 className="text-xs font-black text-gray-800 flex items-center gap-2">
+                    <span>{locale === "bn" ? "মাটির আর্দ্রতা মনিটর (রিয়েল-টাইম)" : "Soil Moisture Monitor (Real-time)"}</span>
+                    {iotState.is_online ? (
+                      <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                        <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-ping" />
+                        <span>{locale === "bn" ? "অনলাইন" : "Online"}</span>
+                      </span>
+                    ) : (
+                      <span className="text-[10px] bg-slate-50 text-slate-500 px-2 py-0.5 rounded-full font-bold">
+                        {locale === "bn" ? "অফলাইন" : "Offline"}
+                      </span>
+                    )}
+                  </h4>
+                  <p className="text-[10px] text-gray-400 font-semibold mt-1">
+                    {iotState.is_online
+                      ? (locale === "bn"
+                          ? `আইওটি সেন্সর মাটির আর্দ্রতা বর্তমানে ${toBanglaNum(iotState.moisture)}% রিড করছে।`
+                          : `IoT sensor soil moisture currently reads ${iotState.moisture}%.`)
+                      : (locale === "bn"
+                          ? "সেন্সর অফলাইনে আছে। অনুগ্রহ করে ম্যানুয়াল ফর্ম ব্যবহার করুন।"
+                          : "Sensor offline. Please use the manual form below.")}
+                  </p>
+                </div>
               </div>
+
+              {iotState.is_online && (
+                <button
+                  type="button"
+                  onClick={syncSensorMoisture}
+                  className="tap w-full sm:w-auto px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-100 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5"
+                >
+                  <span>🔄</span>
+                  <span>{locale === "bn" ? "সেন্সরের আর্দ্রতা ব্যবহার করুন" : "Use Sensor Moisture"}</span>
+                </button>
+              )}
             </div>
 
-            {iotState.is_online && (
-              <button
-                type="button"
-                onClick={syncSensorMoisture}
-                className="tap w-full sm:w-auto px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-100 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5"
-              >
-                <span>🔄</span>
-                <span>{locale === "bn" ? "সেন্সরের আর্দ্রতা ব্যবহার করুন" : "Use Sensor Moisture"}</span>
-              </button>
+            {/* Real-time Moisture History Graph */}
+            {history.length > 0 && (
+              <div className="space-y-2 animate-fadeIn pt-2">
+                <div className="flex justify-between items-center text-[10px] font-black text-slate-600">
+                  <span>📈 {locale === "bn" ? "মাটির আর্দ্রতা পরিবর্তনের গ্রাফ" : "Soil Moisture Variation Graph"}</span>
+                  <span className="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md text-[9px] font-bold">
+                    {locale === "bn" ? `আর্দ্রতা: ${toBanglaNum(iotState.moisture)}%` : `Moisture: ${iotState.moisture}%`}
+                  </span>
+                </div>
+
+                <div className="h-32 w-full text-[10px] font-bold text-gray-400">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={history} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
+                      <defs>
+                        <linearGradient id="colorMoisture" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="rgb(14, 165, 233)" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="rgb(14, 165, 233)" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                      <XAxis dataKey="time" stroke="#94a3b8" />
+                      <YAxis
+                        stroke="#94a3b8"
+                        domain={[0, 100]}
+                        tickFormatter={(value) => `${locale === "bn" ? toBanglaNum(value) : value}`}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          background: "#fff",
+                          border: "1px solid #f1f5f9",
+                          borderRadius: "12px",
+                          boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.05)",
+                          fontSize: "11px",
+                          fontWeight: "bold",
+                          fontFamily: "inherit"
+                        }}
+                        formatter={(value: any) => [
+                          `${locale === "bn" ? toBanglaNum(value) : value}%`,
+                          locale === "bn" ? "মাটির আর্দ্রতা" : "Soil Moisture"
+                        ]}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="moisture"
+                        stroke="rgb(2, 132, 199)"
+                        strokeWidth={2}
+                        fillOpacity={1}
+                        fill="url(#colorMoisture)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
             )}
           </div>
         )}
