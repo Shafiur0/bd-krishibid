@@ -209,3 +209,29 @@ VALUES
 ON CONFLICT (id) DO UPDATE 
 SET price = EXCLUDED.price;
 
+
+-- =========================================================================
+-- 6. SMART IRRIGATION / IOT SCHEMA ADDITIONS
+-- =========================================================================
+
+-- IoT Devices State Table
+CREATE TABLE IF NOT EXISTS agri_iot (
+  id TEXT PRIMARY KEY,
+  moisture NUMERIC DEFAULT 0,
+  pump BOOLEAN DEFAULT FALSE,
+  aux BOOLEAN DEFAULT FALSE,
+  mode TEXT CHECK (mode IN ('manual', 'auto')) DEFAULT 'manual',
+  threshold NUMERIC DEFAULT 30,
+  last_seen TIMESTAMPTZ DEFAULT NOW(),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Disable Row-Level Security for ease of demonstration
+ALTER TABLE agri_iot DISABLE ROW LEVEL SECURITY;
+
+-- Seed default IoT state
+INSERT INTO agri_iot (id, moisture, pump, aux, mode, threshold, last_seen)
+VALUES ('esp32_01', 45, false, false, 'manual', 30, NOW())
+ON CONFLICT (id) DO NOTHING;
+
+
