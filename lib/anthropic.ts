@@ -2,21 +2,22 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const openaiKey = process.env.OPENAI_API_KEY || "";
 const openaiBaseUrl = process.env.OPENAI_BASE_URL || "";
-
 const openModelKey = process.env.OPENMODEL_API_KEY || "";
 const openModelBaseUrl = process.env.OPENMODEL_BASE_URL || "";
 
+const openRouterKey = process.env.OPENROUTER_API_KEY || "";
+
 const anthropicKey = process.env.ANTHROPIC_API_KEY || "";
 
-const apiKey = openaiKey || openModelKey || anthropicKey;
+const apiKey = openaiKey || openRouterKey || openModelKey || anthropicKey;
 export const isAiMockMode = !apiKey;
 
 // Determine model names dynamically
-export const CHAT_MODEL = process.env.CHAT_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "deepseek-v4-flash" : "claude-3-5-sonnet-20241022"));
-export const VISION_MODEL = process.env.VISION_MODEL || (openaiKey ? "gpt-4o-mini" : (openModelKey ? "claude-sonnet-4-6" : "claude-3-5-sonnet-20241022"));
+export const CHAT_MODEL = process.env.CHAT_MODEL || (openaiKey ? "gpt-4o-mini" : (openRouterKey ? "google/gemini-2.5-flash" : (openModelKey ? "deepseek-v4-flash" : "claude-3-5-sonnet-20241022")));
+export const VISION_MODEL = process.env.VISION_MODEL || (openaiKey ? "gpt-4o-mini" : (openRouterKey ? "google/gemini-2.5-flash" : (openModelKey ? "claude-sonnet-4-6" : "claude-3-5-sonnet-20241022")));
 
 // Create Anthropic client only if using pure Anthropic API
-export const anthropic = (!isAiMockMode && !openaiKey && !openModelKey)
+export const anthropic = (!isAiMockMode && !openaiKey && !openModelKey && !openRouterKey)
   ? new Anthropic({
       apiKey: apiKey,
     })
@@ -48,9 +49,14 @@ export async function getChatCompletion(
     return getMockChatResponse(lastMessage);
   }
 
-  if (openaiKey || openModelKey) {
-    const activeKey = openaiKey || openModelKey;
-    let baseUrl = openaiKey ? (openaiBaseUrl || "https://api.openai.com/v1") : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+  if (openaiKey || openModelKey || openRouterKey) {
+    const activeKey = openaiKey || openModelKey || openRouterKey;
+    let baseUrl = openaiKey 
+      ? (openaiBaseUrl || "https://api.openai.com/v1") 
+      : openRouterKey 
+      ? "https://openrouter.ai/api/v1" 
+      : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+
     if (baseUrl.endsWith("/")) {
       baseUrl = baseUrl.slice(0, -1);
     }
@@ -59,12 +65,18 @@ export async function getChatCompletion(
     }
     const url = `${baseUrl}/chat/completions`;
 
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${activeKey}`,
+    };
+    if (openRouterKey) {
+      headers["HTTP-Referer"] = "https://bd-krishibid.vercel.app";
+      headers["X-Title"] = "BDKrishibid";
+    }
+
     const response = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${activeKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: CHAT_MODEL,
         messages: [
@@ -113,9 +125,14 @@ export async function getVisionCompletion(
 
   const cleanedBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
 
-  if (openaiKey || openModelKey) {
-    const activeKey = openaiKey || openModelKey;
-    let baseUrl = openaiKey ? (openaiBaseUrl || "https://api.openai.com/v1") : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+  if (openaiKey || openModelKey || openRouterKey) {
+    const activeKey = openaiKey || openModelKey || openRouterKey;
+    let baseUrl = openaiKey 
+      ? (openaiBaseUrl || "https://api.openai.com/v1") 
+      : openRouterKey 
+      ? "https://openrouter.ai/api/v1" 
+      : (openModelBaseUrl || "https://api.openmodel.ai/v1");
+
     if (baseUrl.endsWith("/")) {
       baseUrl = baseUrl.slice(0, -1);
     }
@@ -124,12 +141,18 @@ export async function getVisionCompletion(
     }
     const url = `${baseUrl}/chat/completions`;
 
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${activeKey}`,
+    };
+    if (openRouterKey) {
+      headers["HTTP-Referer"] = "https://bd-krishibid.vercel.app";
+      headers["X-Title"] = "BDKrishibid";
+    }
+
     const response = await fetch(url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${activeKey}`,
-      },
+      headers,
       body: JSON.stringify({
         model: VISION_MODEL,
         messages: [
