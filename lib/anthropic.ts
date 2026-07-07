@@ -50,7 +50,7 @@ export async function getChatCompletion(
   }
 
   if (openaiKey || openModelKey || openRouterKey) {
-    const activeKey = openaiKey || openModelKey || openRouterKey;
+    const activeKey = openaiKey || openRouterKey || openModelKey;
     let baseUrl = openaiKey 
       ? (openaiBaseUrl || "https://api.openai.com/v1") 
       : openRouterKey 
@@ -126,7 +126,7 @@ export async function getVisionCompletion(
   const cleanedBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
 
   if (openaiKey || openModelKey || openRouterKey) {
-    const activeKey = openaiKey || openModelKey || openRouterKey;
+    const activeKey = openaiKey || openRouterKey || openModelKey;
     let baseUrl = openaiKey 
       ? (openaiBaseUrl || "https://api.openai.com/v1") 
       : openRouterKey 
