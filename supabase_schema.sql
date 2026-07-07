@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS agri_diagnoses (
   farmer_id TEXT REFERENCES agri_users(id) ON DELETE CASCADE,
   image_url TEXT NOT NULL,
   disease_name TEXT NOT NULL,
-  severity TEXT CHECK (severity IN ('mild', 'moderate', 'severe')) NOT NULL,
+  severity TEXT CHECK (severity IN ('healthy', 'mild', 'moderate', 'severe')) NOT NULL,
   treatment_text TEXT NOT NULL,
   medicine_name TEXT NOT NULL,
   medicine_url TEXT DEFAULT '',

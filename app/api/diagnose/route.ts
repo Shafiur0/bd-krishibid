@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       const prompt = `এই ছবিটি বিশ্লেষণ করুন এবং শুধুমাত্র JSON ফরম্যাটে উত্তর দিন:
 {
   "disease_name": "রোগের নাম বাংলায়",
-  "severity": "mild|moderate|severe",
+  "severity": "healthy|mild|moderate|severe",
   "confidence": 85,
   "treatment": "চিকিৎসার ধাপসমূহ বাংলায়",
   "medicine_name": "বাংলাদেশে পাওয়া যায় এমন ওষুধের নাম",
