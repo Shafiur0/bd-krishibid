@@ -258,7 +258,7 @@ export default function HistoryPage() {
                   <div className="h-44 w-full text-xs font-bold text-gray-400">
                     {mounted && (
                       <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
+                        <LineChart data={chartData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                           <XAxis dataKey="date" stroke="#94a3b8" />
                           <YAxis

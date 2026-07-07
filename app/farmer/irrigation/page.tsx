@@ -305,7 +305,7 @@ export default function IrrigationAdvisorPage() {
 
                 <div className="h-32 w-full text-[10px] font-bold text-gray-400">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={history} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
+                    <AreaChart data={history} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
                       <defs>
                         <linearGradient id="colorMoisture" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="rgb(14, 165, 233)" stopOpacity={0.2} />
