@@ -83,6 +83,7 @@ export async function getChatCompletion(
           { role: "system", content: systemPrompt },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ],
+        max_tokens: 1000,
       }),
     });
 
@@ -169,6 +170,7 @@ export async function getVisionCompletion(
             ],
           },
         ],
+        max_tokens: 1000,
       }),
     });
 
