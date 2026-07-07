@@ -100,10 +100,14 @@ export default function IrrigationAdvisorPage() {
   };
 
   // Fetch AI irrigation recommendations
-  const fetchAdvice = async () => {
+  const fetchAdvice = async (overrideMoisture?: any) => {
     if (!user) return;
     setLoading(true);
     setError("");
+    const finalMoisture = (typeof overrideMoisture === "number") 
+      ? overrideMoisture 
+      : moisture;
+
     try {
       const res = await fetch("/api/irrigation", {
         method: "POST",
@@ -112,7 +116,7 @@ export default function IrrigationAdvisorPage() {
           cropType,
           area,
           soilType,
-          moisture,
+          moisture: finalMoisture,
           district: user.district,
         }),
       });
@@ -201,7 +205,9 @@ export default function IrrigationAdvisorPage() {
   // Sync sensor moisture with AI advisor
   const syncSensorMoisture = () => {
     if (iotState) {
-      setMoisture(Number(iotState.moisture));
+      const val = Number(iotState.moisture);
+      setMoisture(val);
+      fetchAdvice(val);
     }
   };
 
