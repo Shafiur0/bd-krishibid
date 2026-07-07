@@ -93,6 +93,12 @@ export default function IrrigationAdvisorPage() {
       .join("");
   };
 
+  const getMoistureStatus = (val: number) => {
+    if (val < 35) return locale === "bn" ? "শুষ্ক" : "Dry";
+    if (val < 70) return locale === "bn" ? "উপযুক্ত" : "Optimal";
+    return locale === "bn" ? "ভেজা" : "Wet";
+  };
+
   // Fetch AI irrigation recommendations
   const fetchAdvice = async () => {
     if (!user) return;
@@ -293,60 +299,108 @@ export default function IrrigationAdvisorPage() {
               )}
             </div>
 
-            {/* Real-time Moisture History Graph */}
-            {history.length > 0 && (
-              <div className="space-y-2 animate-fadeIn pt-2">
-                <div className="flex justify-between items-center text-[10px] font-black text-slate-600">
-                  <span>📈 {locale === "bn" ? "মাটির আর্দ্রতা পরিবর্তনের গ্রাফ" : "Soil Moisture Variation Graph"}</span>
-                  <span className="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md text-[9px] font-bold">
-                    {locale === "bn" ? `আর্দ্রতা: ${toBanglaNum(iotState.moisture)}%` : `Moisture: ${iotState.moisture}%`}
-                  </span>
+            {/* Split layout: Gauge on Left, Graph on Right */}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+              {/* Radial Progress Gauge */}
+              <div className="md:col-span-4 flex flex-col items-center justify-center p-4 bg-slate-50/50 rounded-2xl border border-slate-100 relative">
+                <span className="text-[10px] font-black text-gray-500 mb-3 tracking-wider uppercase">
+                  {locale === "bn" ? "সেন্সর মাটির আর্দ্রতা" : "Sensor Soil Moisture"}
+                </span>
+
+                <div className="relative w-32 h-32 flex items-center justify-center">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="48"
+                      stroke="#f1f5f9"
+                      strokeWidth="8"
+                      fill="transparent"
+                    />
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="48"
+                      stroke="#0284c7"
+                      strokeWidth="8"
+                      fill="transparent"
+                      strokeDasharray={301.6}
+                      strokeDashoffset={301.6 - (Math.min(100, Math.max(0, iotState.moisture)) / 100) * 301.6}
+                      strokeLinecap="round"
+                      className="transition-all duration-1000 ease-out"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-xl font-black text-slate-800">{toBanglaNum(iotState.moisture)}%</span>
+                    <span className="text-[10px] text-sky-600 font-bold flex items-center gap-0.5">
+                      <span>💧</span>
+                      <span>{getMoistureStatus(iotState.moisture)}</span>
+                    </span>
+                  </div>
                 </div>
 
-                <div className="h-32 w-full text-[10px] font-bold text-gray-400">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={history} margin={{ top: 5, right: 5, left: -15, bottom: 5 }}>
-                      <defs>
-                        <linearGradient id="colorMoisture" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="rgb(14, 165, 233)" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="rgb(14, 165, 233)" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="time" stroke="#94a3b8" />
-                      <YAxis
-                        stroke="#94a3b8"
-                        domain={[0, 100]}
-                        tickFormatter={(value) => `${locale === "bn" ? toBanglaNum(value) : value}`}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          background: "#fff",
-                          border: "1px solid #f1f5f9",
-                          borderRadius: "12px",
-                          boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.05)",
-                          fontSize: "11px",
-                          fontWeight: "bold",
-                          fontFamily: "inherit"
-                        }}
-                        formatter={(value: any) => [
-                          `${locale === "bn" ? toBanglaNum(value) : value}%`,
-                          locale === "bn" ? "মাটির আর্দ্রতা" : "Soil Moisture"
-                        ]}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="moisture"
-                        stroke="rgb(2, 132, 199)"
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#colorMoisture)"
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
+                <span className="text-[9px] font-black text-gray-400 mt-3 tracking-wider uppercase">
+                  {locale === "bn" ? "বাস্তব সময় রিডিং" : "Real-time Reading"}
+                </span>
               </div>
-            )}
+
+              {/* Real-time Graph */}
+              <div className="md:col-span-8 space-y-2 h-full flex flex-col justify-center">
+                {history.length > 0 && (
+                  <div className="space-y-2 animate-fadeIn">
+                    <div className="flex justify-between items-center text-[10px] font-black text-slate-600">
+                      <span>📈 {locale === "bn" ? "মাটির আর্দ্রতা পরিবর্তনের গ্রাফ" : "Soil Moisture Variation Graph"}</span>
+                      <span className="bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md text-[9px] font-bold">
+                        {locale === "bn" ? `আর্দ্রতা: ${toBanglaNum(iotState.moisture)}%` : `Moisture: ${iotState.moisture}%`}
+                      </span>
+                    </div>
+
+                    <div className="h-28 w-full text-[10px] font-bold text-gray-400">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={history} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
+                          <defs>
+                            <linearGradient id="colorMoisture" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="rgb(14, 165, 233)" stopOpacity={0.2} />
+                              <stop offset="95%" stopColor="rgb(14, 165, 233)" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                          <XAxis dataKey="time" stroke="#94a3b8" />
+                          <YAxis
+                            stroke="#94a3b8"
+                            domain={[0, 100]}
+                            tickFormatter={(value) => `${locale === "bn" ? toBanglaNum(value) : value}`}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              background: "#fff",
+                              border: "1px solid #f1f5f9",
+                              borderRadius: "12px",
+                              boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.05)",
+                              fontSize: "11px",
+                              fontWeight: "bold",
+                              fontFamily: "inherit"
+                            }}
+                            formatter={(value: any) => [
+                              `${locale === "bn" ? toBanglaNum(value) : value}%`,
+                              locale === "bn" ? "মাটির আর্দ্রতা" : "Soil Moisture"
+                            ]}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="moisture"
+                            stroke="rgb(2, 132, 199)"
+                            strokeWidth={2}
+                            fillOpacity={1}
+                            fill="url(#colorMoisture)"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
