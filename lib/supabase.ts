@@ -25,7 +25,7 @@ export interface Diagnosis {
   farmer_id: string;
   image_url: string;
   disease_name: string;
-  severity: "mild" | "moderate" | "severe";
+  severity: "healthy" | "mild" | "moderate" | "severe";
   treatment_text: string;
   medicine_name: string;
   medicine_url: string;

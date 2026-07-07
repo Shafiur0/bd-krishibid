@@ -24,12 +24,14 @@ function fileToBase64(file: File): Promise<{ base64: string; mediaType: string }
 }
 
 const sevColor = {
+  healthy: "bg-emerald-100 text-emerald-800 border-emerald-200",
   mild: "bg-amber-100 text-amber-800 border-amber-200",
   moderate: "bg-orange-100 text-orange-800 border-orange-200",
   severe: "bg-rose-100 text-rose-800 border-rose-200",
 };
 
 const sevLabels = {
+  healthy: "সুস্থ",
   mild: "মৃদু",
   moderate: "মাঝারি",
   severe: "তীব্র",
@@ -242,11 +244,11 @@ export default function CropDoctorPage() {
         
         if (cropHistory.length > 0) {
           const prevDiag = cropHistory[0]; // index 0 is the most recent previous diagnosis
-          const currentVal = data.severity === "mild" ? 1 : data.severity === "moderate" ? 2 : 3;
-          const prevVal = prevDiag.severity === "mild" ? 1 : prevDiag.severity === "moderate" ? 2 : 3;
+          const currentVal = data.severity === "healthy" ? 0 : data.severity === "mild" ? 1 : data.severity === "moderate" ? 2 : 3;
+          const prevVal = prevDiag.severity === "healthy" ? 0 : prevDiag.severity === "mild" ? 1 : prevDiag.severity === "moderate" ? 2 : 3;
           
-          const prevLabels = { mild: "মৃদু", moderate: "মাঝারি", severe: "তীব্র" };
-          setPrevSeverityText(locale === "bn" ? `পূর্ববর্তী অবস্থা: ${prevLabels[prevDiag.severity]}` : `Previous state: ${prevDiag.severity}`);
+          const prevLabels = { healthy: "সুস্থ", mild: "মৃদু", moderate: "মাঝারি", severe: "তীব্র" };
+          setPrevSeverityText(locale === "bn" ? `পূর্ববর্তী অবস্থা: ${prevLabels[prevDiag.severity as "healthy" | "mild" | "moderate" | "severe"]}` : `Previous state: ${prevDiag.severity}`);
           
           if (currentVal < prevVal) {
             setComparisonText(locale === "bn" ? "ফসলের স্বাস্থ্যের উন্নতি হচ্ছে! (ভালো)" : "Crop Health Improving! (Good)");

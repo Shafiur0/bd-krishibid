@@ -59,6 +59,7 @@ export default function HistoryPage() {
   }, [user]);
 
   const sevColor = {
+    healthy: "bg-emerald-100 text-emerald-800 border-emerald-200",
     mild: "bg-amber-100 text-amber-800 border-amber-200",
     moderate: "bg-orange-100 text-orange-800 border-orange-200",
     severe: "bg-rose-100 text-rose-800 border-rose-200",
@@ -98,11 +99,11 @@ export default function HistoryPage() {
         month: "short",
         day: "numeric",
       });
-      const val = d.severity === "mild" ? 1 : d.severity === "moderate" ? 2 : 3;
+      const val = d.severity === "healthy" ? 0 : d.severity === "mild" ? 1 : d.severity === "moderate" ? 2 : 3;
       return {
         date: dateStr,
         severity: val,
-        label: d.severity === "mild" ? (locale === "bn" ? "মৃদু" : "Mild") : d.severity === "moderate" ? (locale === "bn" ? "মাঝারি" : "Moderate") : (locale === "bn" ? "তীব্র" : "Severe"),
+        label: d.severity === "healthy" ? (locale === "bn" ? "সুস্থ" : "Healthy") : d.severity === "mild" ? (locale === "bn" ? "মৃদু" : "Mild") : d.severity === "moderate" ? (locale === "bn" ? "মাঝারি" : "Moderate") : (locale === "bn" ? "তীব্র" : "Severe"),
         disease: d.disease_name,
       };
     });
@@ -113,8 +114,8 @@ export default function HistoryPage() {
   let trendIcon = "";
 
   if (filteredDiagnoses.length >= 2) {
-    const latestVal = filteredDiagnoses[0].severity === "mild" ? 1 : filteredDiagnoses[0].severity === "moderate" ? 2 : 3;
-    const prevVal = filteredDiagnoses[1].severity === "mild" ? 1 : filteredDiagnoses[1].severity === "moderate" ? 2 : 3;
+    const latestVal = filteredDiagnoses[0].severity === "healthy" ? 0 : filteredDiagnoses[0].severity === "mild" ? 1 : filteredDiagnoses[0].severity === "moderate" ? 2 : 3;
+    const prevVal = filteredDiagnoses[1].severity === "healthy" ? 0 : filteredDiagnoses[1].severity === "mild" ? 1 : filteredDiagnoses[1].severity === "moderate" ? 2 : 3;
 
     if (latestVal < prevVal) {
       trendText = locale === "bn" ? "অবস্থার উন্নতি হচ্ছে" : "Health Improving";
@@ -237,6 +238,10 @@ export default function HistoryPage() {
                   {/* Custom Legend */}
                   <div className="flex gap-4 text-[9px] text-gray-400 font-semibold justify-center">
                     <div className="flex items-center gap-1">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                      <span>{locale === "bn" ? "সুস্থ (Healthy)" : "Healthy"}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                       <span>{locale === "bn" ? "তীব্র (Severe)" : "Severe"}</span>
                     </div>
@@ -258,8 +263,9 @@ export default function HistoryPage() {
                           <XAxis dataKey="date" stroke="#94a3b8" />
                           <YAxis
                             domain={[0, 4]}
-                            ticks={[1, 2, 3]}
+                            ticks={[0, 1, 2, 3]}
                             tickFormatter={(v) => {
+                              if (v === 0) return locale === "bn" ? "সুস্থ" : "Healthy";
                               if (v === 1) return locale === "bn" ? "মৃদু" : "Mild";
                               if (v === 2) return locale === "bn" ? "মাঝারি" : "Mod";
                               if (v === 3) return locale === "bn" ? "তীব্র" : "Sev";
@@ -283,7 +289,7 @@ export default function HistoryPage() {
                             strokeWidth={3}
                             dot={(props: any) => {
                               const { cx, cy, payload } = props;
-                              const fill = payload.severity === 3 ? "#ef4444" : payload.severity === 2 ? "#f97316" : "#f59e0b";
+                              const fill = payload.severity === 3 ? "#ef4444" : payload.severity === 2 ? "#f97316" : payload.severity === 1 ? "#f59e0b" : "#10b981";
                               return <circle cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
                             }}
                             activeDot={{ r: 7, strokeWidth: 1 }}
@@ -324,10 +330,10 @@ export default function HistoryPage() {
                         </div>
                         <span
                           className={`text-[9px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
-                            statusColor[diag.severity] || "bg-gray-100 text-gray-700"
+                            sevColor[diag.severity as "healthy" | "mild" | "moderate" | "severe"] || "bg-gray-100 text-gray-700"
                           }`}
                         >
-                          {diag.severity === "severe" ? "তীব্র" : diag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
+                          {diag.severity === "healthy" ? "সুস্থ" : diag.severity === "severe" ? "তীব্র" : diag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
                         </span>
                       </div>
 

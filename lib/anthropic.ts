@@ -215,7 +215,7 @@ export function getMockChatResponse(message: string): string {
 
 export function getMockDiagnosisResponse(symptoms: string): {
   disease_name: string;
-  severity: "mild" | "moderate" | "severe";
+  severity: "healthy" | "mild" | "moderate" | "severe";
   confidence: number;
   treatment: string;
   medicine_name: string;
@@ -224,6 +224,20 @@ export function getMockDiagnosisResponse(symptoms: string): {
   key: string;
 } {
   const query = symptoms.toLowerCase();
+  
+  if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("কোনো রোগ নেই") || query.includes("no disease")) {
+    return {
+      disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
+      severity: "healthy",
+      confidence: 99,
+      treatment: "আপনার ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত রয়েছে! পরিমিত সেচ ও সার প্রয়োগ অব্যাহত রাখুন।",
+      medicine_name: "প্রয়োজন নেই (None)",
+      medicine_dosage: "প্রয়োজন নেই",
+      fertilizer_needed: "পরিমিত ইউরিয়া ও পটাশ সার ব্যবহার করুন।",
+      key: "healthy",
+    };
+  }
+
   if (query.includes("আলু") || query.includes("পচা") || query.includes("ব্লাইট")) {
     return {
       disease_name: "আলুর লেট ব্লাইট (মড়ক রোগ)",
