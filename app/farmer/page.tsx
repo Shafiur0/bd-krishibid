@@ -103,6 +103,9 @@ export default function FarmerDashboard() {
                   } else if (href === "/farmer/irrigation") {
                     displayTitle = "Smart Irrigation";
                     displaySubtitle = "Weather Advisor";
+                  } else if (href === "/farmer/iot") {
+                    displayTitle = "IoT Monitor";
+                    displaySubtitle = "Real-time Smart Farm";
                   } else if (href === "/farmer/consult") {
                     displayTitle = "Expert Consult";
                     displaySubtitle = "Book Officers";

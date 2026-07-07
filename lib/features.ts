@@ -6,6 +6,7 @@ import {
   Users,
   History,
   Sprout,
+  Cpu,
 } from "lucide-react";
 
 export const FEATURES = [
@@ -43,6 +44,13 @@ export const FEATURES = [
     subtitle: "আবহাওয়া অনুযায়ী",
     icon: CloudSun,
     color: "bg-amber-100 text-amber-700",
+  },
+  {
+    href: "/farmer/iot",
+    title: "আইওটি খামার",
+    subtitle: "রিয়েল-টাইম মনিটরিং",
+    icon: Cpu,
+    color: "bg-sky-100 text-sky-700",
   },
   {
     href: "/farmer/consult",
