@@ -639,6 +639,19 @@ export const mockDb = {
     return consults.filter((c) => c.officer_id === officerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
   },
 
+  getConsultations: async (): Promise<Consultation[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_consultations")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting all consultations:", error);
+      return data || [];
+    }
+    const consults = mockDb.getItems<Consultation>("agri_consultations");
+    return consults.sort((a,b) => b.created_at.localeCompare(a.created_at));
+  },
+
   getConsultationById: async (id: string): Promise<Consultation | null> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
@@ -714,6 +727,19 @@ export const mockDb = {
     }
     const prescs = mockDb.getItems<Prescription>("agri_prescriptions");
     return prescs.find((p) => p.consultation_id === consultationId) || null;
+  },
+
+  getPrescriptions: async (): Promise<Prescription[]> => {
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_prescriptions")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) console.error("Error getting all prescriptions:", error);
+      return data || [];
+    }
+    const prescs = mockDb.getItems<Prescription>("agri_prescriptions");
+    return prescs.sort((a,b) => b.created_at.localeCompare(a.created_at));
   },
 
   // Market Prices

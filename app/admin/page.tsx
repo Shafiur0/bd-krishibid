@@ -27,14 +27,14 @@ export default function AdminDashboard() {
         const profilesList = await mockDb.getOfficerProfiles();
         const verified = profilesList.filter((p) => p.verified).length;
         const diags = await mockDb.getDiagnoses();
-        const pricesList = await mockDb.getMarketPrices(); // trigger seed
+        const consultsList = await mockDb.getConsultations();
         const ordersList = await mockDb.getSeedOrders();
 
         setStats({
           usersCount: usersList.length,
           officersCount: verified,
           diagnosesCount: diags.length,
-          bookingsCount: profilesList.length, // general marker
+          bookingsCount: consultsList.length, // real count of consultations
           seedOrdersCount: ordersList.length,
         });
       } catch (e) {
@@ -88,7 +88,7 @@ export default function AdminDashboard() {
           <div className="text-xl font-bold text-gray-800">
             {loading ? "..." : stats.bookingsCount}
           </div>
-          <div className="text-[10px] text-gray-400 font-semibold uppercase">মোট পরামর্শদাতা</div>
+          <div className="text-[10px] text-gray-400 font-semibold uppercase">মোট পরামর্শ বুকিং</div>
         </div>
 
         <div className="bg-white rounded-2xl p-4 card-shadow border border-emerald-50/50">
@@ -103,7 +103,7 @@ export default function AdminDashboard() {
       {/* Admin Modules Links */}
       <section className="space-y-3">
         <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider block">সিস্টেম মডিউলসমূহ</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <Link
             href="/admin/users"
             className="tap flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl card-shadow hover-scale text-left"
@@ -155,6 +155,20 @@ export default function AdminDashboard() {
               <div>
                 <span className="text-xs font-bold text-gray-800 block">বীজ অর্ডারসমূহ</span>
                 <span className="text-[9px] text-gray-400 block mt-0.5 font-semibold">গ্রাহকের বীজ ক্রয় পরিচালনা করুন</span>
+              </div>
+            </div>
+            <ArrowRight size={16} className="text-slate-500" />
+          </Link>
+
+          <Link
+            href="/admin/works"
+            className="tap flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl card-shadow hover-scale text-left"
+          >
+            <div className="flex items-center gap-3">
+              <span className="p-2.5 bg-teal-50 text-teal-700 rounded-xl"><Stethoscope size={18} /></span>
+              <div>
+                <span className="text-xs font-bold text-gray-800 block">বিশেষজ্ঞের কাজ</span>
+                <span className="text-[9px] text-gray-400 block mt-0.5 font-semibold">পরামর্শ ও প্রেসক্রিপশন পর্যালোচনা</span>
               </div>
             </div>
             <ArrowRight size={16} className="text-slate-500" />
