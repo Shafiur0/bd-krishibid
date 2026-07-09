@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("AgriGPT API Error:", error);
     return NextResponse.json(
-      { error: `এআই সার্ভার কাজ করছে না: ${error.message}` },
+      { error: "এআই সার্ভার কাজ করছে না। অনুগ্রহ করে আবার চেষ্টা করুন।" },
       { status: 500 }
     );
   }

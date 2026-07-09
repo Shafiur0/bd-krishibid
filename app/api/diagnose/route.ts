@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Diagnosis API Error:", error);
     return NextResponse.json(
-      { error: `রোগ নির্ণয় করা যায়নি: ${error.message}` },
+      { error: "রোগ নির্ণয় করা যায়নি। দয়া করে আবার চেষ্টা করুন।" },
       { status: 500 }
     );
   }
