@@ -9,7 +9,7 @@ import { useLanguage } from "@/lib/LanguageContext";
 export default function BottomNav() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
 
   if (!user) return null;
 
@@ -25,15 +25,16 @@ export default function BottomNav() {
   } else if (user.role === "officer") {
     items = [
       { href: "/officer", label: t("common.home"), icon: Home },
-      { href: "/officer/schedule", label: "স্লট", icon: Calendar },
-      { href: "/officer/consultations", label: "পরামর্শ", icon: CheckSquare },
+      { href: "/officer/schedule", label: locale === "bn" ? "স্লট" : "Slots", icon: Calendar },
+      { href: "/officer/consultations", label: locale === "bn" ? "পরামর্শ" : "Consults", icon: CheckSquare },
     ];
   } else if (user.role === "admin") {
     items = [
-      { href: "/admin", label: "ড্যাশবোর্ড", icon: Home },
-      { href: "/admin/users", label: "গ্রাহক", icon: Users },
-      { href: "/admin/officers", label: "অফিসার", icon: CheckSquare },
-      { href: "/admin/prices", label: "বাজার দর", icon: TrendingUp },
+      { href: "/admin", label: locale === "bn" ? "ড্যাশবোর্ড" : "Dashboard", icon: Home },
+      { href: "/admin/users", label: locale === "bn" ? "গ্রাহক" : "Users", icon: Users },
+      { href: "/admin/officers", label: locale === "bn" ? "অফিসার" : "Officers", icon: CheckSquare },
+      { href: "/admin/prices", label: locale === "bn" ? "বাজার দর" : "Prices", icon: TrendingUp },
+      { href: "/admin/works", label: locale === "bn" ? "কাজ" : "Works", icon: Stethoscope },
     ];
   }
 

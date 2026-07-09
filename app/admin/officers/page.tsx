@@ -52,8 +52,8 @@ export default function AdminOfficersApprovalPage() {
   return (
     <div className="font-bangla pb-20">
       <PageHeader
-        title="কর্মকর্তা অনুমোদন"
-        subtitle="কৃষি বিশেষজ্ঞদের আবেদন অনুমোদন এবং ভেরিফিকেশন প্যানেল"
+        title={locale === "bn" ? "কর্মকর্তা অনুমোদন" : "Officer Approvals"}
+        subtitle={locale === "bn" ? "কৃষি বিশেষজ্ঞদের আবেদন অনুমোদন এবং ভেরিফিকেশন প্যানেল" : "Approvals and verification panel for agricultural specialists"}
         emoji="🎓"
         fallbackUrl="/admin"
       />
@@ -70,7 +70,9 @@ export default function AdminOfficersApprovalPage() {
         <div className="space-y-3">
           <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider block flex items-center gap-1">
             <ShieldAlert size={14} className="text-amber-500" />
-            <span>অনুমোদনের অপেক্ষায় ({pending.length})</span>
+            <span>
+              {locale === "bn" ? `অনুমোদনের অপেক্ষায় (${pending.length})` : `Pending Approvals (${pending.length})`}
+            </span>
           </h3>
 
           {loading ? (
@@ -89,7 +91,7 @@ export default function AdminOfficersApprovalPage() {
                     <div>
                       <span className="text-xs font-bold text-gray-800 block">{p.name}</span>
                       <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                        জেলা: {p.district} • বিশেষত্ব: {p.specialties.join(", ")}
+                        {locale === "bn" ? "জেলা: " : "District: "}{p.district} • {locale === "bn" ? "বিশেষত্ব: " : "Specialties: "}{p.specialties.join(", ")}
                       </span>
                     </div>
                   </div>
@@ -99,9 +101,9 @@ export default function AdminOfficersApprovalPage() {
                   <div className="flex gap-2 justify-end">
                     <button
                       onClick={() => handleVerify(p.id)}
-                      className="tap px-4 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white rounded-xl shadow-sm"
+                      className="tap px-4 flex items-center justify-center bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white rounded-xl shadow-sm py-2"
                     >
-                      <Check size={14} className="mr-1" /> অনুমোদন করুন
+                      <Check size={14} className="mr-1" /> {locale === "bn" ? "অনুমোদন করুন" : "Approve"}
                     </button>
                   </div>
                 </div>
@@ -109,7 +111,7 @@ export default function AdminOfficersApprovalPage() {
             </div>
           ) : (
             <div className="bg-white rounded-3xl p-5 text-center text-xs text-gray-400 border border-slate-100">
-              কোনো অফিসার আবেদন ঝুলে নেই।
+              {locale === "bn" ? "কোনো অফিসার আবেদন ঝুলে নেই।" : "No pending specialist applications."}
             </div>
           )}
         </div>
@@ -118,7 +120,9 @@ export default function AdminOfficersApprovalPage() {
         <div className="space-y-3">
           <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider block flex items-center gap-1">
             <ShieldCheck size={14} className="text-emerald-600" />
-            <span>অনুমোদিত কৃষি অফিসার ({verified.length})</span>
+            <span>
+              {locale === "bn" ? `অনুমোদিত কৃষি অফিসার (${verified.length})` : `Approved Specialists (${verified.length})`}
+            </span>
           </h3>
 
           {loading ? (
@@ -142,7 +146,7 @@ export default function AdminOfficersApprovalPage() {
                     <div className="min-w-0 flex-1">
                       <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
                       <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                        জেলা: {p.district} • রেটিং: {p.rating} • সেশন: {p.total_sessions}
+                        {locale === "bn" ? "জেলা: " : "District: "}{p.district} • {locale === "bn" ? "রেটিং: " : "Rating: "}{p.rating} • {locale === "bn" ? "সেশন: " : "Sessions: "}{p.total_sessions}
                       </span>
                     </div>
                     <div className="text-slate-400 shrink-0">
@@ -155,12 +159,16 @@ export default function AdminOfficersApprovalPage() {
                       className="w-full border-t border-dashed border-emerald-100 pt-3 mt-1 space-y-3 cursor-default" 
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">পরামর্শ ও প্রেসক্রিপশন কাজ</h4>
+                      <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+                        {locale === "bn" ? "পরামর্শ ও প্রেসক্রিপশন কাজ" : "Consultations & Prescriptions History"}
+                      </h4>
                       {(() => {
                         const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
                         if (officerConsults.length === 0) {
                           return (
-                            <p className="text-[10px] text-gray-400 font-semibold italic">কোনো পূর্ববর্তী পরামর্শ কাজ পাওয়া যায়নি।</p>
+                            <p className="text-[10px] text-gray-400 font-semibold italic">
+                              {locale === "bn" ? "কোনো পূর্ববর্তী পরামর্শ কাজ পাওয়া যায়নি।" : "No previous consultation records found."}
+                            </p>
                           );
                         }
                         return (
@@ -170,28 +178,44 @@ export default function AdminOfficersApprovalPage() {
                               return (
                                 <div key={c.id} className="bg-white p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-[10px]">
                                   <div className="flex justify-between items-center">
-                                    <span className="font-bold text-gray-800">কৃষক: {c.farmer_name}</span>
+                                    <span className="font-bold text-gray-800">
+                                      {locale === "bn" ? "কৃষক: " : "Farmer: "}{c.farmer_name}
+                                    </span>
                                     {c.status === "completed" ? (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">সম্পন্ন</span>
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                        {locale === "bn" ? "সম্পন্ন" : "Completed"}
+                                      </span>
                                     ) : c.status === "paid" ? (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-50 text-amber-700 border border-amber-100">পরিশোধিত</span>
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
+                                        {locale === "bn" ? "পরিশোধিত" : "Paid"}
+                                      </span>
                                     ) : (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-gray-50 text-gray-600 border border-gray-100">{c.status}</span>
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-gray-50 text-gray-600 border border-gray-100">
+                                        {c.status}
+                                      </span>
                                     )}
                                   </div>
-                                  <p className="text-gray-400 font-medium">সময়: {c.slot_time}</p>
+                                  <p className="text-gray-400 font-medium">{locale === "bn" ? "সময়: " : "Time: "}{c.slot_time}</p>
                                   {c.disease_name && (
-                                    <p className="text-gray-600 font-semibold">আক্রান্ত ফসল/রোগ: {c.disease_name}</p>
+                                    <p className="text-gray-600 font-semibold">
+                                      {locale === "bn" ? "আক্রান্ত ফসল/রোগ: " : "Crop/Disease: "}{c.disease_name}
+                                    </p>
                                   )}
                                   {c.symptoms && (
                                     <p className="text-gray-500 italic">" {c.symptoms} "</p>
                                   )}
                                   {linkedPresc && (
                                     <div className="mt-1.5 pt-1.5 border-t border-slate-100 space-y-1 bg-emerald-50/20 p-1.5 rounded-lg border border-emerald-100/30">
-                                      <div className="font-bold text-emerald-800">ওষুধ: {linkedPresc.medicine_name}</div>
-                                      <div className="text-gray-600">মাত্রা: {linkedPresc.dosage}</div>
+                                      <div className="font-bold text-emerald-800">
+                                        {locale === "bn" ? "ওষুধ: " : "Medicine: "}{linkedPresc.medicine_name}
+                                      </div>
+                                      <div className="text-gray-600">
+                                        {locale === "bn" ? "মাত্রা: " : "Dosage: "}{linkedPresc.dosage}
+                                      </div>
                                       {linkedPresc.notes && (
-                                        <div className="text-gray-500 italic">পরামর্শ: {linkedPresc.notes}</div>
+                                        <div className="text-gray-500 italic">
+                                          {locale === "bn" ? "পরামর্শ: " : "Notes: "}{linkedPresc.notes}
+                                        </div>
                                       )}
                                     </div>
                                   )}
@@ -208,7 +232,7 @@ export default function AdminOfficersApprovalPage() {
             </div>
           ) : (
             <div className="bg-white rounded-3xl p-5 text-center text-xs text-gray-400 border border-slate-100">
-              কোনো অনুমোদিত অফিসার নেই।
+              {locale === "bn" ? "কোনো অনুমোদিত অফিসার নেই।" : "No approved officers found."}
             </div>
           )}
         </div>

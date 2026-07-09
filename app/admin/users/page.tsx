@@ -36,8 +36,8 @@ export default function AdminUsersPage() {
   return (
     <div className="font-bangla pb-20">
       <PageHeader
-        title="ব্যবহারকারী তালিকা"
-        subtitle="BDকৃষিবিদ প্ল্যাটফর্মের সকল নিবন্ধিত সদস্য"
+        title={locale === "bn" ? "ব্যবহারকারী তালিকা" : "Users Directory"}
+        subtitle={locale === "bn" ? "BDকৃষিবিদ প্ল্যাটফর্মের সকল নিবন্ধিত সদস্য" : "All registered members of BDKrishibid platform"}
         emoji="👥"
         fallbackUrl="/admin"
       />
@@ -50,7 +50,7 @@ export default function AdminUsersPage() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="নাম, মোবাইল নম্বর বা জেলা দিয়ে খুঁজুন..."
+            placeholder={locale === "bn" ? "নাম, মোবাইল নম্বর বা জেলা দিয়ে খুঁজুন..." : "Search by name, phone or district..."}
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs outline-none focus:border-emerald-500"
           />
         </div>
@@ -83,7 +83,11 @@ export default function AdminUsersPage() {
                         : "bg-sky-100 text-sky-800"
                     }`}
                   >
-                    {u.role === "admin" ? "অ্যাডমিন" : u.role === "officer" ? "অফিসার" : "কৃষক"}
+                    {u.role === "admin" 
+                      ? (locale === "bn" ? "অ্যাডমিন" : "Admin") 
+                      : u.role === "officer" 
+                      ? (locale === "bn" ? "অফিসার" : "Specialist") 
+                      : (locale === "bn" ? "কৃষক" : "Farmer")}
                   </span>
                 </div>
 
@@ -101,7 +105,9 @@ export default function AdminUsersPage() {
                 {u.crop_types && u.crop_types.length > 0 && (
                   <div className="flex gap-1.5 items-center flex-wrap pt-1.5 border-t border-slate-50">
                     <Tag size={10} className="text-emerald-600 shrink-0" />
-                    <span className="text-[9px] text-gray-400 font-bold">ফসলের ফোকাস:</span>
+                    <span className="text-[9px] text-gray-400 font-bold">
+                      {locale === "bn" ? "ফসলের ফোকাস:" : "Crop Focus:"}
+                    </span>
                     <div className="flex flex-wrap gap-1">
                       {u.crop_types.map((crop) => (
                         <span key={crop} className="bg-slate-50 text-slate-600 text-[8px] font-bold px-2 py-0.5 rounded">
@@ -115,7 +121,9 @@ export default function AdminUsersPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-10 text-xs text-gray-400">কোনো গ্রাহক খুঁজে পাওয়া যায়নি।</div>
+          <div className="text-center py-10 text-xs text-gray-400">
+            {locale === "bn" ? "কোনো গ্রাহক খুঁজে পাওয়া যায়নি।" : "No users found."}
+          </div>
         )}
       </div>
     </div>

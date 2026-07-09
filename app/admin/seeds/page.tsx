@@ -114,7 +114,7 @@ export default function AdminSeedsPage() {
         {loading ? (
           <div className="text-center py-20 flex flex-col items-center justify-center gap-2">
             <Loader2 className="animate-spin text-emerald-600" size={28} />
-            <span className="text-xs text-gray-400 font-bold">লোড হচ্ছে...</span>
+            <span className="text-xs text-gray-400 font-bold">{locale === "bn" ? "লোড হচ্ছে..." : "Loading..."}</span>
           </div>
         ) : filteredOrders.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -128,7 +128,7 @@ export default function AdminSeedsPage() {
                   <div className="flex justify-between items-start border-b border-slate-100 pb-2.5">
                     <div>
                       <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
-                        অর্ডার আইডি
+                        {locale === "bn" ? "অর্ডার আইডি" : "Order ID"}
                       </span>
                       <h4 className="text-xs font-mono font-bold text-emerald-800">#{order.id}</h4>
                     </div>
@@ -142,11 +142,11 @@ export default function AdminSeedsPage() {
                           statusColorMap[order.status]
                         }`}
                       >
-                        <option value="pending">বকেয়া (Pending)</option>
-                        <option value="processing">প্রক্রিয়াকরণ (Processing)</option>
-                        <option value="shipped">পাঠানো হয়েছে (Shipped)</option>
-                        <option value="delivered">পৌঁছেছে (Delivered)</option>
-                        <option value="cancelled">বাতিল (Cancelled)</option>
+                        <option value="pending">{locale === "bn" ? "বকেয়া (Pending)" : "Pending"}</option>
+                        <option value="processing">{locale === "bn" ? "প্রক্রিয়াকরণ (Processing)" : "Processing"}</option>
+                        <option value="shipped">{locale === "bn" ? "পাঠানো হয়েছে (Shipped)" : "Shipped"}</option>
+                        <option value="delivered">{locale === "bn" ? "পৌঁছেছে (Delivered)" : "Delivered"}</option>
+                        <option value="cancelled">{locale === "bn" ? "বাতিল (Cancelled)" : "Cancelled"}</option>
                       </select>
                     </div>
                   </div>
@@ -155,7 +155,7 @@ export default function AdminSeedsPage() {
                   <div className="grid grid-cols-2 gap-3 bg-slate-50 border border-slate-100/50 rounded-2xl p-3 text-xs text-gray-600 font-semibold">
                     <div className="space-y-1">
                       <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider block">
-                        ক্রেতা কৃষক
+                        {locale === "bn" ? "ক্রেতা কৃষক" : "Buyer Farmer"}
                       </span>
                       <span className="text-gray-800 flex items-center gap-1">
                         <User size={13} className="text-slate-400" />
@@ -165,7 +165,7 @@ export default function AdminSeedsPage() {
 
                     <div className="space-y-1">
                       <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider block">
-                        মোবাইল নম্বর
+                        {locale === "bn" ? "মোবাইল নম্বর" : "Mobile Number"}
                       </span>
                       <span className="text-gray-800 flex items-center gap-1 font-mono">
                         <Phone size={13} className="text-slate-400" />
@@ -178,7 +178,7 @@ export default function AdminSeedsPage() {
                   <div className="space-y-2">
                     <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block flex items-center gap-1">
                       <ShoppingBag size={12} />
-                      <span>অর্ডারকৃত বীজ সমূহ</span>
+                      <span>{locale === "bn" ? "অর্ডারকৃত বীজ সমূহ" : "Ordered Seeds List"}</span>
                     </span>
 
                     <div className="space-y-1.5">
@@ -191,7 +191,7 @@ export default function AdminSeedsPage() {
                             {locale === "bn" ? item.name : item.name_en}
                           </span>
                           <span className="text-gray-500 text-[11px] font-bold">
-                            {item.quantity} কেজি x ৳{item.price}
+                            {item.quantity} {locale === "bn" ? "কেজি" : "kg"} x ৳{item.price}
                           </span>
                         </div>
                       ))}
@@ -204,7 +204,7 @@ export default function AdminSeedsPage() {
                       <MapPin size={13} className="text-gray-400 shrink-0 mt-0.5" />
                       <div className="min-w-0">
                         <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider block">
-                          শিপিং ঠিকানা
+                          {locale === "bn" ? "শিপিং ঠিকানা" : "Shipping Address"}
                         </span>
                         <span className="text-gray-700 leading-normal block">{order.shipping_address}</span>
                       </div>
@@ -217,14 +217,18 @@ export default function AdminSeedsPage() {
                   <div className="flex justify-between items-center font-bold text-gray-700">
                     <div className="flex items-center gap-1.5">
                       <CreditCard size={13} className="text-gray-400" />
-                      <span className="font-semibold text-gray-500">পেমেন্ট পদ্ধতি:</span>
+                      <span className="font-semibold text-gray-500">{locale === "bn" ? "পেমেন্ট পদ্ধতি:" : "Payment Method:"}</span>
                       <span className="text-gray-800">
-                        {order.payment_method === "cod" ? "ক্যাশ অন ডেলিভারি" : "বিকাশ পেমেন্ট"}
+                        {order.payment_method === "cod" 
+                          ? (locale === "bn" ? "ক্যাশ অন ডেলিভারি" : "Cash on Delivery") 
+                          : (locale === "bn" ? "বিকাশ পেমেন্ট" : "bKash Payment")}
                         {order.bkash_number && ` (${order.bkash_number})`}
                       </span>
                     </div>
                     <div className="flex flex-col items-end">
-                      <span className="text-[9px] text-gray-400 font-semibold uppercase leading-none">সর্বমোট বিল</span>
+                      <span className="text-[9px] text-gray-400 font-semibold uppercase leading-none">
+                        {locale === "bn" ? "সর্বমোট বিল" : "Total Bill"}
+                      </span>
                       <span className="text-emerald-800 text-sm mt-0.5">৳{order.total_amount}</span>
                     </div>
                   </div>
@@ -241,7 +245,8 @@ export default function AdminSeedsPage() {
                   <div className="flex items-center gap-1 text-[10px] text-gray-400 font-bold">
                     <Calendar size={11} />
                     <span>
-                      অর্ডারের তারিখ: {new Date(order.created_at).toLocaleString("bn-BD")}
+                      {locale === "bn" ? "অর্ডারের তারিখ: " : "Order Date: "}
+                      {new Date(order.created_at).toLocaleString(locale === "bn" ? "bn-BD" : "en-US")}
                     </span>
                   </div>
                 </div>
@@ -252,7 +257,7 @@ export default function AdminSeedsPage() {
           <div className="bg-white rounded-3xl p-12 text-center border-2 border-dashed border-emerald-100/70 flex flex-col items-center justify-center gap-2">
             <AlertCircle className="text-slate-300" size={32} />
             <p className="text-xs text-gray-400 font-bold">
-              এই ক্যাটাগরিতে কোন বীজের অর্ডার পাওয়া যায়নি।
+              {locale === "bn" ? "এই ক্যাটাগরিতে কোন বীজের অর্ডার পাওয়া যায়নি।" : "No seed orders found in this category."}
             </p>
           </div>
         )}

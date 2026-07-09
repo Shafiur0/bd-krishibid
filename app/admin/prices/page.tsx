@@ -48,7 +48,7 @@ export default function AdminPricesPage() {
   const handleUpdatePrice = async (id: string) => {
     const val = parseFloat(editPriceMap[id]);
     if (isNaN(val) || val <= 0) {
-      alert("সঠিক মূল্য টাইপ করুন।");
+      alert(locale === "bn" ? "সঠিক মূল্য টাইপ করুন।" : "Please enter a valid price.");
       return;
     }
 
@@ -57,7 +57,7 @@ export default function AdminPricesPage() {
 
     try {
       await mockDb.updateMarketPrice(id, val);
-      setSuccess("বাজার দর সফলভাবে পরিবর্তন করা হয়েছে!");
+      setSuccess(locale === "bn" ? "বাজার দর সফলভাবে পরিবর্তন করা হয়েছে!" : "Market price updated successfully!");
       loadPrices();
     } catch {
       alert(t("common.error"));
@@ -69,8 +69,8 @@ export default function AdminPricesPage() {
   return (
     <div className="font-bangla pb-20">
       <PageHeader
-        title="বাজার মূল্য তালিকা"
-        subtitle="ফসলের জেলাভিত্তিক খুচরা ও পাইকারি মূল্য পরিবর্তন করুন"
+        title={locale === "bn" ? "বাজার মূল্য তালিকা" : "Market Price List"}
+        subtitle={locale === "bn" ? "ফসলের জেলাভিত্তিক খুচরা ও পাইকারি মূল্য পরিবর্তন করুন" : "Edit district-level retail & wholesale crop prices"}
         emoji="📈"
         fallbackUrl="/admin"
       />
@@ -84,7 +84,9 @@ export default function AdminPricesPage() {
         )}
 
         <div className="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-4">
-          <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider block">চলমান ফসলের দরসমূহ</h3>
+          <h3 className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+            {locale === "bn" ? "চলমান ফসলের দরসমূহ" : "Current Crop Market Rates"}
+          </h3>
 
           {loading ? (
             <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
@@ -101,11 +103,11 @@ export default function AdminPricesPage() {
                         {p.crop_name} • {p.district}
                       </span>
                       <span className="text-[9px] text-gray-400 font-semibold block mt-0.5">
-                        বাজার: {p.market_name}
+                        {locale === "bn" ? "বাজার: " : "Market: "}{p.market_name}
                       </span>
                     </div>
                     <span className="text-[8px] bg-emerald-100 text-emerald-800 font-bold px-1.5 py-0.5 rounded">
-                      ৳{p.price_per_kg} / কেজি
+                      ৳{p.price_per_kg} {locale === "bn" ? "/ কেজি" : "/ kg"}
                     </span>
                   </div>
 
@@ -120,7 +122,7 @@ export default function AdminPricesPage() {
                         onChange={(e) => handlePriceChange(p.id, e.target.value)}
                         className="w-full bg-transparent outline-none"
                       />
-                      <span className="text-gray-400 ml-1.5">/ কেজি</span>
+                      <span className="text-gray-400 ml-1.5">{locale === "bn" ? "/ কেজি" : "/ kg"}</span>
                     </div>
 
                     <button
@@ -132,7 +134,7 @@ export default function AdminPricesPage() {
                         <Loader2 className="animate-spin" size={12} />
                       ) : (
                         <>
-                          <Save size={12} className="mr-1" /> আপডেট
+                          <Save size={12} className="mr-1" /> {locale === "bn" ? "আপডেট" : "Update"}
                         </>
                       )}
                     </button>
@@ -141,7 +143,9 @@ export default function AdminPricesPage() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-6 text-xs text-gray-400">কোনো বাজার দর ডেটা পাওয়া যায়নি।</div>
+            <div className="text-center py-6 text-xs text-gray-400">
+              {locale === "bn" ? "কোনো বাজার দর ডেটা পাওয়া যায়নি।" : "No market price data found."}
+            </div>
           )}
         </div>
       </div>

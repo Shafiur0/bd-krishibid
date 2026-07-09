@@ -30,15 +30,16 @@ function Header() {
     } else if (user.role === "officer") {
       items = [
         { href: "/officer", label: t("common.home") },
-        { href: "/officer/schedule", label: "স্লট" },
-        { href: "/officer/consultations", label: "পরামর্শ" },
+        { href: "/officer/schedule", label: locale === "bn" ? "স্লট" : "Slots" },
+        { href: "/officer/consultations", label: locale === "bn" ? "পরামর্শ" : "Consultations" },
       ];
     } else if (user.role === "admin") {
       items = [
-        { href: "/admin", label: "ড্যাশবোর্ড" },
-        { href: "/admin/users", label: "গ্রাহক" },
-        { href: "/admin/officers", label: "অফিসার" },
-        { href: "/admin/prices", label: "বাজার দর" },
+        { href: "/admin", label: locale === "bn" ? "ড্যাশবোর্ড" : "Dashboard" },
+        { href: "/admin/users", label: locale === "bn" ? "গ্রাহক" : "Users" },
+        { href: "/admin/officers", label: locale === "bn" ? "অফিসার" : "Officers" },
+        { href: "/admin/prices", label: locale === "bn" ? "বাজার দর" : "Market Prices" },
+        { href: "/admin/works", label: locale === "bn" ? "বিশেষজ্ঞের কাজ" : "Specialist Works" },
       ];
     }
   }
