@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from "react";
 import PageHeader from "@/components/PageHeader";
-import { mockDb, OfficerProfile } from "@/lib/supabase";
+import { mockDb, OfficerProfile, Consultation, Prescription } from "@/lib/supabase";
 import { useLanguage } from "@/lib/LanguageContext";
-import { ShieldAlert, ShieldCheck, Check, X, Award } from "lucide-react";
+import { ShieldAlert, ShieldCheck, Check, X, Award, Eye, EyeOff } from "lucide-react";
 
 export default function AdminOfficersApprovalPage() {
   const { t, locale } = useLanguage();
   const [profiles, setProfiles] = useState<OfficerProfile[]>([]);
+  const [consultations, setConsultations] = useState<Consultation[]>([]);
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const [expandedOfficerId, setExpandedOfficerId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState("");
 
@@ -17,6 +20,10 @@ export default function AdminOfficersApprovalPage() {
     try {
       const list = await mockDb.getOfficerProfiles();
       setProfiles(list);
+      const consults = await mockDb.getConsultations();
+      setConsultations(consults);
+      const prescs = await mockDb.getPrescriptions();
+      setPrescriptions(prescs);
     } catch (e) {
       console.error(e);
     } finally {
@@ -121,17 +128,81 @@ export default function AdminOfficersApprovalPage() {
               {verified.map((p) => (
                 <div
                   key={p.id}
-                  className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50 flex gap-3.5 items-center"
+                  onClick={() => setExpandedOfficerId(expandedOfficerId === p.user_id ? null : p.user_id)}
+                  className={`bg-white rounded-3xl p-4 card-shadow border transition-all duration-300 cursor-pointer flex flex-col gap-3.5 ${
+                    expandedOfficerId === p.user_id 
+                      ? "border-emerald-300 bg-emerald-50/10 shadow-md ring-1 ring-emerald-300" 
+                      : "border-emerald-50 hover:border-emerald-200"
+                  }`}
                 >
-                  <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                    <Award size={18} />
+                  <div className="flex gap-3.5 items-center w-full">
+                    <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                      <Award size={18} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
+                      <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
+                        জেলা: {p.district} • রেটিং: {p.rating} • সেশন: {p.total_sessions}
+                      </span>
+                    </div>
+                    <div className="text-slate-400 shrink-0">
+                      {expandedOfficerId === p.user_id ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
-                    <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                      জেলা: {p.district} • রেটিং: {p.rating} • সেশন: {p.total_sessions}
-                    </span>
-                  </div>
+
+                  {expandedOfficerId === p.user_id && (
+                    <div 
+                      className="w-full border-t border-dashed border-emerald-100 pt-3 mt-1 space-y-3 cursor-default" 
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">পরামর্শ ও প্রেসক্রিপশন কাজ</h4>
+                      {(() => {
+                        const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
+                        if (officerConsults.length === 0) {
+                          return (
+                            <p className="text-[10px] text-gray-400 font-semibold italic">কোনো পূর্ববর্তী পরামর্শ কাজ পাওয়া যায়নি।</p>
+                          );
+                        }
+                        return (
+                          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                            {officerConsults.map((c) => {
+                              const linkedPresc = prescriptions.find((pr) => pr.consultation_id === c.id);
+                              return (
+                                <div key={c.id} className="bg-white p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-[10px]">
+                                  <div className="flex justify-between items-center">
+                                    <span className="font-bold text-gray-800">কৃষক: {c.farmer_name}</span>
+                                    {c.status === "completed" ? (
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">সম্পন্ন</span>
+                                    ) : c.status === "paid" ? (
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-50 text-amber-700 border border-amber-100">পরিশোধিত</span>
+                                    ) : (
+                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-gray-50 text-gray-600 border border-gray-100">{c.status}</span>
+                                    )}
+                                  </div>
+                                  <p className="text-gray-400 font-medium">সময়: {c.slot_time}</p>
+                                  {c.disease_name && (
+                                    <p className="text-gray-600 font-semibold">আক্রান্ত ফসল/রোগ: {c.disease_name}</p>
+                                  )}
+                                  {c.symptoms && (
+                                    <p className="text-gray-500 italic">" {c.symptoms} "</p>
+                                  )}
+                                  {linkedPresc && (
+                                    <div className="mt-1.5 pt-1.5 border-t border-slate-100 space-y-1 bg-emerald-50/20 p-1.5 rounded-lg border border-emerald-100/30">
+                                      <div className="font-bold text-emerald-800">ওষুধ: {linkedPresc.medicine_name}</div>
+                                      <div className="text-gray-600">মাত্রা: {linkedPresc.dosage}</div>
+                                      {linkedPresc.notes && (
+                                        <div className="text-gray-500 italic">পরামর্শ: {linkedPresc.notes}</div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
