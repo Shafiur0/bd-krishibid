@@ -128,7 +128,7 @@ export default function AdminOfficersApprovalPage() {
           {loading ? (
             <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
           ) : verified.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               {verified.map((p) => {
                 const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
                 const respondedCount = officerConsults.filter((c) => c.status === "completed").length;
@@ -138,118 +138,118 @@ export default function AdminOfficersApprovalPage() {
                   <div
                     key={p.id}
                     onClick={() => setExpandedOfficerId(expandedOfficerId === p.user_id ? null : p.user_id)}
-                    className={`bg-white rounded-3xl p-4 card-shadow border transition-all duration-300 cursor-pointer flex flex-col gap-3.5 ${
+                    className={`bg-white rounded-3xl p-5 card-shadow border transition-all duration-300 cursor-pointer flex flex-col gap-4 ${
                       expandedOfficerId === p.user_id 
                         ? "border-emerald-300 bg-emerald-50/10 shadow-md ring-1 ring-emerald-300" 
                         : "border-emerald-50 hover:border-emerald-200"
                     }`}
                   >
-                    <div className="flex gap-3.5 items-center w-full">
-                      <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                        <Award size={18} />
+                    <div className="flex gap-4 items-center w-full">
+                      <div className="h-12 w-12 shrink-0 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-lg">
+                        <Award size={22} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
-                        <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
+                        <span className="text-base font-bold text-gray-900 truncate block">{p.name}</span>
+                        <span className="text-xs text-gray-500 font-semibold block mt-0.5">
                           {locale === "bn" ? "জেলা: " : "District: "}{p.district} • {locale === "bn" ? "রেটিং: " : "Rating: "}{p.rating} • {locale === "bn" ? "সেশন: " : "Sessions: "}{p.total_sessions}
                         </span>
-                        <div className="text-[9px] font-bold mt-1.5 flex gap-1.5 flex-wrap">
-                          <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                        <div className="text-[11px] font-bold mt-2 flex gap-2 flex-wrap">
+                          <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100/50">
                             {locale === "bn" ? "উত্তর দিয়েছেন: " : "Responded: "}{respondedCount}
                           </span>
-                          <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md">
+                          <span className="text-rose-700 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100/50">
                             {locale === "bn" ? "উত্তর দেননি: " : "Pending: "}{pendingCount}
                           </span>
                         </div>
                       </div>
-                      <div className="text-slate-400 shrink-0">
-                        {expandedOfficerId === p.user_id ? <EyeOff size={16} /> : <Eye size={16} />}
+                      <div className="text-slate-400 shrink-0 p-1 hover:text-emerald-600 transition-colors">
+                        {expandedOfficerId === p.user_id ? <EyeOff size={20} /> : <Eye size={20} />}
                       </div>
                     </div>
 
                     {expandedOfficerId === p.user_id && (
                       <div 
-                        className="w-full border-t border-dashed border-emerald-100 pt-3 mt-1 space-y-3 cursor-default" 
+                        className="w-full border-t border-dashed border-emerald-100 pt-4 mt-1 space-y-4 cursor-default" 
                         onClick={(e) => e.stopPropagation()}
                       >
                         {/* Metric Boxes for Admin */}
-                        <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-bold mb-1">
-                          <div className="bg-emerald-50/50 text-emerald-800 p-2.5 rounded-2xl border border-emerald-100/30">
-                            <span className="block text-gray-500 font-semibold mb-0.5">
+                        <div className="grid grid-cols-2 gap-3 text-center text-xs font-bold mb-1">
+                          <div className="bg-emerald-50/50 text-emerald-800 p-3.5 rounded-2xl border border-emerald-100/30">
+                            <span className="block text-gray-500 font-bold mb-1">
                               {locale === "bn" ? "উত্তর দিয়েছেন (সম্পন্ন)" : "Responded (Completed)"}
                             </span>
-                            <span className="text-sm font-black">{respondedCount}</span>
+                            <span className="text-xl font-extrabold text-emerald-700">{respondedCount}</span>
                           </div>
-                          <div className="bg-rose-50/50 text-rose-800 p-2.5 rounded-2xl border border-rose-100/30">
-                            <span className="block text-gray-500 font-semibold mb-0.5">
+                          <div className="bg-rose-50/50 text-rose-800 p-3.5 rounded-2xl border border-rose-100/30">
+                            <span className="block text-gray-500 font-bold mb-1">
                               {locale === "bn" ? "উত্তর দেননি (বকেয়া)" : "No Response (Pending)"}
                             </span>
-                            <span className="text-sm font-black">{pendingCount}</span>
+                            <span className="text-xl font-extrabold text-rose-700">{pendingCount}</span>
                           </div>
                         </div>
 
-                        <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                          {locale === "bn" ? "পরামর্শ ও প্রেসক্রিপশন কাজ" : "Consultations & Prescriptions History"}
+                        <h4 className="text-xs font-bold text-emerald-900 uppercase tracking-wider block pt-1">
+                          {locale === "bn" ? "পরামর্শ ও প্রেসক্রিপশন ইতিহাস" : "Consultations & Prescriptions History"}
                         </h4>
                         {(() => {
                           const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
-                        if (officerConsults.length === 0) {
+                          if (officerConsults.length === 0) {
+                            return (
+                              <p className="text-xs text-gray-400 font-semibold italic">
+                                {locale === "bn" ? "কোনো পূর্ববর্তী পরামর্শ কাজ পাওয়া যায়নি।" : "No previous consultation records found."}
+                              </p>
+                            );
+                          }
                           return (
-                            <p className="text-[10px] text-gray-400 font-semibold italic">
-                              {locale === "bn" ? "কোনো পূর্ববর্তী পরামর্শ কাজ পাওয়া যায়নি।" : "No previous consultation records found."}
-                            </p>
-                          );
-                        }
-                        return (
-                          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                            {officerConsults.map((c) => {
-                              const linkedPresc = prescriptions.find((pr) => pr.consultation_id === c.id);
-                              return (
-                                <div key={c.id} className="bg-white p-2.5 rounded-xl border border-slate-100 space-y-1.5 text-[10px]">
-                                  <div className="flex justify-between items-center">
-                                    <span className="font-bold text-gray-800">
-                                      {locale === "bn" ? "কৃষক: " : "Farmer: "}{c.farmer_name}
-                                    </span>
-                                    {c.status === "completed" ? (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                        {locale === "bn" ? "সম্পন্ন" : "Completed"}
+                            <div className="space-y-3 max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                              {officerConsults.map((c) => {
+                                const linkedPresc = prescriptions.find((pr) => pr.consultation_id === c.id);
+                                return (
+                                  <div key={c.id} className="bg-white p-4 rounded-2xl border border-slate-100 space-y-2 text-xs">
+                                    <div className="flex justify-between items-center">
+                                      <span className="font-bold text-gray-950 text-sm">
+                                        {locale === "bn" ? "কৃষক: " : "Farmer: "}{c.farmer_name}
                                       </span>
-                                    ) : c.status === "paid" ? (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
-                                        {locale === "bn" ? "পরিশোধিত" : "Paid"}
-                                      </span>
-                                    ) : (
-                                      <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-gray-50 text-gray-600 border border-gray-100">
-                                        {c.status}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-gray-400 font-medium">{locale === "bn" ? "সময়: " : "Time: "}{c.slot_time}</p>
-                                  {c.disease_name && (
-                                    <p className="text-gray-600 font-semibold">
-                                      {locale === "bn" ? "আক্রান্ত ফসল/রোগ: " : "Crop/Disease: "}{c.disease_name}
-                                    </p>
-                                  )}
-                                  {c.symptoms && (
-                                    <p className="text-gray-500 italic">" {c.symptoms} "</p>
-                                  )}
-                                  {linkedPresc && (
-                                    <div className="mt-1.5 pt-1.5 border-t border-slate-100 space-y-1 bg-emerald-50/20 p-1.5 rounded-lg border border-emerald-100/30">
-                                      <div className="font-bold text-emerald-800">
-                                        {locale === "bn" ? "ওষুধ: " : "Medicine: "}{linkedPresc.medicine_name}
-                                      </div>
-                                      <div className="text-gray-600">
-                                        {locale === "bn" ? "মাত্রা: " : "Dosage: "}{linkedPresc.dosage}
-                                      </div>
-                                      {linkedPresc.notes && (
-                                        <div className="text-gray-500 italic">
-                                          {locale === "bn" ? "পরামর্শ: " : "Notes: "}{linkedPresc.notes}
-                                        </div>
+                                      {c.status === "completed" ? (
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                          {locale === "bn" ? "সম্পন্ন" : "Completed"}
+                                        </span>
+                                      ) : c.status === "paid" ? (
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-100">
+                                          {locale === "bn" ? "পরিশোধিত" : "Paid"}
+                                        </span>
+                                      ) : (
+                                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-50 text-gray-600 border border-gray-100">
+                                          {c.status}
+                                        </span>
                                       )}
                                     </div>
-                                  )}
-                                </div>
-                              );
+                                    <p className="text-gray-500 font-semibold">{locale === "bn" ? "সময়: " : "Time: "}{c.slot_time}</p>
+                                    {c.disease_name && (
+                                      <p className="text-gray-800 font-bold text-xs bg-slate-50 p-2 rounded-xl border border-slate-100/50">
+                                        {locale === "bn" ? "আক্রান্ত ফসল/রোগ: " : "Crop/Disease: "}{c.disease_name}
+                                      </p>
+                                    )}
+                                    {c.symptoms && (
+                                      <p className="text-gray-500 italic bg-slate-50/30 p-2 rounded-xl">" {c.symptoms} "</p>
+                                    )}
+                                    {linkedPresc && (
+                                      <div className="mt-2 pt-2 border-t border-slate-100 space-y-1.5 bg-emerald-50/20 p-3 rounded-xl border border-emerald-100/30">
+                                        <div className="font-bold text-emerald-950">
+                                          {locale === "bn" ? "ওষুধ: " : "Medicine: "}{linkedPresc.medicine_name}
+                                        </div>
+                                        <div className="text-gray-700 font-semibold">
+                                          {locale === "bn" ? "মাত্রা: " : "Dosage: "}{linkedPresc.dosage}
+                                        </div>
+                                        {linkedPresc.notes && (
+                                          <div className="text-gray-600 italic mt-0.5">
+                                            {locale === "bn" ? "পরামর্শ: " : "Notes: "}{linkedPresc.notes}
+                                          </div>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
                             })}
                           </div>
                         );
