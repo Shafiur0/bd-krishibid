@@ -129,41 +129,70 @@ export default function AdminOfficersApprovalPage() {
             <div className="text-center py-6 text-xs text-gray-400">{t("common.loading")}</div>
           ) : verified.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {verified.map((p) => (
-                <div
-                  key={p.id}
-                  onClick={() => setExpandedOfficerId(expandedOfficerId === p.user_id ? null : p.user_id)}
-                  className={`bg-white rounded-3xl p-4 card-shadow border transition-all duration-300 cursor-pointer flex flex-col gap-3.5 ${
-                    expandedOfficerId === p.user_id 
-                      ? "border-emerald-300 bg-emerald-50/10 shadow-md ring-1 ring-emerald-300" 
-                      : "border-emerald-50 hover:border-emerald-200"
-                  }`}
-                >
-                  <div className="flex gap-3.5 items-center w-full">
-                    <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
-                      <Award size={18} />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
-                      <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
-                        {locale === "bn" ? "জেলা: " : "District: "}{p.district} • {locale === "bn" ? "রেটিং: " : "Rating: "}{p.rating} • {locale === "bn" ? "সেশন: " : "Sessions: "}{p.total_sessions}
-                      </span>
-                    </div>
-                    <div className="text-slate-400 shrink-0">
-                      {expandedOfficerId === p.user_id ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </div>
-                  </div>
+              {verified.map((p) => {
+                const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
+                const respondedCount = officerConsults.filter((c) => c.status === "completed").length;
+                const pendingCount = officerConsults.filter((c) => c.status === "pending" || c.status === "paid").length;
 
-                  {expandedOfficerId === p.user_id && (
-                    <div 
-                      className="w-full border-t border-dashed border-emerald-100 pt-3 mt-1 space-y-3 cursor-default" 
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
-                        {locale === "bn" ? "পরামর্শ ও প্রেসক্রিপশন কাজ" : "Consultations & Prescriptions History"}
-                      </h4>
-                      {(() => {
-                        const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => setExpandedOfficerId(expandedOfficerId === p.user_id ? null : p.user_id)}
+                    className={`bg-white rounded-3xl p-4 card-shadow border transition-all duration-300 cursor-pointer flex flex-col gap-3.5 ${
+                      expandedOfficerId === p.user_id 
+                        ? "border-emerald-300 bg-emerald-50/10 shadow-md ring-1 ring-emerald-300" 
+                        : "border-emerald-50 hover:border-emerald-200"
+                    }`}
+                  >
+                    <div className="flex gap-3.5 items-center w-full">
+                      <div className="h-10 w-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm">
+                        <Award size={18} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs font-bold text-gray-800 truncate block">{p.name}</span>
+                        <span className="text-[10px] text-gray-400 font-semibold block mt-0.5">
+                          {locale === "bn" ? "জেলা: " : "District: "}{p.district} • {locale === "bn" ? "রেটিং: " : "Rating: "}{p.rating} • {locale === "bn" ? "সেশন: " : "Sessions: "}{p.total_sessions}
+                        </span>
+                        <div className="text-[9px] font-bold mt-1.5 flex gap-1.5 flex-wrap">
+                          <span className="text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+                            {locale === "bn" ? "উত্তর দিয়েছেন: " : "Responded: "}{respondedCount}
+                          </span>
+                          <span className="text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md">
+                            {locale === "bn" ? "উত্তর দেননি: " : "Pending: "}{pendingCount}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-slate-400 shrink-0">
+                        {expandedOfficerId === p.user_id ? <EyeOff size={16} /> : <Eye size={16} />}
+                      </div>
+                    </div>
+
+                    {expandedOfficerId === p.user_id && (
+                      <div 
+                        className="w-full border-t border-dashed border-emerald-100 pt-3 mt-1 space-y-3 cursor-default" 
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {/* Metric Boxes for Admin */}
+                        <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-bold mb-1">
+                          <div className="bg-emerald-50/50 text-emerald-800 p-2.5 rounded-2xl border border-emerald-100/30">
+                            <span className="block text-gray-500 font-semibold mb-0.5">
+                              {locale === "bn" ? "উত্তর দিয়েছেন (সম্পন্ন)" : "Responded (Completed)"}
+                            </span>
+                            <span className="text-sm font-black">{respondedCount}</span>
+                          </div>
+                          <div className="bg-rose-50/50 text-rose-800 p-2.5 rounded-2xl border border-rose-100/30">
+                            <span className="block text-gray-500 font-semibold mb-0.5">
+                              {locale === "bn" ? "উত্তর দেননি (বকেয়া)" : "No Response (Pending)"}
+                            </span>
+                            <span className="text-sm font-black">{pendingCount}</span>
+                          </div>
+                        </div>
+
+                        <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">
+                          {locale === "bn" ? "পরামর্শ ও প্রেসক্রিপশন কাজ" : "Consultations & Prescriptions History"}
+                        </h4>
+                        {(() => {
+                          const officerConsults = consultations.filter((c) => c.officer_id === p.user_id);
                         if (officerConsults.length === 0) {
                           return (
                             <p className="text-[10px] text-gray-400 font-semibold italic">
@@ -228,7 +257,8 @@ export default function AdminOfficersApprovalPage() {
                     </div>
                   )}
                 </div>
-              ))}
+              );
+            })}
             </div>
           ) : (
             <div className="bg-white rounded-3xl p-5 text-center text-xs text-gray-400 border border-slate-100">
