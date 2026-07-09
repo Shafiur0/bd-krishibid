@@ -621,13 +621,13 @@ void writeRelay(int pin, bool state) {
                         ? (locale === "bn" ? "অটোমেটিক মোডে পাম্প ম্যানুয়ালি কন্ট্রোল করা যাবে না" : "Cannot control pump manually in Auto mode")
                         : (locale === "bn" ? "পাম্প চালু/বন্ধ করুন" : "Toggle Pump")
                     }
-                    className={`tap h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none ${
+                    className={`tap h-12 w-12 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none ${
                       iotState?.pump 
                         ? "bg-sky-500 text-white animate-pulse shadow-md shadow-sky-200" 
                         : "bg-gray-200 text-gray-400 hover:bg-gray-300"
                     } ${iotState?.mode === "auto" ? "opacity-40 cursor-not-allowed" : "cursor-pointer active:scale-95"}`}
                   >
-                    <Power size={16} />
+                    <Power size={22} />
                   </button>
                 </div>
 
@@ -659,13 +659,13 @@ void writeRelay(int pin, bool state) {
                     type="button"
                     onClick={() => updateIotControl({ aux: !iotState?.aux })}
                     title={locale === "bn" ? "সহায়ক সুইচ চালু/বন্ধ করুন" : "Toggle Aux Switch"}
-                    className={`tap h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none cursor-pointer active:scale-95 ${
+                    className={`tap h-12 w-12 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none cursor-pointer active:scale-95 ${
                       iotState?.aux 
                         ? "bg-amber-500 text-white shadow-md shadow-amber-200" 
                         : "bg-gray-200 text-gray-400 hover:bg-gray-300"
                     }`}
                   >
-                    <Power size={16} />
+                    <Power size={22} />
                   </button>
                 </div>
 
