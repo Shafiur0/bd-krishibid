@@ -612,11 +612,23 @@ void writeRelay(int pin, bool state) {
                         : (locale === "bn" ? "ম্যানুয়াল কন্ট্রোল" : "Manual Control")}
                     </span>
                   </div>
-                  <span className={`h-8 w-8 rounded-xl flex items-center justify-center ${
-                    iotState?.pump ? "bg-sky-500 text-white animate-pulse" : "bg-gray-200 text-gray-400"
-                  }`}>
+                  <button
+                    type="button"
+                    disabled={iotState?.mode === "auto"}
+                    onClick={() => updateIotControl({ pump: !iotState?.pump })}
+                    title={
+                      iotState?.mode === "auto" 
+                        ? (locale === "bn" ? "অটোমেটিক মোডে পাম্প ম্যানুয়ালি কন্ট্রোল করা যাবে না" : "Cannot control pump manually in Auto mode")
+                        : (locale === "bn" ? "পাম্প চালু/বন্ধ করুন" : "Toggle Pump")
+                    }
+                    className={`tap h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none ${
+                      iotState?.pump 
+                        ? "bg-sky-500 text-white animate-pulse shadow-md shadow-sky-200" 
+                        : "bg-gray-200 text-gray-400 hover:bg-gray-300"
+                    } ${iotState?.mode === "auto" ? "opacity-40 cursor-not-allowed" : "cursor-pointer active:scale-95"}`}
+                  >
                     <Power size={16} />
-                  </span>
+                  </button>
                 </div>
 
                 <div className="mt-8 flex justify-between items-center">
@@ -625,21 +637,6 @@ void writeRelay(int pin, bool state) {
                       ? (locale === "bn" ? "চলছে (চালু)" : "Running (ON)") 
                       : (locale === "bn" ? "বন্ধ" : "Stopped (OFF)")}
                   </span>
-
-                  <button
-                    type="button"
-                    disabled={iotState?.mode === "auto"}
-                    onClick={() => updateIotControl({ pump: !iotState?.pump })}
-                    className={`tap relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      iotState?.pump ? "bg-sky-500" : "bg-gray-200"
-                    } ${iotState?.mode === "auto" ? "opacity-40 cursor-not-allowed" : ""}`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                        iotState?.pump ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
                 </div>
               </div>
 
@@ -658,11 +655,18 @@ void writeRelay(int pin, bool state) {
                       {locale === "bn" ? "সহায়ক লাইট / ফ্যান" : "Auxiliary Light/Fan"}
                     </span>
                   </div>
-                  <span className={`h-8 w-8 rounded-xl flex items-center justify-center ${
-                    iotState?.aux ? "bg-amber-500 text-white" : "bg-gray-200 text-gray-400"
-                  }`}>
+                  <button
+                    type="button"
+                    onClick={() => updateIotControl({ aux: !iotState?.aux })}
+                    title={locale === "bn" ? "সহায়ক সুইচ চালু/বন্ধ করুন" : "Toggle Aux Switch"}
+                    className={`tap h-8 w-8 rounded-xl flex items-center justify-center transition-all duration-200 focus:outline-none cursor-pointer active:scale-95 ${
+                      iotState?.aux 
+                        ? "bg-amber-500 text-white shadow-md shadow-amber-200" 
+                        : "bg-gray-200 text-gray-400 hover:bg-gray-300"
+                    }`}
+                  >
                     <Power size={16} />
-                  </span>
+                  </button>
                 </div>
 
                 <div className="mt-8 flex justify-between items-center">
@@ -671,20 +675,6 @@ void writeRelay(int pin, bool state) {
                       ? (locale === "bn" ? "চালু" : "ON") 
                       : (locale === "bn" ? "বন্ধ" : "OFF")}
                   </span>
-
-                  <button
-                    type="button"
-                    onClick={() => updateIotControl({ aux: !iotState?.aux })}
-                    className={`tap relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      iotState?.aux ? "bg-amber-500" : "bg-gray-200"
-                    }`}
-                  >
-                    <span
-                      className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                        iotState?.aux ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
                 </div>
               </div>
             </div>
