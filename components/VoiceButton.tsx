@@ -166,15 +166,6 @@ export function speak(text: string, lang = "bn-BD") {
   // Crucial: Prevent garbage collection of SpeechSynthesisUtterance (known Chrome/Safari bug)
   (window as any).__activeUtterance = u;
 
-  // Explicitly query available browser voices to find one that supports Bangla (bn-BD, bn-IN)
-  const voices = window.speechSynthesis.getVoices();
-  let selectedVoice = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
-  if (!selectedVoice) {
-    selectedVoice = voices.find((v) => v.lang.toLowerCase().startsWith("bn"));
-  }
-  if (selectedVoice) {
-    u.voice = selectedVoice;
-  }
 
   u.onstart = () => {
     (window as any).__currentlySpeakingText = text;
