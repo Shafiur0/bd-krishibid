@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2, Volume2, ShoppingCart, Send, Calendar, AlertTriangle, ShieldCheck, MessageSquare, CheckCircle, X } from "lucide-react";
+import { Camera, Loader2, Volume2, VolumeX, ShoppingCart, Send, Calendar, AlertTriangle, ShieldCheck, MessageSquare, CheckCircle, X } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
-import VoiceButton, { speak } from "@/components/VoiceButton";
+import VoiceButton, { speak, SPEECH_STATE_EVENT } from "@/components/VoiceButton";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb } from "@/lib/supabase";
@@ -69,6 +69,18 @@ export default function CropDoctorPage() {
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
   const [chatError, setChatError] = useState("");
+  const [speakingText, setSpeakingText] = useState("");
+
+  useEffect(() => {
+    const handleSpeech = (e: any) => {
+      setSpeakingText(e.detail.text || "");
+    };
+    if (typeof window !== "undefined") {
+      setSpeakingText((window as any).__currentlySpeakingText || "");
+    }
+    window.addEventListener(SPEECH_STATE_EVENT, handleSpeech);
+    return () => window.removeEventListener(SPEECH_STATE_EVENT, handleSpeech);
+  }, []);
 
   useEffect(() => {
     if (result) {
@@ -593,10 +605,23 @@ export default function CropDoctorPage() {
                       `${result.disease_name}। সমাধান: ${result.treatment}`
                     )
                   }
-                  className="tap flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition-colors"
+                  className={`tap flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-bold transition-all ${
+                    speakingText === `${result.disease_name}। সমাধান: ${result.treatment}`
+                      ? "bg-rose-50 text-rose-700 hover:bg-rose-100 animate-pulse border border-rose-100"
+                      : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                  }`}
                 >
-                  <Volume2 size={16} />
-                  <span>{locale === "bn" ? "ফলাফল শুনুন" : "Listen Result"}</span>
+                  {speakingText === `${result.disease_name}। সমাধান: ${result.treatment}` ? (
+                    <>
+                      <VolumeX size={16} />
+                      <span>{locale === "bn" ? "পজ করুন" : "Mute Result"}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 size={16} />
+                      <span>{locale === "bn" ? "ফলাফল শুনুন" : "Listen Result"}</span>
+                    </>
+                  )}
                 </button>
 
                 {/* Send to Professional Human Agri Doctor with QR Payment */}
@@ -652,9 +677,11 @@ export default function CropDoctorPage() {
                           {m.role === "assistant" && (
                             <button
                               onClick={() => speak(m.content)}
-                              className="flex items-center justify-center p-1 rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors"
+                              className={`flex items-center justify-center p-1 rounded-full transition-colors ${
+                                speakingText === m.content ? "bg-rose-100 text-rose-700 hover:bg-rose-200 animate-pulse" : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
+                              }`}
                             >
-                              <Volume2 size={11} />
+                              {speakingText === m.content ? <VolumeX size={11} /> : <Volume2 size={11} />}
                             </button>
                           )}
                         </div>

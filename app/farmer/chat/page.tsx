@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import PageHeader from "@/components/PageHeader";
-import VoiceButton, { speak } from "@/components/VoiceButton";
+import VoiceButton, { speak, SPEECH_STATE_EVENT } from "@/components/VoiceButton";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, ChatSession } from "@/lib/supabase";
-import { Send, Volume2, Trash2, MessageSquare, Plus, Menu, X } from "lucide-react";
+import { Send, Volume2, VolumeX, Trash2, MessageSquare, Plus, Menu, X } from "lucide-react";
 
 interface Message {
   role: "user" | "assistant";
@@ -27,6 +27,18 @@ export default function AgriGptPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [speakingText, setSpeakingText] = useState("");
+
+  useEffect(() => {
+    const handleSpeech = (e: any) => {
+      setSpeakingText(e.detail.text || "");
+    };
+    if (typeof window !== "undefined") {
+      setSpeakingText((window as any).__currentlySpeakingText || "");
+    }
+    window.addEventListener(SPEECH_STATE_EVENT, handleSpeech);
+    return () => window.removeEventListener(SPEECH_STATE_EVENT, handleSpeech);
+  }, []);
 
   // Load chat history on mount
   useEffect(() => {
@@ -268,9 +280,12 @@ export default function AgriGptPage() {
                   {m.role === "assistant" && (
                     <button
                       onClick={() => speak(m.content)}
-                      className="flex items-center justify-center p-1 rounded-full bg-emerald-500 text-white hover:bg-emerald-700 active:scale-95 transition-all"
+                      className={`flex items-center justify-center p-1 rounded-full text-white active:scale-95 transition-all ${
+                        speakingText === m.content ? "bg-rose-500 hover:bg-rose-600 animate-pulse" : "bg-emerald-500 hover:bg-emerald-700"
+                      }`}
+                      title={speakingText === m.content ? (locale === "bn" ? "মিউট করুন" : "Mute") : (locale === "bn" ? "শুনুন" : "Listen")}
                     >
-                      <Volume2 size={13} />
+                      {speakingText === m.content ? <VolumeX size={13} /> : <Volume2 size={13} />}
                     </button>
                   )}
                 </div>

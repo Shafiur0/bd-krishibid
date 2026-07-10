@@ -135,12 +135,51 @@ function cleanTextForSpeech(text: string): string {
     .trim();
 }
 
-// Helper: speak Bangla text aloud (TTS).
+// Global event constant for communicating speech synthesis state changes.
+export const SPEECH_STATE_EVENT = "bd-krishibid-speech-state";
+
+export function stopSpeaking() {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  (window as any).__currentlySpeakingText = "";
+  window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: false, text: "" } }));
+}
+
+// Helper: speak Bangla text aloud (TTS) or stop if already speaking the same text.
 export function speak(text: string, lang = "bn-BD") {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
+
+  const current = (window as any).__currentlySpeakingText || "";
+  
+  // Toggle off if clicking the same text that is currently speaking.
+  if (current === text && window.speechSynthesis.speaking) {
+    stopSpeaking();
+    return;
+  }
+
   const cleanedText = cleanTextForSpeech(text);
   const u = new SpeechSynthesisUtterance(cleanedText);
   u.lang = lang;
+
+  u.onstart = () => {
+    (window as any).__currentlySpeakingText = text;
+    window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: true, text } }));
+  };
+
+  u.onend = () => {
+    if ((window as any).__currentlySpeakingText === text) {
+      (window as any).__currentlySpeakingText = "";
+      window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: false, text: "" } }));
+    }
+  };
+
+  u.onerror = () => {
+    if ((window as any).__currentlySpeakingText === text) {
+      (window as any).__currentlySpeakingText = "";
+      window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: false, text: "" } }));
+    }
+  };
+
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
 }
