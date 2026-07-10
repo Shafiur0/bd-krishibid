@@ -111,10 +111,35 @@ function errorMessage(code: string): string {
   }
 }
 
+// Clean text helper to remove markdown formatting symbols and links before reading.
+function cleanTextForSpeech(text: string): string {
+  if (!text) return "";
+  return text
+    // Strip markdown links, keeping only the link text: [Text](url) -> Text
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    // Strip bold/italic wrappers: **text** -> text, *text* -> text
+    .replace(/(\*\*|__)(.*?)\1/g, "$2")
+    .replace(/(\*|_)(.*?)\1/g, "$2")
+    // Strip header markers: ### Header -> Header
+    .replace(/#+\s+/g, "")
+    // Strip backticks (code): `code` -> code
+    .replace(/`([^`]+)`/g, "$1")
+    // Strip blockquote symbols: > text -> text
+    .replace(/^\s*>\s+/gm, "")
+    // Strip bullet point markers at start of lines: * item -> item, - item -> item
+    .replace(/^\s*[-*+]\s+/gm, "")
+    // Remove any remaining raw markdown symbols: *, #, _, ~, `, >
+    .replace(/[*#_~`>]/g, "")
+    // Collapse extra whitespaces
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // Helper: speak Bangla text aloud (TTS).
 export function speak(text: string, lang = "bn-BD") {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text);
+  const cleanedText = cleanTextForSpeech(text);
+  const u = new SpeechSynthesisUtterance(cleanedText);
   u.lang = lang;
   window.speechSynthesis.cancel();
   window.speechSynthesis.speak(u);
