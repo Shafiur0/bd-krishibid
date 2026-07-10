@@ -158,8 +158,13 @@ export function speak(text: string, lang = "bn-BD") {
   }
 
   const cleanedText = cleanTextForSpeech(text);
+  if (!cleanedText) return; // Prevent empty utterance speech failure
+  
   const u = new SpeechSynthesisUtterance(cleanedText);
   u.lang = lang;
+
+  // Crucial: Prevent garbage collection of SpeechSynthesisUtterance (known Chrome/Safari bug)
+  (window as any).__activeUtterance = u;
 
   // Explicitly query available browser voices to find one that supports Bangla (bn-BD, bn-IN)
   const voices = window.speechSynthesis.getVoices();
@@ -181,15 +186,26 @@ export function speak(text: string, lang = "bn-BD") {
       (window as any).__currentlySpeakingText = "";
       window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: false, text: "" } }));
     }
+    (window as any).__activeUtterance = null;
   };
 
-  u.onerror = () => {
+  u.onerror = (e) => {
+    console.error("Speech Synthesis error:", e);
     if ((window as any).__currentlySpeakingText === text) {
       (window as any).__currentlySpeakingText = "";
       window.dispatchEvent(new CustomEvent(SPEECH_STATE_EVENT, { detail: { speaking: false, text: "" } }));
     }
+    (window as any).__activeUtterance = null;
   };
 
+  // Crucial: Cancel and add a tiny delay before starting to speak.
+  // Many browsers freeze the speech engine if cancel() and speak() are called in the same event tick.
   window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
+  setTimeout(() => {
+    try {
+      window.speechSynthesis.speak(u);
+    } catch (err) {
+      console.error("speechSynthesis.speak execution error:", err);
+    }
+  }, 100);
 }
