@@ -124,6 +124,34 @@ export default function AgriGptPage() {
     }
   };
 
+  const handleDeleteActiveChat = async () => {
+    if (!activeSessionId) {
+      startNewChat();
+      return;
+    }
+
+    const confirmDelete = window.confirm(
+      locale === "bn"
+        ? "আপনি কি নিশ্চিতভাবে এই চ্যাটটি মুছে ফেলতে চান?"
+        : "Are you sure you want to delete this chat session?"
+    );
+    if (!confirmDelete) return;
+
+    try {
+      const success = await mockDb.deleteChatSession(activeSessionId);
+      if (success) {
+        startNewChat();
+        const history = await mockDb.getChatSessionsByUser(user!.id);
+        setSessions(history);
+      } else {
+        alert(locale === "bn" ? "চ্যাট মুছতে সমস্যা হয়েছে।" : "Failed to delete chat session.");
+      }
+    } catch (e) {
+      console.error(e);
+      alert(locale === "bn" ? "একটি সমস্যা হয়েছে।" : "An error occurred.");
+    }
+  };
+
   const handleSend = async (textToSend?: string) => {
     const text = (textToSend || input).trim();
     if (!text || !user) return;
@@ -317,7 +345,7 @@ export default function AgriGptPage() {
           </div>
 
           <button
-            onClick={startNewChat}
+            onClick={handleDeleteActiveChat}
             title={t("chat.clearHistory")}
             className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
           >
