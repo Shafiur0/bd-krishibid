@@ -428,7 +428,6 @@ export default function CropDoctorPage() {
               <input
                 type="file"
                 accept="image/*"
-                capture="environment"
                 onChange={onPick}
                 className="hidden"
               />

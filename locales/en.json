@@ -59,7 +59,7 @@
     "title": "Crop Doctor",
     "subtitle": "Upload leaf photos to diagnose diseases and get treatment",
     "uploadArea": "Upload affected leaf/crop image here",
-    "cameraBtn": "Open Camera",
+    "cameraBtn": "Take photo or choose from gallery",
     "diagnoseBtn": "Diagnose Crop",
     "analyzing": "Analyzing image...",
     "symptomsLabel": "Other symptoms (optional)",
