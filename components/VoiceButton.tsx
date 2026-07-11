@@ -115,6 +115,8 @@ function errorMessage(code: string): string {
 function cleanTextForSpeech(text: string): string {
   if (!text) return "";
   return text
+    // Replace hyphens/dashes between numbers with "থেকে" (theke)
+    .replace(/([0-9০-৯]{1,4}(?:\.[0-9০-৯]+)?)\s*[-–—]\s*([0-9০-৯]{1,4}(?:\.[0-9০-৯]+)?)/g, "$1 থেকে $2")
     // Strip markdown links, keeping only the link text: [Text](url) -> Text
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     // Strip bold/italic wrappers: **text** -> text, *text* -> text
