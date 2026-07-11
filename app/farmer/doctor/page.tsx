@@ -418,20 +418,49 @@ export default function CropDoctorPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Left Column: Diagnostics Input */}
           <div className="space-y-5">
-            {/* Upload card */}
-            <label className="tap flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-emerald-300 bg-white p-8 text-center text-emerald-700 card-shadow hover:bg-emerald-50/50 transition-colors">
-              <Camera size={42} className="text-emerald-600 animate-pulse" />
+            {/* Upload Card with Camera + Gallery Options */}
+            <div className="flex flex-col gap-3.5 rounded-3xl border-2 border-dashed border-emerald-300 bg-white p-6 text-center card-shadow">
+              <div className="flex justify-center text-emerald-600">
+                <Camera size={40} className="animate-pulse" />
+              </div>
               <div>
                 <span className="font-bold text-sm block text-gray-800">{t("doctor.uploadArea")}</span>
-                <span className="text-[11px] text-gray-400 mt-1 block">{t("doctor.cameraBtn")}</span>
+                <span className="text-[11px] text-gray-400 mt-1 block">
+                  {locale === "bn" ? "রোগ নির্ণয়ের জন্য ছবি নির্বাচন করুন" : "Choose an option to upload crop leaf photo"}
+                </span>
               </div>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={onPick}
-                className="hidden"
-              />
-            </label>
+              
+              <div className="grid grid-cols-2 gap-3.5 mt-1">
+                {/* Camera Button */}
+                <label className="tap flex flex-col items-center justify-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-100/70 p-4 text-center cursor-pointer hover:bg-emerald-100/50 transition-all duration-200 active:scale-95">
+                  <span className="text-2xl">📸</span>
+                  <span className="text-[13px] font-bold text-emerald-800">
+                    {locale === "bn" ? "ক্যামেরা (Camera)" : "Camera"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={onPick}
+                    className="hidden"
+                  />
+                </label>
+
+                {/* Gallery Button */}
+                <label className="tap flex flex-col items-center justify-center gap-2 rounded-2xl bg-emerald-50 border border-emerald-100/70 p-4 text-center cursor-pointer hover:bg-emerald-100/50 transition-all duration-200 active:scale-95">
+                  <span className="text-2xl">🖼️</span>
+                  <span className="text-[13px] font-bold text-emerald-800">
+                    {locale === "bn" ? "গ্যালারি (Gallery)" : "Gallery"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={onPick}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
 
             <button
               id="mock-upload-btn"
