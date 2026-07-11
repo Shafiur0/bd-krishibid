@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useAuth } from "@/lib/AuthContext";
-import { Bot, Stethoscope, LineChart, CloudSun, Users, CheckCircle } from "lucide-react";
+import { Bot, Stethoscope, LineChart, CloudSun, Users, CheckCircle, History, Cpu, Sprout } from "lucide-react";
 
 export default function Home() {
   const { t, locale } = useLanguage();
@@ -23,16 +23,40 @@ export default function Home() {
       color: "text-rose-600 bg-rose-50",
     },
     {
-      icon: LineChart,
-      title: locale === "bn" ? "বাজার দর পূর্বাভাস" : "Market Price Predictor",
-      desc: locale === "bn" ? "বিভিন্ন ফসলের জেলাভিত্তিক মূল্য এবং বিক্রয়ের উপযুক্ত সময় বিশ্লেষণ।" : "View district prices and crop selling time forecasts.",
-      color: "text-lime-600 bg-lime-50",
+      icon: History,
+      title: locale === "bn" ? "সেবার ইতিহাস" : "History",
+      desc: locale === "bn" ? "কৃষকের পূর্ববর্তী রোগ সনাক্তকরণ এবং বুকিংয়ের সম্পূর্ণ ইতিহাস।" : "Complete log of past diagnoses, prescriptions, and expert review bookings.",
+      color: "text-sky-600 bg-sky-50",
+    },
+    {
+      icon: Users,
+      title: locale === "bn" ? "বিশেষজ্ঞ পরামর্শ" : "Expert Consult",
+      desc: locale === "bn" ? "যেকোনো সময় অভিজ্ঞ সরকারি বা বেসরকারি কৃষি কর্মকর্তা বুকিং ও প্রেসক্রিপশন।" : "Book agricultural extension officers for instant digital prescription reviews.",
+      color: "text-orange-600 bg-orange-50",
+    },
+    {
+      icon: Cpu,
+      title: locale === "bn" ? "আইওটি খামার" : "IoT Monitor",
+      desc: locale === "bn" ? "স্মার্ট ডিভাইস সংযোগের মাধ্যমে রিয়েল-টাইম আর্দ্রতা, তাপমাত্রা ও নিরাপত্তা মনিটর।" : "Real-time smart farm monitoring with device connection, temperature, and warnings.",
+      color: "text-sky-600 bg-sky-50",
     },
     {
       icon: CloudSun,
       title: locale === "bn" ? "স্মার্ট সেচ পরামর্শ" : "Smart Irrigation",
       desc: locale === "bn" ? "আবহাওয়া পূর্বাভাস ও মাটির আর্দ্রতা অনুযায়ী সেচ দেওয়ার গাইডলাইন।" : "Irrigation advice based on weather forecasts and soil moisture.",
       color: "text-amber-600 bg-amber-50",
+    },
+    {
+      icon: LineChart,
+      title: locale === "bn" ? "বাজার দর পূর্বাভাস" : "Market Price",
+      desc: locale === "bn" ? "বিভিন্ন ফসলের জেলাভিত্তিক মূল্য এবং বিক্রয়ের উপযুক্ত সময় বিশ্লেষণ।" : "View district prices and crop selling time forecasts.",
+      color: "text-lime-600 bg-lime-50",
+    },
+    {
+      icon: Sprout,
+      title: locale === "bn" ? "বীজ বাজার" : "Seed Store",
+      desc: locale === "bn" ? "বাংলাদেশে পাওয়া যায় এমন উন্নত জাতের ও উচ্চ ফলনশীল বীজ সংগ্রহ করুন।" : "Buy high-quality, certified seeds for premium farming yields.",
+      color: "text-emerald-600 bg-emerald-50",
     },
   ];
 
