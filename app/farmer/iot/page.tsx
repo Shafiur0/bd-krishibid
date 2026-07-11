@@ -724,8 +724,8 @@ void writeRelay(int pin, bool state) {
 
               <p className="text-[10px] text-emerald-600/70 font-semibold leading-relaxed">
                 {locale === "bn"
-                  ? `* আপনার মাটির আর্দ্রতা ${toBanglaNum(iotState.threshold)}% এর নিচে গেলে পানি পাম্প অটো चालू হবে এবং এর ওপরে উঠলে অটো বন্ধ হয়ে যাবে।`
-                  : `* The water pump will automatically turn ON if moisture falls below ${iotState.threshold}% and turn OFF once it reaches/exceeds it.`}
+                  ? `* আপনার মাটির আর্দ্রতা ${toBanglaNum(iotState.threshold)}% এর নিচে গেলে পানি পাম্প অটো চালু হবে এবং আর্দ্রতা ${toBanglaNum(iotState.threshold + 10)}% এ পৌঁছালে বন্ধ হবে (যাতে ঘন ঘন পাম্প বন্ধ-চালু না হয়)।`
+                  : `* The water pump will automatically turn ON if moisture falls below ${iotState.threshold}% and turn OFF once it reaches ${iotState.threshold + 10}% (to prevent frequent pump switching).`}
               </p>
             </div>
           )}

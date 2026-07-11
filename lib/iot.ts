@@ -121,9 +121,14 @@ export async function updateIotSensorData(
   if (humidity !== undefined) currentState.humidity = humidity;
   currentState.last_seen = new Date().toISOString();
 
-  // If in Auto Mode, adjust pump status based on threshold
+  // If in Auto Mode, adjust pump status based on threshold with hysteresis
   if (currentState.mode === "auto") {
-    currentState.pump = moisture < currentState.threshold;
+    if (moisture < currentState.threshold) {
+      currentState.pump = true;
+    } else if (moisture >= currentState.threshold + 10) {
+      currentState.pump = false;
+    }
+    // if moisture is in between, currentState.pump retains its previous value
   }
 
   if (!isMockMode && supabase) {
@@ -175,9 +180,14 @@ export async function updateIotControl(updates: {
   if (updates.mode !== undefined) currentState.mode = updates.mode;
   if (updates.threshold !== undefined) currentState.threshold = updates.threshold;
 
-  // Re-run auto irrigation check if mode is auto (or threshold changed)
+  // Re-run auto irrigation check if mode is auto (or threshold changed) with hysteresis
   if (currentState.mode === "auto") {
-    currentState.pump = currentState.moisture < currentState.threshold;
+    if (currentState.moisture < currentState.threshold) {
+      currentState.pump = true;
+    } else if (currentState.moisture >= currentState.threshold + 10) {
+      currentState.pump = false;
+    }
+    // if in between, currentState.pump retains its previous value
   }
 
   if (!isMockMode && supabase) {
