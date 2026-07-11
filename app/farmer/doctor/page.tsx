@@ -10,16 +10,72 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb } from "@/lib/supabase";
 import { recommendFor } from "@/lib/products";
 
-function fileToBase64(file: File): Promise<{ base64: string; mediaType: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const res = reader.result as string;
-      const base64 = res.split(",")[1];
-      resolve({ base64, mediaType: file.type });
+function fileToBase64(file: File, maxWidth = 1024, maxHeight = 1024, quality = 0.7): Promise<{ base64: string; mediaType: string }> {
+  return new Promise((resolve) => {
+    if (!file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result as string;
+        const base64 = res.split(",")[1];
+        resolve({ base64, mediaType: file.type });
+      };
+      reader.onerror = () => resolve({ base64: "", mediaType: file.type });
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(img.src);
+      let width = img.width;
+      let height = img.height;
+
+      if (width > height) {
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+      } else {
+        if (height > maxHeight) {
+          width = Math.round((width * maxHeight) / height);
+          height = maxHeight;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) {
+        // Fallback if canvas context creation fails
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = reader.result as string;
+          const base64 = res.split(",")[1];
+          resolve({ base64, mediaType: file.type });
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      const base64 = dataUrl.split(",")[1];
+      resolve({ base64, mediaType: "image/jpeg" });
     };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
+
+    img.onerror = () => {
+      // Fallback if image load fails
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = reader.result as string;
+        const base64 = res.split(",")[1];
+        resolve({ base64, mediaType: file.type });
+      };
+      reader.readAsDataURL(file);
+    };
   });
 }
 
