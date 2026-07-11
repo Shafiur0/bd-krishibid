@@ -822,6 +822,24 @@ export const mockDb = {
     return chats.filter((c) => c.user_id === userId).sort((a,b) => b.created_at.localeCompare(a.created_at));
   },
 
+  deleteChatSession: async (sessionId: string): Promise<boolean> => {
+    if (!isMockMode && supabase) {
+      const { error } = await supabase
+        .from("agri_chat_sessions")
+        .delete()
+        .eq("id", sessionId);
+      if (error) {
+        console.error("Error deleting chat session:", error);
+        return false;
+      }
+      return true;
+    }
+    const chats = mockDb.getItems<ChatSession>("agri_chat_sessions");
+    const updatedChats = chats.filter((c) => c.id !== sessionId);
+    mockDb.setItems("agri_chat_sessions", updatedChats);
+    return true;
+  },
+
   // Seeds & Seed Orders
   getSeeds: async (): Promise<SeedProduct[]> => {
     if (!isMockMode && supabase) {

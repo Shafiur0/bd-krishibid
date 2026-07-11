@@ -94,6 +94,36 @@ export default function AgriGptPage() {
     setErrorMsg("");
   };
 
+  const handleDeleteSession = async (sessionId: string) => {
+    const confirmDelete = window.confirm(
+      locale === "bn"
+        ? "আপনি কি নিশ্চিতভাবে এই চ্যাটটি মুছে ফেলতে চান?"
+        : "Are you sure you want to delete this chat session?"
+    );
+    if (!confirmDelete) return;
+
+    try {
+      const success = await mockDb.deleteChatSession(sessionId);
+      if (success) {
+        if (activeSessionId === sessionId) {
+          const remainingSessions = sessions.filter((s) => s.id !== sessionId);
+          if (remainingSessions.length > 0) {
+            handleSelectSession(remainingSessions[0]);
+          } else {
+            startNewChat();
+          }
+        }
+        const history = await mockDb.getChatSessionsByUser(user!.id);
+        setSessions(history);
+      } else {
+        alert(locale === "bn" ? "চ্যাট মুছতে সমস্যা হয়েছে।" : "Failed to delete chat session.");
+      }
+    } catch (e) {
+      console.error(e);
+      alert(locale === "bn" ? "একটি সমস্যা হয়েছে।" : "An error occurred.");
+    }
+  };
+
   const handleSend = async (textToSend?: string) => {
     const text = (textToSend || input).trim();
     if (!text || !user) return;
@@ -170,20 +200,36 @@ export default function AgriGptPage() {
           {sessions.map((s) => {
             const lastMsg = s.messages[s.messages.length - 1]?.content || "";
             return (
-              <button
+              <div
                 key={s.id}
-                onClick={() => handleSelectSession(s)}
-                className={`w-full text-left p-3 rounded-xl text-xs font-semibold truncate block transition-all ${
+                className={`group flex items-center justify-between rounded-xl text-xs font-semibold transition-all ${
                   activeSessionId === s.id
                     ? "bg-emerald-600 text-white"
                     : "bg-slate-50 hover:bg-slate-100 text-gray-600"
                 }`}
               >
-                <div className="flex items-center gap-1.5">
-                  <MessageSquare size={13} />
-                  <span className="truncate">{lastMsg}</span>
-                </div>
-              </button>
+                <button
+                  onClick={() => handleSelectSession(s)}
+                  className="flex-1 text-left p-3 truncate block text-xs"
+                >
+                  <div className="flex items-center gap-1.5">
+                    <MessageSquare size={13} className="shrink-0" />
+                    <span className="truncate">{lastMsg}</span>
+                  </div>
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteSession(s.id);
+                  }}
+                  className={`p-2 mr-1 rounded-lg transition-colors hover:bg-black/15 shrink-0 ${
+                    activeSessionId === s.id ? "text-emerald-100 hover:text-white" : "text-gray-400 hover:text-rose-600"
+                  }`}
+                  title={locale === "bn" ? "চ্যাট মুছুন" : "Delete Chat"}
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             );
           })}
         </div>
@@ -217,20 +263,36 @@ export default function AgriGptPage() {
                 {sessions.map((s) => {
                   const lastMsg = s.messages[s.messages.length - 1]?.content || "";
                   return (
-                    <button
+                    <div
                       key={s.id}
-                      onClick={() => handleSelectSession(s)}
-                      className={`w-full text-left p-3 rounded-xl text-xs font-semibold truncate block ${
+                      className={`group flex items-center justify-between rounded-xl text-xs font-semibold ${
                         activeSessionId === s.id
                           ? "bg-emerald-600 text-white"
                           : "bg-slate-50 hover:bg-slate-100 text-gray-600"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5">
-                        <MessageSquare size={13} />
-                        <span className="truncate">{lastMsg}</span>
-                      </div>
-                    </button>
+                      <button
+                        onClick={() => handleSelectSession(s)}
+                        className="flex-1 text-left p-3 truncate block text-xs"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <MessageSquare size={13} className="shrink-0" />
+                          <span className="truncate">{lastMsg}</span>
+                        </div>
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteSession(s.id);
+                        }}
+                        className={`p-2 mr-1 rounded-lg transition-colors hover:bg-black/15 shrink-0 ${
+                          activeSessionId === s.id ? "text-emerald-100 hover:text-white" : "text-gray-400 hover:text-rose-600"
+                        }`}
+                        title={locale === "bn" ? "চ্যাট মুছুন" : "Delete Chat"}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
