@@ -308,7 +308,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
 
   if (query.includes("পোকা") || query.includes(" aphids") || query.includes("জাব")) {
     return {
-      disease_name: "জাব পোকার আক্রমণ (Aphids)",
+      disease_name: "বেগুনের জাব পোকার আক্রমণ (Eggplant Aphids)",
       severity: "mild",
       confidence: 92,
       treatment: "১. সাবান জল স্প্রে করে গাছের পোকা ধুয়ে ফেলুন।\n২. হলুদ আঠালো ফাঁদ ব্যবহার করুন।\n৩. আক্রমণ বেশি হলে ইমিডাক্লোপ্রিড কীটনাশক স্প্রে করুন।",
@@ -320,7 +320,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
   }
 
   return {
-    disease_name: "পাতার দাগ রোগ (Leaf Spot)",
+    disease_name: "আলুর পাতার দাগ রোগ (Potato Leaf Spot)",
     severity: "mild",
     confidence: 76,
     treatment: "১. আক্রান্ত পাতা ছেঁটে নষ্ট করে ফেলুন।\n২. গাছে পরিমিত পানি ও বাতাস চলাচলের ব্যবস্থা রাখুন।\n৩. কপার অক্সিক্লোরাইড স্প্রে করুন।",
