@@ -17,13 +17,9 @@ export default function HistoryPage() {
   const [seedOrders, setSeedOrders] = useState<SeedOrder[]>([]);
   const [prescriptions, setPrescriptions] = useState<Record<string, Prescription>>({});
   const [tab, setTab] = useState<"diagnose" | "consult" | "seeds">("diagnose");
-  const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [selectedCropFilter, setSelectedCropFilter] = useState("all");
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = typeof window !== "undefined";
 
   const loadHistory = async () => {
     if (!user) return;
@@ -240,9 +236,20 @@ export default function HistoryPage() {
 
       <div className="p-4 space-y-4">
         {loading ? (
-          <div className="text-center py-10 flex flex-col items-center justify-center gap-2">
-            <div className="animate-spin h-6 w-6 border-2 border-emerald-600 border-t-transparent rounded-full"></div>
-            <span className="text-xs text-gray-400 font-bold">{t("common.loading")}</span>
+          <div className="space-y-4 animate-pulse">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+                <div className="flex gap-3 items-start">
+                  <div className="w-16 h-16 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-slate-200 rounded-lg w-3/4" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-1/2" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-full" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-2/3" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : tab === "diagnose" ? (
           diagnoses.length > 0 ? (
