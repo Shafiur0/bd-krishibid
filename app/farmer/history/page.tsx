@@ -93,9 +93,7 @@ export default function HistoryPage() {
   const deleteDiagnosis = async (id: string) => {
     if (!confirm(locale === "bn" ? "আপনি কি এই রোগ নির্ণয়ের রেকর্ডটি মুছে ফেলতে চান?" : "Are you sure you want to delete this record?")) return;
     try {
-      const allDiags = mockDb.getItems<Diagnosis>("agri_diagnoses");
-      const filtered = allDiags.filter((d) => d.id !== id);
-      mockDb.setItems("agri_diagnoses", filtered);
+      await mockDb.deleteDiagnosis(id);
       
       // Reload history
       loadHistory();

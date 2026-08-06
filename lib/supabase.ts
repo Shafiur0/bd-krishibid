@@ -543,6 +543,24 @@ export const mockDb = {
     return newDiag;
   },
 
+  deleteDiagnosis: async (id: string): Promise<boolean> => {
+    if (!isMockMode && supabase) {
+      const { error } = await supabase
+        .from("agri_diagnoses")
+        .delete()
+        .eq("id", id);
+      if (error) {
+        console.error("Error deleting diagnosis:", error);
+        return false;
+      }
+      return true;
+    }
+    const diags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+    const filtered = diags.filter((d) => d.id !== id);
+    mockDb.setItems("agri_diagnoses", filtered);
+    return true;
+  },
+
   getDiagnosesByFarmer: async (farmerId: string): Promise<Diagnosis[]> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
