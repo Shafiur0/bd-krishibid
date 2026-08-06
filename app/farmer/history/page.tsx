@@ -30,7 +30,43 @@ export default function HistoryPage() {
     setLoading(true);
     try {
       const diags = await mockDb.getDiagnosesByFarmer(user.id);
-      setDiagnoses(diags);
+      
+      // Auto-migrate any mismatched mock diagnoses in local storage
+      let updated = false;
+      const migratedDiags = diags.map((d) => {
+        const lowercaseDisease = (d.disease_name || "").toLowerCase();
+        let correctCrop = d.crop_name;
+        if (lowercaseDisease.includes("ধান") || lowercaseDisease.includes("rice") || lowercaseDisease.includes("ব্লাস্ট") || lowercaseDisease.includes("স্পাট")) {
+          correctCrop = "ধান";
+        } else if (lowercaseDisease.includes("আলু") || lowercaseDisease.includes("potato") || lowercaseDisease.includes("ব্লাইট")) {
+          correctCrop = "আলু";
+        } else if (lowercaseDisease.includes("গম") || lowercaseDisease.includes("wheat")) {
+          correctCrop = "গম";
+        } else if (lowercaseDisease.includes("বেগুন") || lowercaseDisease.includes("eggplant")) {
+          correctCrop = "বেগুন";
+        } else if (lowercaseDisease.includes("টমেটো") || lowercaseDisease.includes("tomato")) {
+          correctCrop = "টমেটো";
+        }
+        
+        if (correctCrop !== d.crop_name) {
+          updated = true;
+          return { ...d, crop_name: correctCrop };
+        }
+        return d;
+      });
+
+      if (updated) {
+        // Save back to mock database
+        const allDiags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+        const updatedAllDiags = allDiags.map((d) => {
+          const matched = migratedDiags.find((md) => md.id === d.id);
+          return matched ? matched : d;
+        });
+        mockDb.setItems("agri_diagnoses", updatedAllDiags);
+        setDiagnoses(migratedDiags);
+      } else {
+        setDiagnoses(diags);
+      }
 
       const consults = await mockDb.getConsultationsByFarmer(user.id);
       setBookings(consults);
@@ -51,6 +87,20 @@ export default function HistoryPage() {
       console.error(e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const deleteDiagnosis = async (id: string) => {
+    if (!confirm(locale === "bn" ? "আপনি কি এই রোগ নির্ণয়ের রেকর্ডটি মুছে ফেলতে চান?" : "Are you sure you want to delete this record?")) return;
+    try {
+      const allDiags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+      const filtered = allDiags.filter((d) => d.id !== id);
+      mockDb.setItems("agri_diagnoses", filtered);
+      
+      // Reload history
+      loadHistory();
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -369,11 +419,20 @@ export default function HistoryPage() {
                             day: "numeric",
                           })}
                         </span>
-                        {diag.medicine_name && (
-                          <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
-                            💊 {diag.medicine_name}
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {diag.medicine_name && (
+                            <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                              💊 {diag.medicine_name}
+                            </span>
+                          )}
+                          <button
+                            onClick={() => deleteDiagnosis(diag.id)}
+                            className="text-red-500 hover:text-red-700 text-[10px] font-bold p-1 rounded hover:bg-red-50 transition-all flex items-center justify-center border border-transparent hover:border-red-100"
+                            title={locale === "bn" ? "মুছে ফেলুন" : "Delete"}
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

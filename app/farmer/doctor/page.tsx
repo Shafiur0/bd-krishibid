@@ -304,7 +304,26 @@ export default function CropDoctorPage() {
 
       if (res.ok) {
         setResult(data);
-        const cropNameFinal = cropType === "অন্যান্য" ? (customCropName.trim() || (locale === "bn" ? "অন্যান্য" : "Other")) : cropType;
+        let cropNameFinal = cropType;
+        const lowercaseDisease = data.disease_name ? data.disease_name.toLowerCase() : "";
+        if (lowercaseDisease.includes("ধান") || lowercaseDisease.includes("rice")) {
+          cropNameFinal = "ধান";
+          setCropType("ধান");
+        } else if (lowercaseDisease.includes("আলু") || lowercaseDisease.includes("potato")) {
+          cropNameFinal = "আলু";
+          setCropType("আলু");
+        } else if (lowercaseDisease.includes("গম") || lowercaseDisease.includes("wheat")) {
+          cropNameFinal = "গম";
+          setCropType("গম");
+        } else if (lowercaseDisease.includes("বেগুন") || lowercaseDisease.includes("eggplant")) {
+          cropNameFinal = "বেগুন";
+          setCropType("বেগুন");
+        } else if (lowercaseDisease.includes("টমেটো") || lowercaseDisease.includes("tomato")) {
+          cropNameFinal = "টমেটো";
+          setCropType("টমেটো");
+        } else if (cropType === "অন্যান্য") {
+          cropNameFinal = customCropName.trim() || (locale === "bn" ? "অন্যান্য" : "Other");
+        }
         
         // Retrieve previous diagnoses to run real-time health comparison
         const historyDiags = await mockDb.getDiagnosesByFarmer(user.id);
