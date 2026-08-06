@@ -29,8 +29,13 @@ export default function HistoryPage() {
     if (!user) return;
     setLoading(true);
     try {
-      const diags = await mockDb.getDiagnosesByFarmer(user.id);
-      
+      // 1. Fetch diagnoses, consultations, and orders concurrently in parallel
+      const [diags, consults, orders] = await Promise.all([
+        mockDb.getDiagnosesByFarmer(user.id),
+        mockDb.getConsultationsByFarmer(user.id),
+        mockDb.getSeedOrdersByFarmer(user.id),
+      ]);
+
       // Auto-migrate any mismatched mock diagnoses in local storage
       let updated = false;
       const migratedDiags = diags.map((d) => {
@@ -68,20 +73,17 @@ export default function HistoryPage() {
         setDiagnoses(diags);
       }
 
-      const consults = await mockDb.getConsultationsByFarmer(user.id);
       setBookings(consults);
-
-      const orders = await mockDb.getSeedOrdersByFarmer(user.id);
       setSeedOrders(orders);
 
-      // Fetch prescriptions for paid/completed consultations
+      // 2. Fetch all prescriptions concurrently in a single batch query
+      const consultIds = consults.map((c) => c.id);
+      const prescs = await mockDb.getPrescriptionsByConsultations(consultIds);
+      
       const prescMap: Record<string, Prescription> = {};
-      for (const b of consults) {
-        const p = await mockDb.getPrescriptionByConsultation(b.id);
-        if (p) {
-          prescMap[b.id] = p;
-        }
-      }
+      prescs.forEach((p) => {
+        prescMap[p.consultation_id] = p;
+      });
       setPrescriptions(prescMap);
     } catch (e) {
       console.error(e);

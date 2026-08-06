@@ -747,6 +747,20 @@ export const mockDb = {
     return prescs.find((p) => p.consultation_id === consultationId) || null;
   },
 
+  getPrescriptionsByConsultations: async (consultationIds: string[]): Promise<Prescription[]> => {
+    if (consultationIds.length === 0) return [];
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_prescriptions")
+        .select("*")
+        .in("consultation_id", consultationIds);
+      if (error) console.error("Error getting prescriptions by consultation ids:", error);
+      return data || [];
+    }
+    const prescs = mockDb.getItems<Prescription>("agri_prescriptions");
+    return prescs.filter((p) => consultationIds.includes(p.consultation_id));
+  },
+
   getPrescriptions: async (): Promise<Prescription[]> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
