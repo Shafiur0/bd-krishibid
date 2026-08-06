@@ -22,6 +22,7 @@ export async function POST(req: NextRequest) {
     } else {
       const prompt = `এই ছবিটি বিশ্লেষণ করুন এবং শুধুমাত্র JSON ফরম্যাটে উত্তর দিন:
 {
+  "crop_name": "ছবিতে যে ফসল দেখা যাচ্ছে তার বাংলা নাম - শুধুমাত্র এগুলো থেকে বেছে নিন: ধান, আলু, গম, বেগুন, টমেটো, অন্যান্য",
   "disease_name": "রোগের নাম বাংলায়",
   "severity": "healthy|mild|moderate|severe",
   "confidence": 85,

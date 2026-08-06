@@ -305,24 +305,33 @@ export default function CropDoctorPage() {
       if (res.ok) {
         setResult(data);
         let cropNameFinal = cropType;
-        const lowercaseDisease = data.disease_name ? data.disease_name.toLowerCase() : "";
-        if (lowercaseDisease.includes("ধান") || lowercaseDisease.includes("rice")) {
-          cropNameFinal = "ধান";
-          setCropType("ধান");
-        } else if (lowercaseDisease.includes("আলু") || lowercaseDisease.includes("potato")) {
-          cropNameFinal = "আলু";
-          setCropType("আলু");
-        } else if (lowercaseDisease.includes("গম") || lowercaseDisease.includes("wheat")) {
-          cropNameFinal = "গম";
-          setCropType("গম");
-        } else if (lowercaseDisease.includes("বেগুন") || lowercaseDisease.includes("eggplant")) {
-          cropNameFinal = "বেগুন";
-          setCropType("বেগুন");
-        } else if (lowercaseDisease.includes("টমেটো") || lowercaseDisease.includes("tomato")) {
-          cropNameFinal = "টমেটো";
-          setCropType("টমেটো");
-        } else if (cropType === "অন্যান্য") {
-          cropNameFinal = customCropName.trim() || (locale === "bn" ? "অন্যান্য" : "Other");
+
+        // --- Use crop_name returned directly by the AI (most reliable) ---
+        const validCrops = ["ধান", "আলু", "গম", "বেগুন", "টমেটো", "অন্যান্য"];
+        if (data.crop_name && validCrops.includes(data.crop_name)) {
+          cropNameFinal = data.crop_name;
+          setCropType(data.crop_name);
+        } else {
+          // Fallback: keyword matching on disease name
+          const lowercaseDisease = data.disease_name ? data.disease_name.toLowerCase() : "";
+          if (lowercaseDisease.includes("ধান") || lowercaseDisease.includes("rice") || lowercaseDisease.includes("blast")) {
+            cropNameFinal = "ধান";
+            setCropType("ধান");
+          } else if (lowercaseDisease.includes("আলু") || lowercaseDisease.includes("potato")) {
+            cropNameFinal = "আলু";
+            setCropType("আলু");
+          } else if (lowercaseDisease.includes("গম") || lowercaseDisease.includes("wheat")) {
+            cropNameFinal = "গম";
+            setCropType("গম");
+          } else if (lowercaseDisease.includes("বেগুন") || lowercaseDisease.includes("eggplant")) {
+            cropNameFinal = "বেগুন";
+            setCropType("বেগুন");
+          } else if (lowercaseDisease.includes("টমেটো") || lowercaseDisease.includes("tomato")) {
+            cropNameFinal = "টমেটো";
+            setCropType("টমেটো");
+          } else if (cropType === "অন্যান্য") {
+            cropNameFinal = customCropName.trim() || (locale === "bn" ? "অন্যান্য" : "Other");
+          }
         }
         
         // Retrieve previous diagnoses to run real-time health comparison

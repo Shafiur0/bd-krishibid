@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+﻿import Anthropic from "@anthropic-ai/sdk";
 
 const openaiKey = process.env.OPENAI_API_KEY || "";
 const openaiBaseUrl = process.env.OPENAI_BASE_URL || "";
@@ -256,6 +256,7 @@ export function getMockChatResponse(message: string): string {
 }
 
 export function getMockDiagnosisResponse(symptoms: string): {
+  crop_name: string;
   disease_name: string;
   severity: "healthy" | "mild" | "moderate" | "severe";
   confidence: number;
@@ -269,12 +270,13 @@ export function getMockDiagnosisResponse(symptoms: string): {
   
   if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("কোনো রোগ নেই") || query.includes("no disease")) {
     return {
-      disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
+      crop_name: "অন্যান্য",
+      disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
       severity: "healthy",
       confidence: 99,
-      treatment: "আপনার ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত রয়েছে! পরিমিত সেচ ও সার প্রয়োগ অব্যাহত রাখুন।",
-      medicine_name: "প্রয়োজন নেই (None)",
-      medicine_dosage: "প্রয়োজন নেই",
+      treatment: "আপনার ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত রয়েছে! পরিমিত সেচ ও সার প্রয়োগ অব্যাহত রাখুন।",
+      medicine_name: "প্রয়োজন নেই (None)",
+      medicine_dosage: "প্রয়োজন নেই",
       fertilizer_needed: "পরিমিত ইউরিয়া ও পটাশ সার ব্যবহার করুন।",
       key: "healthy",
     };
@@ -282,6 +284,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
 
   if (query.includes("আলু") || query.includes("পচা") || query.includes("ব্লাইট")) {
     return {
+      crop_name: "আলু",
       disease_name: "আলুর লেট ব্লাইট (মড়ক রোগ)",
       severity: "severe",
       confidence: 88,
@@ -295,6 +298,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
 
   if (query.includes("ধান") || query.includes("ব্লাস্ট") || query.includes("হলুদ")) {
     return {
+      crop_name: "ধান",
       disease_name: "ধানের ব্লাস্ট রোগ (ছত্রাকজনিত)",
       severity: "moderate",
       confidence: 85,
@@ -308,6 +312,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
 
   if (query.includes("পোকা") || query.includes(" aphids") || query.includes("জাব")) {
     return {
+      crop_name: "বেগুন",
       disease_name: "বেগুনের জাব পোকার আক্রমণ (Eggplant Aphids)",
       severity: "mild",
       confidence: 92,
@@ -320,6 +325,7 @@ export function getMockDiagnosisResponse(symptoms: string): {
   }
 
   return {
+    crop_name: "আলু",
     disease_name: "আলুর পাতার দাগ রোগ (Potato Leaf Spot)",
     severity: "mild",
     confidence: 76,
