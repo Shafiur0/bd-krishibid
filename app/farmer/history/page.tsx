@@ -21,9 +21,28 @@ export default function HistoryPage() {
   const [selectedCropFilter, setSelectedCropFilter] = useState("all");
   const mounted = typeof window !== "undefined";
 
+  const CACHE_KEY = `agri_history_cache_${user?.id}`;
+
   const loadHistory = async () => {
     if (!user) return;
-    setLoading(true);
+
+    // ---- Stale-while-revalidate: show cached data instantly ----
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { diagnoses: cd, bookings: cb, seedOrders: cs, prescriptions: cp } = JSON.parse(cached);
+        setDiagnoses(cd || []);
+        setBookings(cb || []);
+        setSeedOrders(cs || []);
+        setPrescriptions(cp || {});
+        // Don't show loading skeleton if we have cache
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    } catch { setLoading(true); }
+    // ------------------------------------------------------------
+
     try {
       // 1. Fetch diagnoses, consultations, and orders concurrently in parallel
       const [diags, consults, orders] = await Promise.all([
@@ -81,6 +100,17 @@ export default function HistoryPage() {
         prescMap[p.consultation_id] = p;
       });
       setPrescriptions(prescMap);
+
+      // ---- Save fresh data to cache for next visit ----
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          diagnoses: updated ? migratedDiags : diags,
+          bookings: consults,
+          seedOrders: orders,
+          prescriptions: prescMap,
+        }));
+      } catch { /* ignore storage quota errors */ }
+      // -------------------------------------------------
     } catch (e) {
       console.error(e);
     } finally {
@@ -237,6 +267,10 @@ export default function HistoryPage() {
       <div className="p-4 space-y-4">
         {loading ? (
           <div className="space-y-4 animate-pulse">
+            <div className="flex items-center gap-2 px-1 pb-1">
+              <div className="animate-spin h-3.5 w-3.5 border-2 border-emerald-500 border-t-transparent rounded-full shrink-0" />
+              <span className="text-xs font-bold text-emerald-600">{locale === "bn" ? "লোড হচ্ছে..." : "Loading..."}</span>
+            </div>
             {[1, 2, 3].map((i) => (
               <div key={i} className="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
                 <div className="flex gap-3 items-start">
