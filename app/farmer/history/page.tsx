@@ -18,40 +18,116 @@ export default function HistoryPage() {
   const [seedOrders, setSeedOrders] = useState<SeedOrder[]>([]);
   const [prescriptions, setPrescriptions] = useState<Record<string, Prescription>>({});
   const [tab, setTab] = useState<"diagnose" | "consult" | "seeds">("diagnose");
-  const [loading, setLoading] = useState(true);
-  const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [selectedCropFilter, setSelectedCropFilter] = useState("all");
+  const mounted = typeof window !== "undefined";
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const CACHE_KEY = `agri_history_cache_${user?.id}`;
 
   const loadHistory = async () => {
     if (!user) return;
-    setLoading(true);
+
+    // ---- Stale-while-revalidate: show cached data instantly ----
     try {
-      const diags = await mockDb.getDiagnosesByFarmer(user.id);
-      setDiagnoses(diags);
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const { diagnoses: cd, bookings: cb, seedOrders: cs, prescriptions: cp } = JSON.parse(cached);
+        setDiagnoses(cd || []);
+        setBookings(cb || []);
+        setSeedOrders(cs || []);
+        setPrescriptions(cp || {});
+        // Don't show loading skeleton if we have cache
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    } catch { setLoading(true); }
+    // ------------------------------------------------------------
 
-      const consults = await mockDb.getConsultationsByFarmer(user.id);
+    try {
+      // 1. Fetch diagnoses, consultations, and orders concurrently in parallel
+      const [diags, consults, orders] = await Promise.all([
+        mockDb.getDiagnosesByFarmer(user.id),
+        mockDb.getConsultationsByFarmer(user.id),
+        mockDb.getSeedOrdersByFarmer(user.id),
+      ]);
+
+      // Auto-migrate any mismatched mock diagnoses in local storage
+      let updated = false;
+      const migratedDiags = diags.map((d) => {
+        const lowercaseDisease = (d.disease_name || "").toLowerCase();
+        let correctCrop = d.crop_name;
+        if (lowercaseDisease.includes("ধান") || lowercaseDisease.includes("rice") || lowercaseDisease.includes("ব্লাস্ট") || lowercaseDisease.includes("স্পাট")) {
+          correctCrop = "ধান";
+        } else if (lowercaseDisease.includes("আলু") || lowercaseDisease.includes("potato") || lowercaseDisease.includes("ব্লাইট")) {
+          correctCrop = "আলু";
+        } else if (lowercaseDisease.includes("গম") || lowercaseDisease.includes("wheat")) {
+          correctCrop = "গম";
+        } else if (lowercaseDisease.includes("বেগুন") || lowercaseDisease.includes("eggplant")) {
+          correctCrop = "বেগুন";
+        } else if (lowercaseDisease.includes("টমেটো") || lowercaseDisease.includes("tomato")) {
+          correctCrop = "টমেটো";
+        }
+        
+        if (correctCrop !== d.crop_name) {
+          updated = true;
+          return { ...d, crop_name: correctCrop };
+        }
+        return d;
+      });
+
+      if (updated) {
+        // Save back to mock database
+        const allDiags = mockDb.getItems<Diagnosis>("agri_diagnoses");
+        const updatedAllDiags = allDiags.map((d) => {
+          const matched = migratedDiags.find((md) => md.id === d.id);
+          return matched ? matched : d;
+        });
+        mockDb.setItems("agri_diagnoses", updatedAllDiags);
+        setDiagnoses(migratedDiags);
+      } else {
+        setDiagnoses(diags);
+      }
+
       setBookings(consults);
-
-      const orders = await mockDb.getSeedOrdersByFarmer(user.id);
       setSeedOrders(orders);
 
-      // Fetch prescriptions for paid/completed consultations
+      // 2. Fetch all prescriptions concurrently in a single batch query
+      const consultIds = consults.map((c) => c.id);
+      const prescs = await mockDb.getPrescriptionsByConsultations(consultIds);
+      
       const prescMap: Record<string, Prescription> = {};
-      for (const b of consults) {
-        const p = await mockDb.getPrescriptionByConsultation(b.id);
-        if (p) {
-          prescMap[b.id] = p;
-        }
-      }
+      prescs.forEach((p) => {
+        prescMap[p.consultation_id] = p;
+      });
       setPrescriptions(prescMap);
+
+      // ---- Save fresh data to cache for next visit ----
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          diagnoses: updated ? migratedDiags : diags,
+          bookings: consults,
+          seedOrders: orders,
+          prescriptions: prescMap,
+        }));
+      } catch { /* ignore storage quota errors */ }
+      // -------------------------------------------------
     } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const deleteDiagnosis = async (id: string) => {
+    if (!confirm(locale === "bn" ? "আপনি কি এই রোগ নির্ণয়ের রেকর্ডটি মুছে ফেলতে চান?" : "Are you sure you want to delete this record?")) return;
+    try {
+      await mockDb.deleteDiagnosis(id);
+      
+      // Reload history
+      loadHistory();
+    } catch (e) {
+      console.error(e);
     }
   };
 
@@ -88,54 +164,61 @@ export default function HistoryPage() {
   );
 
   // Filter diagnoses based on crop selection
+  // Filter diagnoses based on crop selection
   const filteredDiagnoses = selectedCropFilter === "all"
     ? diagnoses
     : diagnoses.filter((d) => (d.crop_name || (locale === "bn" ? "আলু" : "Potato")) === selectedCropFilter);
 
-  // 1. Prepare data for Recharts line chart (oldest to newest)
-  const chartData = [...filteredDiagnoses]
-    .reverse()
-    .map((d) => {
-      const dateStr = new Date(d.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-US", {
-        month: "short",
-        day: "numeric",
+  // Helper function to prepare chart data and trend details for a specific crop's diagnoses
+  const getChartDetails = (cropDiagnoses: Diagnosis[]) => {
+    const chartData = [...cropDiagnoses]
+      .reverse()
+      .map((d) => {
+        const dateStr = new Date(d.created_at).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-US", {
+          month: "short",
+          day: "numeric",
+        });
+        const val = d.severity === "healthy" ? 0 : d.severity === "mild" ? 1 : d.severity === "moderate" ? 2 : 3;
+        return {
+          date: dateStr,
+          severity: val,
+          label: d.severity === "healthy" ? (locale === "bn" ? "সুস্থ" : "Healthy") : d.severity === "mild" ? (locale === "bn" ? "মৃদু" : "Mild") : d.severity === "moderate" ? (locale === "bn" ? "মাঝারি" : "Moderate") : (locale === "bn" ? "তীব্র" : "Severe"),
+          disease: d.disease_name,
+        };
       });
-      const val = d.severity === "healthy" ? 0 : d.severity === "mild" ? 1 : d.severity === "moderate" ? 2 : 3;
-      return {
-        date: dateStr,
-        severity: val,
-        label: d.severity === "healthy" ? (locale === "bn" ? "সুস্থ" : "Healthy") : d.severity === "mild" ? (locale === "bn" ? "মৃদু" : "Mild") : d.severity === "moderate" ? (locale === "bn" ? "মাঝারি" : "Moderate") : (locale === "bn" ? "তীব্র" : "Severe"),
-        disease: d.disease_name,
-      };
-    });
 
-  // 2. Trend assessment (latest vs previous)
-  let trendText = "";
-  let trendColor = "";
-  let trendIcon = "";
+    let trendText = "";
+    let trendColor = "";
+    let trendIcon = "";
 
-  if (filteredDiagnoses.length >= 2) {
-    const latestVal = filteredDiagnoses[0].severity === "healthy" ? 0 : filteredDiagnoses[0].severity === "mild" ? 1 : filteredDiagnoses[0].severity === "moderate" ? 2 : 3;
-    const prevVal = filteredDiagnoses[1].severity === "healthy" ? 0 : filteredDiagnoses[1].severity === "mild" ? 1 : filteredDiagnoses[1].severity === "moderate" ? 2 : 3;
+    if (cropDiagnoses.length >= 2) {
+      const latestVal = cropDiagnoses[0].severity === "healthy" ? 0 : cropDiagnoses[0].severity === "mild" ? 1 : cropDiagnoses[0].severity === "moderate" ? 2 : 3;
+      const prevVal = cropDiagnoses[1].severity === "healthy" ? 0 : cropDiagnoses[1].severity === "mild" ? 1 : cropDiagnoses[1].severity === "moderate" ? 2 : 3;
 
-    if (latestVal < prevVal) {
-      trendText = locale === "bn" ? "অবস্থার উন্নতি হচ্ছে" : "Health Improving";
-      trendColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
-      trendIcon = "📈";
-    } else if (latestVal > prevVal) {
-      trendText = locale === "bn" ? "অবস্থার অবনতি হচ্ছে" : "Health Worsening";
-      trendColor = "bg-rose-100 text-rose-800 border-rose-200";
-      trendIcon = "📉";
-    } else {
-      trendText = locale === "bn" ? "অবস্থা স্থিতিশীল" : "Health Stable";
-      trendColor = "bg-amber-100 text-amber-800 border-amber-200";
-      trendIcon = "➡️";
+      if (latestVal < prevVal) {
+        trendText = locale === "bn" ? "অবস্থার উন্নতি হচ্ছে" : "Health Improving";
+        trendColor = "bg-emerald-100 text-emerald-800 border-emerald-200";
+        trendIcon = "📈";
+      } else if (latestVal > prevVal) {
+        trendText = locale === "bn" ? "অবস্থার অবনতি হচ্ছে" : "Health Worsening";
+        trendColor = "bg-rose-100 text-rose-800 border-rose-200";
+        trendIcon = "📉";
+      } else {
+        trendText = locale === "bn" ? "অবস্থা স্থিতিশীল" : "Health Stable";
+        trendColor = "bg-amber-100 text-amber-800 border-amber-200";
+        trendIcon = "➡️";
+      }
+    } else if (cropDiagnoses.length === 1) {
+      trendText = locale === "bn" ? "প্রথম রেকর্ড" : "First Record";
+      trendColor = "bg-blue-100 text-blue-800 border-blue-200";
+      trendIcon = "🔍";
     }
-  } else if (filteredDiagnoses.length === 1) {
-    trendText = locale === "bn" ? "প্রথম রেকর্ড" : "First Record";
-    trendColor = "bg-blue-100 text-blue-800 border-blue-200";
-    trendIcon = "🔍";
-  }
+
+    return { chartData, trendText, trendColor, trendIcon };
+  };
+
+  // Determine which crops to display charts for
+  const cropsToShow = selectedCropFilter === "all" ? uniqueCrops : [selectedCropFilter];
 
   return (
     <div className="font-bangla pb-20">
@@ -184,9 +267,24 @@ export default function HistoryPage() {
 
       <div className="p-4 space-y-4">
         {loading ? (
-          <div className="text-center py-10 flex flex-col items-center justify-center gap-2">
-            <div className="animate-spin h-6 w-6 border-2 border-emerald-600 border-t-transparent rounded-full"></div>
-            <span className="text-xs text-gray-400 font-bold">{t("common.loading")}</span>
+          <div className="space-y-4 animate-pulse">
+            <div className="flex items-center gap-2 px-1 pb-1">
+              <div className="animate-spin h-3.5 w-3.5 border-2 border-emerald-500 border-t-transparent rounded-full shrink-0" />
+              <span className="text-xs font-bold text-emerald-600">{locale === "bn" ? "লোড হচ্ছে..." : "Loading..."}</span>
+            </div>
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+                <div className="flex gap-3 items-start">
+                  <div className="w-16 h-16 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-slate-200 rounded-lg w-3/4" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-1/2" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-full" />
+                    <div className="h-3 bg-slate-100 rounded-lg w-2/3" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : tab === "diagnose" ? (
           diagnoses.length > 0 ? (
@@ -221,85 +319,100 @@ export default function HistoryPage() {
                 ))}
               </div>
 
-              {/* Crop Health Trend Card */}
-              {filteredDiagnoses.length > 0 ? (
-                <div className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider block">
-                      {locale === "bn" ? "ফসলের স্বাস্থ্য গতিধারা ও তুলনা" : "Crop Health Trend & Comparison"}
-                    </h3>
-                    {trendText && (
-                      <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${trendColor}`}>
-                        <span>{trendIcon}</span>
-                        <span>{trendText}</span>
-                      </span>
-                    )}
-                  </div>
+              {/* Crop Health Trend Cards */}
+              {cropsToShow.length > 0 ? (
+                cropsToShow.map((crop) => {
+                  const cropDiags = diagnoses.filter((d) => (d.crop_name || (locale === "bn" ? "আলু" : "Potato")) === crop);
+                  if (cropDiags.length === 0) {
+                    return (
+                      <div key={crop} className="bg-white rounded-3xl p-6 text-center text-xs text-gray-400 card-shadow border border-emerald-50/50">
+                        {locale === "bn" ? `"${crop}" ফসলের কোন রোগ নির্ণয়ের ইতিহাস নেই।` : `No history found for crop "${crop}".`}
+                      </div>
+                    );
+                  }
+                  
+                  const { chartData, trendText, trendColor, trendIcon } = getChartDetails(cropDiags);
+                  
+                  return (
+                    <div key={crop} className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-bold text-gray-800 uppercase tracking-wider block">
+                          {locale === "bn" ? `ফসলের স্বাস্থ্য গতিধারা ও তুলনা (${crop})` : `Health Trend: ${crop}`}
+                        </h3>
+                        {trendText && (
+                          <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full border ${trendColor}`}>
+                            <span>{trendIcon}</span>
+                            <span>{trendText}</span>
+                          </span>
+                        )}
+                      </div>
 
-                  {/* Custom Legend */}
-                  <div className="flex gap-4 text-[9px] text-gray-400 font-semibold justify-center">
-                    <div className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                      <span>{locale === "bn" ? "সুস্থ (Healthy)" : "Healthy"}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                      <span>{locale === "bn" ? "তীব্র (Severe)" : "Severe"}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                      <span>{locale === "bn" ? "মাঝারি (Moderate)" : "Moderate"}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                      <span>{locale === "bn" ? "মৃদু (Mild)" : "Mild"}</span>
-                    </div>
-                  </div>
+                      {/* Custom Legend */}
+                      <div className="flex gap-4 text-[9px] text-gray-400 font-semibold justify-center">
+                        <div className="flex items-center gap-1">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                          <span>{locale === "bn" ? "সুস্থ (Healthy)" : "Healthy"}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                          <span>{locale === "bn" ? "তীব্র (Severe)" : "Severe"}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                          <span>{locale === "bn" ? "মাঝারি (Moderate)" : "Moderate"}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                          <span>{locale === "bn" ? "মৃদু (Mild)" : "Mild"}</span>
+                        </div>
+                      </div>
 
-                  <div className="h-44 w-full text-xs font-bold text-gray-400">
-                    {mounted && (
-                      <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={chartData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                          <XAxis dataKey="date" stroke="#94a3b8" />
-                          <YAxis
-                            domain={[0, 4]}
-                            ticks={[0, 1, 2, 3]}
-                            tickFormatter={(v) => {
-                              if (v === 0) return locale === "bn" ? "সুস্থ" : "Healthy";
-                              if (v === 1) return locale === "bn" ? "মৃদু" : "Mild";
-                              if (v === 2) return locale === "bn" ? "মাঝারি" : "Mod";
-                              if (v === 3) return locale === "bn" ? "তীব্র" : "Sev";
-                              return "";
-                            }}
-                            stroke="#94a3b8"
-                          />
-                          <Tooltip
-                            formatter={(value: any, name: string, props: any) => {
-                              if (name === "severity") {
-                                return [props.payload.label, locale === "bn" ? "তীব্রতা" : "Severity"];
-                              }
-                              return [value, name];
-                            }}
-                            labelFormatter={(label) => `${locale === "bn" ? "তারিখ" : "Date"}: ${label}`}
-                          />
-                          <Line
-                            type="monotone"
-                            dataKey="severity"
-                            stroke="#1D9E75"
-                            strokeWidth={3}
-                            dot={(props: any) => {
-                              const { cx, cy, payload } = props;
-                              const fill = payload.severity === 3 ? "#ef4444" : payload.severity === 2 ? "#f97316" : payload.severity === 1 ? "#f59e0b" : "#10b981";
-                              return <circle cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
-                            }}
-                            activeDot={{ r: 7, strokeWidth: 1 }}
-                          />
-                        </LineChart>
-                      </ResponsiveContainer>
-                    )}
-                  </div>
-                </div>
+                      <div className="h-44 w-full text-xs font-bold text-gray-400">
+                        {mounted && (
+                          <ResponsiveContainer width="100%" height="100%">
+                            <LineChart data={chartData} margin={{ top: 5, right: 5, left: -10, bottom: 5 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                              <XAxis dataKey="date" stroke="#94a3b8" />
+                              <YAxis
+                                domain={[0, 4]}
+                                ticks={[0, 1, 2, 3]}
+                                tickFormatter={(v) => {
+                                  if (v === 0) return locale === "bn" ? "সুস্থ" : "Healthy";
+                                  if (v === 1) return locale === "bn" ? "মৃদু" : "Mild";
+                                  if (v === 2) return locale === "bn" ? "মাঝারি" : "Mod";
+                                  if (v === 3) return locale === "bn" ? "তীব্র" : "Sev";
+                                  return "";
+                                }}
+                                stroke="#94a3b8"
+                              />
+                              <Tooltip
+                                formatter={(value: any, name: string, props: any) => {
+                                  if (name === "severity") {
+                                    return [props.payload.label, locale === "bn" ? "তীব্রতা" : "Severity"];
+                                  }
+                                  return [value, name];
+                                }}
+                                labelFormatter={(label) => `${locale === "bn" ? "তারিখ" : "Date"}: ${label}`}
+                              />
+                              <Line
+                                type="monotone"
+                                dataKey="severity"
+                                stroke="#1D9E75"
+                                strokeWidth={3}
+                                dot={(props: any) => {
+                                  const { cx, cy, payload } = props;
+                                  const fill = payload.severity === 3 ? "#ef4444" : payload.severity === 2 ? "#f97316" : payload.severity === 1 ? "#f59e0b" : "#10b981";
+                                  return <circle cx={cx} cy={cy} r={5} fill={fill} stroke="#fff" strokeWidth={2} />;
+                                }}
+                                activeDot={{ r: 7, strokeWidth: 1 }}
+                              />
+                            </LineChart>
+                          </ResponsiveContainer>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
               ) : (
                 <div className="bg-white rounded-3xl p-6 text-center text-xs text-gray-400 card-shadow border border-emerald-50/50">
                   {locale === "bn" ? "এই ফসলের কোন রোগ নির্ণয়ের ইতিহাস নেই।" : "No history found for this crop."}
@@ -348,11 +461,20 @@ export default function HistoryPage() {
                             day: "numeric",
                           })}
                         </span>
-                        {diag.medicine_name && (
-                          <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
-                            💊 {diag.medicine_name}
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {diag.medicine_name && (
+                            <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                              💊 {diag.medicine_name}
+                            </span>
+                          )}
+                          <button
+                            onClick={() => deleteDiagnosis(diag.id)}
+                            className="text-red-500 hover:text-red-700 text-[10px] font-bold p-1 rounded hover:bg-red-50 transition-all flex items-center justify-center border border-transparent hover:border-red-100"
+                            title={locale === "bn" ? "মুছে ফেলুন" : "Delete"}
+                          >
+                            🗑️
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>

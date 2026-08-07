@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
       const prompt = activeLocale === "en"
         ? `Analyze this crop image and return only valid JSON:
 {
+  "crop_name": "The Bangla name of the crop shown - choose only from: ধান, আলু, গম, বেগুন, টমেটো, অন্যান্য",
   "disease_name": "Disease name in English",
   "severity": "healthy|mild|moderate|severe",
   "confidence": 85,
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest) {
 }`
         : `এই ছবিটি বিশ্লেষণ করুন এবং শুধুমাত্র JSON ফরম্যাটে উত্তর দিন:
 {
+  "crop_name": "ছবিতে যে ফসল দেখা যাচ্ছে তার বাংলা নাম - শুধুমাত্র এগুলো থেকে বেছে নিন: ধান, আলু, গম, বেগুন, টমেটো, অন্যান্য",
   "disease_name": "রোগের নাম বাংলায়",
   "severity": "healthy|mild|moderate|severe",
   "confidence": 85,

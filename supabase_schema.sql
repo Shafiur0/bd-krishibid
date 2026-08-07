@@ -241,3 +241,15 @@ VALUES ('esp32_01', 45, 24.5, 62, false, false, 'manual', 30, NOW())
 ON CONFLICT (id) DO NOTHING;
 
 
+-- =========================================================================
+-- 7. DATABASE INDEXES FOR PERFORMANCE OPTIMIZATION
+-- =========================================================================
+CREATE INDEX IF NOT EXISTS idx_agri_diagnoses_farmer_id ON agri_diagnoses(farmer_id);
+CREATE INDEX IF NOT EXISTS idx_agri_consultations_farmer_id ON agri_consultations(farmer_id);
+CREATE INDEX IF NOT EXISTS idx_agri_consultations_officer_id ON agri_consultations(officer_id);
+CREATE INDEX IF NOT EXISTS idx_agri_seed_orders_farmer_id ON agri_seed_orders(farmer_id);
+CREATE INDEX IF NOT EXISTS idx_agri_chat_sessions_user_id ON agri_chat_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_agri_prescriptions_consultation_id ON agri_prescriptions(consultation_id);
+CREATE INDEX IF NOT EXISTS idx_agri_officer_profiles_user_id ON agri_officer_profiles(user_id);
+
+

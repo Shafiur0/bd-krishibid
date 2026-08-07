@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+﻿import Anthropic from "@anthropic-ai/sdk";
 
 const openaiKey = process.env.OPENAI_API_KEY || "";
 const openaiBaseUrl = process.env.OPENAI_BASE_URL || "";
@@ -310,6 +310,7 @@ export function getMockChatResponse(message: string, locale: AiLocale = "bn"): s
 }
 
 export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "bn"): {
+  crop_name: string;
   disease_name: string;
   severity: "healthy" | "mild" | "moderate" | "severe";
   confidence: number;
@@ -327,12 +328,13 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
 
   if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("কোনো রোগ নেই") || query.includes("no disease")) {
     return {
-      disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
+      crop_name: "অন্যান্য",
+      disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
       severity: "healthy",
       confidence: 99,
-      treatment: "আপনার ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত রয়েছে! পরিমিত সেচ ও সার প্রয়োগ অব্যাহত রাখুন।",
-      medicine_name: "প্রয়োজন নেই (None)",
-      medicine_dosage: "প্রয়োজন নেই",
+      treatment: "আপনার ফসল সম্পূর্ণ সুস্থ ও রোগমুক্ত রয়েছে! পরিমিত সেচ ও সার প্রয়োগ অব্যাহত রাখুন।",
+      medicine_name: "প্রয়োজন নেই (None)",
+      medicine_dosage: "প্রয়োজন নেই",
       fertilizer_needed: "পরিমিত ইউরিয়া ও পটাশ সার ব্যবহার করুন।",
       key: "healthy",
     };
@@ -340,6 +342,7 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
 
   if (query.includes("আলু") || query.includes("পচা") || query.includes("ব্লাইট")) {
     return {
+      crop_name: "আলু",
       disease_name: "আলুর লেট ব্লাইট (মড়ক রোগ)",
       severity: "severe",
       confidence: 88,
@@ -353,6 +356,7 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
 
   if (query.includes("ধান") || query.includes("ব্লাস্ট") || query.includes("হলুদ")) {
     return {
+      crop_name: "ধান",
       disease_name: "ধানের ব্লাস্ট রোগ (ছত্রাকজনিত)",
       severity: "moderate",
       confidence: 85,
@@ -366,7 +370,8 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
 
   if (query.includes("পোকা") || query.includes(" aphids") || query.includes("জাব")) {
     return {
-      disease_name: "জাব পোকার আক্রমণ (Aphids)",
+      crop_name: "বেগুন",
+      disease_name: "বেগুনের জাব পোকার আক্রমণ (Eggplant Aphids)",
       severity: "mild",
       confidence: 92,
       treatment: "১. সাবান জল স্প্রে করে গাছের পোকা ধুয়ে ফেলুন।\n২. হলুদ আঠালো ফাঁদ ব্যবহার করুন।\n৩. আক্রমণ বেশি হলে ইমিডাক্লোপ্রিড কীটনাশক স্প্রে করুন।",
@@ -378,7 +383,8 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
   }
 
   return {
-    disease_name: "পাতার দাগ রোগ (Leaf Spot)",
+    crop_name: "আলু",
+    disease_name: "আলুর পাতার দাগ রোগ (Potato Leaf Spot)",
     severity: "mild",
     confidence: 76,
     treatment: "১. আক্রান্ত পাতা ছেঁটে নষ্ট করে ফেলুন।\n২. গাছে পরিমিত পানি ও বাতাস চলাচলের ব্যবস্থা রাখুন।\n৩. কপার অক্সিক্লোরাইড স্প্রে করুন।",
@@ -392,6 +398,7 @@ export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "b
 function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDiagnosisResponse> {
   if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("no disease")) {
     return {
+      crop_name: "অন্যান্য",
       disease_name: "No disease detected (Healthy)",
       severity: "healthy",
       confidence: 99,
@@ -405,6 +412,7 @@ function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDia
 
   if (query.includes("potato") || query.includes("blight") || query.includes("rot") || query.includes("আলু") || query.includes("পচা")) {
     return {
+      crop_name: "আলু",
       disease_name: "Potato Late Blight",
       severity: "severe",
       confidence: 88,
@@ -418,6 +426,7 @@ function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDia
 
   if (query.includes("rice") || query.includes("blast") || query.includes("yellow") || query.includes("ধান") || query.includes("হলুদ")) {
     return {
+      crop_name: "ধান",
       disease_name: "Rice Blast (Fungal Disease)",
       severity: "moderate",
       confidence: 85,
@@ -431,7 +440,8 @@ function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDia
 
   if (query.includes("aphid") || query.includes("pest") || query.includes("insect") || query.includes("পোকা") || query.includes("জাব")) {
     return {
-      disease_name: "Aphid Infestation",
+      crop_name: "বেগুন",
+      disease_name: "Eggplant Aphid Infestation",
       severity: "mild",
       confidence: 92,
       treatment: "1. Wash aphids off with a mild soap-water spray.\n2. Use yellow sticky traps.\n3. If the infestation is severe, spray imidacloprid.",
@@ -443,7 +453,8 @@ function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDia
   }
 
   return {
-    disease_name: "Leaf Spot Disease",
+    crop_name: "আলু",
+    disease_name: "Potato Leaf Spot Disease",
     severity: "mild",
     confidence: 76,
     treatment: "1. Prune and destroy affected leaves.\n2. Maintain balanced watering and good airflow.\n3. Spray copper oxychloride.",
