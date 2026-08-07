@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Camera, Loader2, Volume2, VolumeX, ShoppingCart, Send, Calendar, AlertTriangle, ShieldCheck, MessageSquare, CheckCircle, X } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import VoiceButton, { speak, SPEECH_STATE_EVENT } from "@/components/VoiceButton";
+import Markdown, { InlineMarkdown } from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb } from "@/lib/supabase";
@@ -683,7 +684,7 @@ Your responsibilities:
                         <span className="h-4 w-4 shrink-0 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[9px] font-bold mt-0.5">
                           {i + 1}
                         </span>
-                        <span>{stepStr.replace(/^\d+[\.\s]*/, "")}</span>
+                        <span><InlineMarkdown text={stepStr.replace(/^\d+[\.\s]*/, "")} /></span>
                       </li>
                     ))}
                   </ul>
@@ -803,7 +804,11 @@ Your responsibilities:
                             : "bg-emerald-50 text-emerald-800 rounded-tl-none border border-emerald-100"
                         }`}
                       >
-                        <p className="leading-relaxed whitespace-pre-line font-medium">{m.content}</p>
+                        {m.role === "assistant" ? (
+                          <Markdown content={m.content} className="leading-relaxed font-medium" />
+                        ) : (
+                          <p className="leading-relaxed whitespace-pre-line font-medium">{m.content}</p>
+                        )}
                         <div className="mt-1 flex items-center justify-between gap-3 text-[9px]">
                           <span className="text-gray-400">{m.timestamp}</span>
                           {m.role === "assistant" && (

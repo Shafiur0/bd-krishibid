@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import PageHeader from "@/components/PageHeader";
 import VoiceButton, { speak, SPEECH_STATE_EVENT } from "@/components/VoiceButton";
+import Markdown from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, ChatSession } from "@/lib/supabase";
@@ -365,7 +366,11 @@ export default function AgriGptPage() {
                     : "bg-emerald-600 text-white rounded-tl-none"
                 }`}
               >
-                <p className="text-sm leading-relaxed whitespace-pre-line">{m.content}</p>
+                {m.role === "assistant" ? (
+                  <Markdown content={m.content} className="text-sm leading-relaxed" />
+                ) : (
+                  <p className="text-sm leading-relaxed whitespace-pre-line">{m.content}</p>
+                )}
                 <div className="mt-2 flex items-center justify-between gap-4 text-[10px]">
                   <span className={m.role === "user" ? "text-gray-400" : "text-emerald-100"}>{m.timestamp}</span>
                   {m.role === "assistant" && (

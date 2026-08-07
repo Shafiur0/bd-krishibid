@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import Markdown from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, Consultation, Prescription } from "@/lib/supabase";
@@ -191,7 +192,7 @@ export default function OfficerConsultationsPage() {
                         {b.treatment && (
                           <div className="border-b border-slate-50 pb-1.5 leading-relaxed">
                             <span className="text-gray-400 font-medium block mb-0.5">{label("এআই প্রস্তাবিত সমাধান", "AI-recommended treatment")}:</span>
-                            <p className="text-gray-700 font-normal">{b.treatment}</p>
+                            <Markdown content={b.treatment} className="text-gray-700 font-normal" />
                           </div>
                         )}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700 font-medium">

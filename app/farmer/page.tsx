@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, Diagnosis, Consultation } from "@/lib/supabase";
 import { FEATURES } from "@/lib/features";
+import { stripMarkdown } from "@/components/Markdown";
 import { CloudSun, HelpCircle, ArrowRight, ShieldCheck, FileText, ShoppingCart } from "lucide-react";
 
 export default function FarmerDashboard() {
@@ -175,7 +176,7 @@ export default function FarmerDashboard() {
                       {lastDiag.severity === "severe" ? label("তীব্র", "Severe") : lastDiag.severity === "moderate" ? label("মাঝারি", "Moderate") : label("মৃদু", "Mild")}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{lastDiag.treatment_text}</p>
+                  <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{stripMarkdown(lastDiag.treatment_text)}</p>
                   {lastDiag.medicine_name && (
                     <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-semibold bg-emerald-50 w-fit px-2 py-0.5 rounded">
                       <ShieldCheck size={12} />

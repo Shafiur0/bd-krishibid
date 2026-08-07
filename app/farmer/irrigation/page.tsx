@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import PageHeader from "@/components/PageHeader";
+import Markdown from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { 
@@ -539,8 +540,8 @@ export default function IrrigationAdvisorPage() {
                   <span>{error}</span>
                 </div>
               ) : (
-                <div className="text-xs text-gray-600 leading-relaxed font-bold whitespace-pre-line bg-emerald-50/30 p-4 rounded-2xl border border-emerald-50/50">
-                  {recommendation}
+                <div className="text-xs text-gray-600 leading-relaxed font-bold bg-emerald-50/30 p-4 rounded-2xl border border-emerald-50/50">
+                  <Markdown content={recommendation} />
                 </div>
               )}
             </div>
