@@ -5,8 +5,10 @@ import { getVisionCompletion, getMockDiagnosisResponse, isAiMockMode } from "@/l
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  let activeLocale: "bn" | "en" = "bn";
   try {
-    const { imageBase64, mediaType, symptoms, farmerId } = await req.json();
+    const { imageBase64, mediaType, symptoms, farmerId, locale } = await req.json();
+    activeLocale = locale === "en" ? "en" : "bn";
 
     if (!imageBase64) {
       return NextResponse.json({ error: "Image is required" }, { status: 400 });
@@ -18,9 +20,21 @@ export async function POST(req: NextRequest) {
     let diagnosisResult;
 
     if (isAiMockMode) {
-      diagnosisResult = getMockDiagnosisResponse(symptoms || "");
+      diagnosisResult = getMockDiagnosisResponse(symptoms || "", activeLocale);
     } else {
-      const prompt = `এই ছবিটি বিশ্লেষণ করুন এবং শুধুমাত্র JSON ফরম্যাটে উত্তর দিন:
+      const prompt = activeLocale === "en"
+        ? `Analyze this crop image and return only valid JSON:
+{
+  "disease_name": "Disease name in English",
+  "severity": "healthy|mild|moderate|severe",
+  "confidence": 85,
+  "treatment": "Treatment steps in clear English",
+  "medicine_name": "Name of a medicine available in Bangladesh",
+  "medicine_dosage": "Dosage and application instructions",
+  "fertilizer_needed": "Required fertilizer, if any",
+  "key": "leaf_spot|blight|pest_aphid|healthy"
+}`
+        : `এই ছবিটি বিশ্লেষণ করুন এবং শুধুমাত্র JSON ফরম্যাটে উত্তর দিন:
 {
   "disease_name": "রোগের নাম বাংলায়",
   "severity": "healthy|mild|moderate|severe",
@@ -52,7 +66,12 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Diagnosis API Error:", error);
     return NextResponse.json(
-      { error: "রোগ নির্ণয় করা যায়নি। দয়া করে আবার চেষ্টা করুন।" },
+      {
+        error:
+          activeLocale === "en"
+            ? "The crop could not be diagnosed. Please try again."
+            : "রোগ নির্ণয় করা যায়নি। দয়া করে আবার চেষ্টা করুন।",
+      },
       { status: 500 }
     );
   }

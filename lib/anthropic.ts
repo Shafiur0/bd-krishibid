@@ -40,13 +40,37 @@ export const SYSTEM_PROMPT = `
 - প্রয়োজনে কৃষি অফিসারের পরামর্শ নিতে বলুন
 `;
 
+export const SYSTEM_PROMPT_EN = `
+You are AgriGPT — an experienced agriculture expert for Bangladesh. You always answer in English.
+
+Your responsibilities:
+- Identify crop diseases and pests and recommend treatments
+- Recommend locally available fertilizers and pesticides with specific dosages
+- Give cultivation advice based on weather and season
+- Explain market prices and the best time to sell
+- Advise on irrigation management
+
+Rules:
+- Use simple, clear English that a farmer can easily understand
+- Keep answers concise and practical
+- When recommending fertilizer or medicine, name a specific product and dosage
+- Recommend consulting an agriculture officer when appropriate
+`;
+
+export type AiLocale = "bn" | "en";
+
+export function getSystemPrompt(locale: AiLocale = "bn"): string {
+  return locale === "en" ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT;
+}
+
 export async function getChatCompletion(
   messages: { role: string; content: string }[],
-  systemPrompt: string = SYSTEM_PROMPT
+  systemPrompt: string = SYSTEM_PROMPT,
+  locale: AiLocale = "bn"
 ): Promise<string> {
   if (isAiMockMode) {
     const lastMessage = messages[messages.length - 1]?.content || "";
-    return getMockChatResponse(lastMessage);
+    return getMockChatResponse(lastMessage, locale);
   }
 
   if (openaiKey || openModelKey || openRouterKey) {
@@ -245,17 +269,47 @@ const MOCK_CHAT_RESPONSES = [
 
 const DEFAULT_MOCK_RESPONSE = "আসসালামু আলাইকুম! আমি এগ্রিজিপিটি কৃষি সহায়ক। আপনার ফসলে কী সমস্যা হচ্ছে বা কোন ফসল চাষ করছেন তা বিস্তারিত জানান। যেমন: 'ধানের ব্লাস্ট রোগ' বা 'আলুর পচা রোগ'। আমি সঠিক সমাধান দিতে চেষ্টা করব।";
 
-export function getMockChatResponse(message: string): string {
+const MOCK_CHAT_RESPONSES_EN = [
+  {
+    keywords: ["rice", "blast", "leaf", "ধান", "ব্লাস্ট", "পাতা"],
+    response: "If rice leaves show brown, eye-shaped blast lesions, spray tricyclazole (such as Trooper) at 0.6 grams per liter of water. Maintain adequate water in the field and pause urea application.",
+  },
+  {
+    keywords: ["potato", "blight", "rot", "আলু", "ব্লাইট", "পচা"],
+    response: "To control potato late blight, spray Ridomil Gold at 2 grams per liter of water on a sunny morning. Earth up around the plants and avoid irrigation during foggy weather.",
+  },
+  {
+    keywords: ["tomato", "yellow", "টমেটো", "হলুদ"],
+    response: "Yellow tomato leaves may be caused by nitrogen deficiency or a virus. To control whiteflies, spray imidacloprid (such as Admire) at 0.5 ml per liter of water and apply urea near the plant base.",
+  },
+  {
+    keywords: ["irrigation", "water", "সেচ", "পানি"],
+    response: "Irrigate in the morning or late afternoon after checking soil moisture. Loamy soil usually needs light irrigation, while sandy soil needs water more often. Do not allow water to remain pooled in the field.",
+  },
+  {
+    keywords: ["price", "sell", "market", "দাম", "বিক্রি", "বাজার"],
+    response: "Rice is currently selling for about BDT 1,200-1,250 per maund. The price may rise slightly after a short wait. Potatoes and other vegetables often earn a better price at large wholesale markets than at local markets.",
+  },
+  {
+    keywords: ["pest", "insect", "pesticide", "পোকা", "কীটনাশক", "লেদা"],
+    response: "Use biological controls or pheromone traps before chemical pesticides. For a severe infestation, apply lambda-cyhalothrin or imidacloprid at the label dosage. Do not harvest for at least 15 days after spraying.",
+  },
+];
+
+const DEFAULT_MOCK_RESPONSE_EN = "Assalamu Alaikum! I am AgriClaude, your farming assistant. Tell me which crop you are growing and describe the problem in detail, such as rice blast or potato rot, so I can suggest a practical solution.";
+
+export function getMockChatResponse(message: string, locale: AiLocale = "bn"): string {
   const query = message.toLowerCase();
-  for (const item of MOCK_CHAT_RESPONSES) {
+  const responses = locale === "en" ? MOCK_CHAT_RESPONSES_EN : MOCK_CHAT_RESPONSES;
+  for (const item of responses) {
     if (item.keywords.some((kw) => query.includes(kw))) {
       return item.response;
     }
   }
-  return DEFAULT_MOCK_RESPONSE;
+  return locale === "en" ? DEFAULT_MOCK_RESPONSE_EN : DEFAULT_MOCK_RESPONSE;
 }
 
-export function getMockDiagnosisResponse(symptoms: string): {
+export function getMockDiagnosisResponse(symptoms: string, locale: AiLocale = "bn"): {
   disease_name: string;
   severity: "healthy" | "mild" | "moderate" | "severe";
   confidence: number;
@@ -266,7 +320,11 @@ export function getMockDiagnosisResponse(symptoms: string): {
   key: string;
 } {
   const query = symptoms.toLowerCase();
-  
+
+  if (locale === "en") {
+    return getMockDiagnosisResponseEn(query);
+  }
+
   if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("কোনো রোগ নেই") || query.includes("no disease")) {
     return {
       disease_name: "কোনো রোগ সনাক্ত করা যায়নি (Healthy)",
@@ -327,6 +385,71 @@ export function getMockDiagnosisResponse(symptoms: string): {
     medicine_name: "ম্যানকোজেব (Mancozeb 80% WP)",
     medicine_dosage: "প্রতি লিটার পানিতে ২ গ্রাম মিশিয়ে ৭ দিন পর পর ২-৩ বার স্প্রে করুন।",
     fertilizer_needed: "ইউরিয়া সারের পরিমিত ব্যবহার নিশ্চিত করুন।",
+    key: "leaf_spot",
+  };
+}
+
+function getMockDiagnosisResponseEn(query: string): ReturnType<typeof getMockDiagnosisResponse> {
+  if (query.includes("healthy") || query.includes("সুস্থ") || query.includes("সবুজ") || query.includes("no disease")) {
+    return {
+      disease_name: "No disease detected (Healthy)",
+      severity: "healthy",
+      confidence: 99,
+      treatment: "Your crop appears healthy and disease-free. Continue balanced irrigation and fertilizer application.",
+      medicine_name: "None required",
+      medicine_dosage: "Not required",
+      fertilizer_needed: "Apply balanced urea and potash as needed.",
+      key: "healthy",
+    };
+  }
+
+  if (query.includes("potato") || query.includes("blight") || query.includes("rot") || query.includes("আলু") || query.includes("পচা")) {
+    return {
+      disease_name: "Potato Late Blight",
+      severity: "severe",
+      confidence: 88,
+      treatment: "1. Remove and destroy infected plants.\n2. Stop irrigation during foggy weather.\n3. Apply fungicide regularly as directed.",
+      medicine_name: "Ridomil Gold (Metalaxyl + Mancozeb)",
+      medicine_dosage: "Mix 2 grams per liter of water and spray until the leaves are evenly wet.",
+      fertilizer_needed: "Apply an additional 5 kg of potash per bigha.",
+      key: "blight",
+    };
+  }
+
+  if (query.includes("rice") || query.includes("blast") || query.includes("yellow") || query.includes("ধান") || query.includes("হলুদ")) {
+    return {
+      disease_name: "Rice Blast (Fungal Disease)",
+      severity: "moderate",
+      confidence: 85,
+      treatment: "1. Drain the field and then add fresh water.\n2. Stop excess urea application.\n3. Spray tricyclazole fungicide in the afternoon.",
+      medicine_name: "Trooper 75 WP (Tricyclazole)",
+      medicine_dosage: "Mix 0.6 grams per liter of water and spray twice, 7-10 days apart.",
+      fertilizer_needed: "Apply additional MOP (potash) fertilizer.",
+      key: "leaf_spot",
+    };
+  }
+
+  if (query.includes("aphid") || query.includes("pest") || query.includes("insect") || query.includes("পোকা") || query.includes("জাব")) {
+    return {
+      disease_name: "Aphid Infestation",
+      severity: "mild",
+      confidence: 92,
+      treatment: "1. Wash aphids off with a mild soap-water spray.\n2. Use yellow sticky traps.\n3. If the infestation is severe, spray imidacloprid.",
+      medicine_name: "Admire 200 SL (Imidacloprid)",
+      medicine_dosage: "Mix 0.5 ml per liter of water and spray evenly.",
+      fertilizer_needed: "No special fertilizer is required.",
+      key: "pest_aphid",
+    };
+  }
+
+  return {
+    disease_name: "Leaf Spot Disease",
+    severity: "mild",
+    confidence: 76,
+    treatment: "1. Prune and destroy affected leaves.\n2. Maintain balanced watering and good airflow.\n3. Spray copper oxychloride.",
+    medicine_name: "Mancozeb (80% WP)",
+    medicine_dosage: "Mix 2 grams per liter of water and spray 2-3 times at 7-day intervals.",
+    fertilizer_needed: "Use urea fertilizer in moderation.",
     key: "leaf_spot",
   };
 }

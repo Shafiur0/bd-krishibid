@@ -39,7 +39,7 @@ export default function AdminOfficersApprovalPage() {
     setSuccess("");
     try {
       await mockDb.updateOfficerProfile(profileId, { verified: true });
-      setSuccess("কর্মকর্তা সফলভাবে ভেরিফাই করা হয়েছে!");
+      setSuccess(locale === "bn" ? "কর্মকর্তা সফলভাবে ভেরিফাই করা হয়েছে!" : "Officer verified successfully!");
       loadProfiles();
     } catch {
       alert(t("common.error"));

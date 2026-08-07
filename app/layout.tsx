@@ -53,7 +53,11 @@ function Header() {
             <span className="text-sm font-bold text-emerald-800 tracking-tight block">BDকৃষিবিদ</span>
             {user && (
               <span className="text-[10px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded font-semibold capitalize">
-                {user.role === "farmer" ? "কৃষক" : user.role === "officer" ? "কর্মকর্তা" : "অ্যাডমিন"}
+                {user.role === "farmer"
+                  ? (locale === "bn" ? "কৃষক" : "Farmer")
+                  : user.role === "officer"
+                    ? (locale === "bn" ? "কর্মকর্তা" : "Officer")
+                    : (locale === "bn" ? "অ্যাডমিন" : "Admin")}
               </span>
             )}
           </div>
@@ -92,7 +96,7 @@ function Header() {
           {user && (
             <button
               onClick={logout}
-              title="লগআউট"
+              title={locale === "bn" ? "লগআউট" : "Logout"}
               className="tap flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 active:scale-95 transition-all"
             >
               <LogOut size={18} />

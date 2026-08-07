@@ -87,15 +87,14 @@ const sevColor = {
 };
 
 const sevLabels = {
-  healthy: "সুস্থ",
-  mild: "মৃদু",
-  moderate: "মাঝারি",
-  severe: "তীব্র",
+  bn: { healthy: "সুস্থ", mild: "মৃদু", moderate: "মাঝারি", severe: "তীব্র" },
+  en: { healthy: "Healthy", mild: "Mild", moderate: "Moderate", severe: "Severe" },
 };
 
 export default function CropDoctorPage() {
   const { user } = useAuth();
   const { t, locale } = useLanguage();
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
   const router = useRouter();
 
   const [preview, setPreview] = useState<string | null>(null);
@@ -235,7 +234,25 @@ export default function CropDoctorPage() {
     setChatInput("");
     setChatLoading(true);
 
-    const systemPrompt = `
+    const systemPrompt = locale === "en"
+      ? `
+You are AgriGPT — an experienced agriculture expert for Bangladesh. You are speaking directly with the user as part of a crop diagnosis page.
+
+Previous diagnosis details:
+- Crop disease: ${result.disease_name}
+- Severity: ${result.severity}
+- Disease type/key: ${result.key}
+- AI treatment advice: ${result.treatment}
+- Suggested medicine: ${result.medicine_name} (${result.medicine_dosage})
+- Fertilizer needed: ${result.fertilizer_needed || "None"}
+- Symptoms described by user: ${symptoms || "Not specified"}
+
+Your responsibilities:
+- Answer the user's questions about this diagnosed disease, medicine, application method, or irrigation/prevention with specific solutions.
+- Always answer in simple, clear English that farmers can easily understand.
+- Keep answers concise and practical.
+`
+      : `
 আপনি AgriGPT — বাংলাদেশের একজন অভিজ্ঞ কৃষি বিশেষজ্ঞ। আপনি রোগ নির্ণয় পৃষ্ঠার অংশ হিসাবে ব্যবহারকারীর সাথে সরাসরি কথা বলছেন।
 
 পূর্ববর্তী রোগ নির্ণয়ের বিবরণ:
@@ -260,6 +277,7 @@ export default function CropDoctorPage() {
         body: JSON.stringify({
           messages: updatedMessages.map((m) => ({ role: m.role, content: m.content })),
           systemPrompt,
+          locale,
         }),
       });
 
@@ -297,6 +315,7 @@ export default function CropDoctorPage() {
           mediaType: imgMediaType,
           symptoms: symptoms.trim(),
           farmerId: user.id,
+          locale,
         }),
       });
 
@@ -467,14 +486,14 @@ export default function CropDoctorPage() {
               onClick={runTestUpload}
               className="bg-emerald-100 text-emerald-800 text-[11px] font-bold py-2 px-4 rounded-2xl hover:bg-emerald-200 transition-all self-center shadow-sm border border-emerald-200 w-full"
             >
-              🧪 টেস্ট ইমেজ লোড করুন (Load Test Image)
+              🧪 {label("টেস্ট ইমেজ লোড করুন", "Load Test Image")}
             </button>
 
             {preview && (
               <div className="relative rounded-3xl overflow-hidden shadow-md border border-emerald-100">
                 <img
                   src={preview}
-                  alt="আপলোড করা ছবি"
+                  alt={label("আপলোড করা ছবি", "Uploaded crop image")}
                   className="h-52 w-full object-cover"
                 />
               </div>
@@ -576,7 +595,7 @@ export default function CropDoctorPage() {
                         sevColor[result.severity as "mild" | "moderate" | "severe"] || "bg-gray-100 text-gray-700"
                       }`}
                     >
-                      {t("doctor.severity")}: {sevLabels[result.severity as "mild" | "moderate" | "severe"] || result.severity}
+                      {t("doctor.severity")}: {sevLabels[locale === "en" ? "en" : "bn"][result.severity as "healthy" | "mild" | "moderate" | "severe"] || result.severity}
                     </span>
                   </div>
                   <div className="text-center bg-emerald-50 px-3 py-1.5 rounded-2xl border border-emerald-100">
@@ -596,7 +615,7 @@ export default function CropDoctorPage() {
                     </div>
                     {prevSeverityText && (
                       <div className="text-[10px] text-gray-500 font-semibold leading-normal">
-                        {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels[result.severity as "mild" | "moderate" | "severe"]}` : `Current: ${result.severity}`}
+                        {prevSeverityText} ➡️ {locale === "bn" ? `বর্তমান অবস্থা: ${sevLabels.bn[result.severity as "healthy" | "mild" | "moderate" | "severe"]}` : `Current: ${sevLabels.en[result.severity as "healthy" | "mild" | "moderate" | "severe"]}`}
                       </div>
                     )}
                   </div>
@@ -686,16 +705,17 @@ export default function CropDoctorPage() {
                 <button
                   onClick={() =>
                     speak(
-                      `${result.disease_name}। সমাধান: ${result.treatment}`
+                      `${result.disease_name}. ${label("সমাধান", "Solution")}: ${result.treatment}`,
+                      locale === "bn" ? "bn-BD" : "en-US"
                     )
                   }
                   className={`tap flex w-full items-center justify-center gap-2 rounded-2xl py-2.5 text-xs font-bold transition-all ${
-                    speakingText === `${result.disease_name}। সমাধান: ${result.treatment}`
+                    speakingText === `${result.disease_name}. ${label("সমাধান", "Solution")}: ${result.treatment}`
                       ? "bg-rose-50 text-rose-700 hover:bg-rose-100 animate-pulse border border-rose-100"
                       : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                   }`}
                 >
-                  {speakingText === `${result.disease_name}। সমাধান: ${result.treatment}` ? (
+                  {speakingText === `${result.disease_name}. ${label("সমাধান", "Solution")}: ${result.treatment}` ? (
                     <>
                       <VolumeX size={16} />
                       <span>{locale === "bn" ? "পজ করুন" : "Mute Result"}</span>
@@ -760,7 +780,7 @@ export default function CropDoctorPage() {
                           <span className="text-gray-400">{m.timestamp}</span>
                           {m.role === "assistant" && (
                             <button
-                              onClick={() => speak(m.content)}
+                              onClick={() => speak(m.content, locale === "bn" ? "bn-BD" : "en-US")}
                               className={`flex items-center justify-center p-1 rounded-full transition-colors ${
                                 speakingText === m.content ? "bg-rose-100 text-rose-700 hover:bg-rose-200 animate-pulse" : "bg-emerald-100 text-emerald-700 hover:bg-emerald-200"
                               }`}
@@ -843,7 +863,7 @@ export default function CropDoctorPage() {
                 <h3 className="text-sm font-bold text-gray-800">
                   {locale === "bn" ? "কিউআর কোড স্ক্যান পেমেন্ট" : "Scan QR Code Payment"}
                 </h3>
-                <p className="text-[10px] text-gray-400 mt-0.5">ফি প্রদান করে কৃষি অফিসারের রিভিউ নিন</p>
+                <p className="text-[10px] text-gray-400 mt-0.5">{label("ফি প্রদান করে কৃষি অফিসারের রিভিউ নিন", "Pay the fee to get an agriculture officer review")}</p>
               </div>
               <button
                 onClick={() => setShowQrModal(false)}
@@ -891,7 +911,7 @@ export default function CropDoctorPage() {
               </div>
               <div className="text-center">
                 <span className="text-[9px] uppercase font-bold text-emerald-700 tracking-wider">bKash / Nagad Merchant Scan</span>
-                <span className="block text-sm font-bold text-gray-800 mt-0.5">৳২০.০০ ফি (20 Taka Fee)</span>
+                <span className="block text-sm font-bold text-gray-800 mt-0.5">{label("৳২০.০০ ফি", "BDT 20 fee")}</span>
               </div>
             </div>
 

@@ -19,6 +19,7 @@ export default function SchedulePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState("");
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
 
   useEffect(() => {
     if (!user) return;
@@ -44,7 +45,7 @@ export default function SchedulePage() {
     if (!formatted) return;
 
     if (slots.includes(formatted)) {
-      alert("এই স্লটটি ইতিমধ্যে যুক্ত আছে।");
+      alert(label("এই স্লটটি ইতিমধ্যে যুক্ত আছে।", "This slot has already been added."));
       return;
     }
 
@@ -64,7 +65,7 @@ export default function SchedulePage() {
       await mockDb.updateOfficerProfile(profile.id, {
         available_slots: slots,
       });
-      setSuccess("স্লট সময় সফলভাবে সংরক্ষিত হয়েছে!");
+      setSuccess(label("স্লট সময় সফলভাবে সংরক্ষিত হয়েছে!", "Slot times saved successfully!"));
       setTimeout(() => {
         router.push("/officer");
       }, 1500);
@@ -80,8 +81,8 @@ export default function SchedulePage() {
   return (
     <div className="font-bangla">
       <PageHeader
-        title="স্লট পরিবর্তন"
-        subtitle="কৃষকদের বুকিংয়ের জন্য আপনার উপলব্ধ সময়সমূহ নির্ধারণ করুন"
+        title={label("স্লট পরিবর্তন", "Manage Slots")}
+        subtitle={label("কৃষকদের বুকিংয়ের জন্য আপনার উপলব্ধ সময়সমূহ নির্ধারণ করুন", "Set the time slots you are available for farmer bookings")}
         emoji="📅"
         fallbackUrl="/officer"
       />
@@ -96,21 +97,21 @@ export default function SchedulePage() {
 
         {/* Add Slot Form */}
         <form onSubmit={handleAddSlot} className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-3">
-          <label className="block text-xs font-bold text-gray-500">নতুন সময় যুক্ত করুন</label>
+          <label className="block text-xs font-bold text-gray-500">{label("নতুন সময় যুক্ত করুন", "Add a new time")}</label>
           <div className="flex gap-2">
             <input
               type="text"
               required
               value={newSlot}
               onChange={(e) => setNewSlot(e.target.value)}
-              placeholder="যেমন: ১০:০০ AM বা ০২:৩০ PM"
+              placeholder={label("যেমন: ১০:০০ AM বা ০২:৩০ PM", "e.g., 10:00 AM or 02:30 PM")}
               className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-xs outline-none focus:border-emerald-500"
             />
             <button
               type="submit"
               className="tap flex h-11 px-4 items-center justify-center rounded-xl bg-emerald-600 hover:bg-emerald-700 text-xs font-bold text-white shadow-sm"
             >
-              <Plus size={16} className="mr-1" /> যোগ করুন
+              <Plus size={16} className="mr-1" /> {label("যোগ করুন", "Add")}
             </button>
           </div>
         </form>
@@ -118,7 +119,7 @@ export default function SchedulePage() {
         {/* Slots List */}
         <div className="bg-white rounded-3xl p-5 card-shadow border border-emerald-50/50 space-y-4">
           <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
-            আপনার চলমান সেচ/পরামর্শ স্লটসমূহ ({slots.length})
+            {label("আপনার স্লটসমূহ", "Your slots")} ({slots.length})
           </h3>
 
           {loading ? (
@@ -146,7 +147,7 @@ export default function SchedulePage() {
             </div>
           ) : (
             <div className="text-center py-6 text-xs text-gray-400">
-              কোনো সময় স্লট যুক্ত করা নেই। দয়া করে নতুন স্লট যোগ করুন।
+              {label("কোনো সময় স্লট যুক্ত করা নেই। দয়া করে নতুন স্লট যোগ করুন।", "No time slots added yet. Please add a new slot.")}
             </div>
           )}
         </div>
@@ -156,7 +157,7 @@ export default function SchedulePage() {
           disabled={saving || loading}
           className="tap w-full flex items-center justify-center bg-emerald-600 text-white rounded-2xl font-bold text-sm shadow hover:bg-emerald-700 active:scale-95 transition-all disabled:opacity-50"
         >
-          {saving ? <Loader2 className="animate-spin" size={16} /> : "সংরক্ষণ করুন"}
+          {saving ? <Loader2 className="animate-spin" size={16} /> : label("সংরক্ষণ করুন", "Save")}
         </button>
       </div>
     </div>

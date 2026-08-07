@@ -182,7 +182,7 @@ export default function AdminWorksPage() {
                   <button
                     onClick={() => toggleExpand(c.id)}
                     className="tap h-8 w-8 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-500 flex items-center justify-center transition-colors shadow-sm shrink-0"
-                    title={isExpanded ? "সংক্ষেপ করুন" : "বিস্তারিত দেখুন"}
+                    title={isExpanded ? (locale === "bn" ? "সংক্ষেপ করুন" : "Collapse") : (locale === "bn" ? "বিস্তারিত দেখুন" : "View details")}
                   >
                     {isExpanded ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -243,18 +243,18 @@ export default function AdminWorksPage() {
                         <div className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-semibold">
                             <div className="bg-white p-3 rounded-xl border border-emerald-100">
-                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">ওষুধের নাম (Medicine)</span>
+                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">{locale === "bn" ? "ওষুধের নাম" : "Medicine"}</span>
                               <span className="text-emerald-800 font-extrabold">{linkedPresc.medicine_name}</span>
                             </div>
                             <div className="bg-white p-3 rounded-xl border border-emerald-100">
-                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">মাত্রা ও নিয়ম (Dosage)</span>
+                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">{locale === "bn" ? "মাত্রা ও নিয়ম" : "Dosage"}</span>
                               <span className="text-gray-800 font-bold">{linkedPresc.dosage}</span>
                             </div>
                           </div>
 
                           {linkedPresc.notes && (
                             <div className="bg-white p-3 rounded-xl border border-emerald-100 text-xs">
-                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">ডাক্তারের বিশেষ পরামর্শ (Notes)</span>
+                              <span className="text-[10px] text-gray-400 font-bold block mb-0.5">{locale === "bn" ? "ডাক্তারের বিশেষ পরামর্শ" : "Notes"}</span>
                               <p className="text-gray-700 leading-relaxed">{linkedPresc.notes}</p>
                             </div>
                           )}
@@ -282,7 +282,7 @@ export default function AdminWorksPage() {
                   {/* Visual Crop Image Preview inside details */}
                   {isExpanded && c.crop_image && (
                     <div className="space-y-2">
-                      <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest block">আক্রান্ত ফসলের ছবি</span>
+                      <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest block">{locale === "bn" ? "আক্রান্ত ফসলের ছবি" : "Affected crop image"}</span>
                       <img
                         src={c.crop_image}
                         alt="Crop Diagnostic Preview"

@@ -175,6 +175,7 @@ export default function AgriGptPage() {
         body: JSON.stringify({
           messages: updatedMessages.map((m) => ({ role: m.role, content: m.content })),
           userId: user.id,
+          locale,
         }),
       });
 
@@ -369,7 +370,7 @@ export default function AgriGptPage() {
                   <span className={m.role === "user" ? "text-gray-400" : "text-emerald-100"}>{m.timestamp}</span>
                   {m.role === "assistant" && (
                     <button
-                      onClick={() => speak(m.content)}
+                      onClick={() => speak(m.content, locale === "bn" ? "bn-BD" : "en-US")}
                       className={`flex items-center justify-center p-1 rounded-full text-white active:scale-95 transition-all ${
                         speakingText === m.content ? "bg-rose-500 hover:bg-rose-600 animate-pulse" : "bg-emerald-500 hover:bg-emerald-700"
                       }`}

@@ -111,15 +111,15 @@ export default function Home() {
       <section className="px-4 -mt-6">
         <div className="grid grid-cols-3 gap-2 bg-white rounded-2xl p-4 shadow-lg border border-emerald-50 text-center">
           <div>
-            <div className="text-xl font-bold text-emerald-600">১০,০০০+</div>
+            <div className="text-xl font-bold text-emerald-600">{locale === "bn" ? "১০,০০০+" : "10,000+"}</div>
             <div className="text-[10px] text-gray-400 font-semibold">{locale === "bn" ? "সক্রিয় কৃষক" : "Active Farmers"}</div>
           </div>
           <div className="border-x border-gray-100">
-            <div className="text-xl font-bold text-emerald-600">২০০+</div>
+            <div className="text-xl font-bold text-emerald-600">{locale === "bn" ? "২০০+" : "200+"}</div>
             <div className="text-[10px] text-gray-400 font-semibold">{locale === "bn" ? "কৃষি অফিসার" : "Agri Officers"}</div>
           </div>
           <div>
-            <div className="text-xl font-bold text-emerald-600">৯৮%</div>
+            <div className="text-xl font-bold text-emerald-600">{locale === "bn" ? "৯৮%" : "98%"}</div>
             <div className="text-[10px] text-gray-400 font-semibold">{locale === "bn" ? "সঠিক সমাধান" : "Accuracy"}</div>
           </div>
         </div>
@@ -181,7 +181,7 @@ export default function Home() {
           <span>•</span>
           <span className="flex items-center gap-1"><CheckCircle size={12} /> {locale === "bn" ? "ভয়েস সাপোর্ট" : "Bangla Voice"}</span>
         </div>
-        <p>© {new Date().getFullYear()} BDকৃষিবিদ. All Rights Reserved.</p>
+        <p>© {new Date().getFullYear()} BDকৃষিবিদ. {locale === "bn" ? "সর্বস্বত্ব সংরক্ষিত।" : "All Rights Reserved."}</p>
       </footer>
     </div>
   );
