@@ -11,6 +11,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 export default function HistoryPage() {
   const { user } = useAuth();
   const { t, locale } = useLanguage();
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
 
   const [diagnoses, setDiagnoses] = useState<Diagnosis[]>([]);
   const [bookings, setBookings] = useState<Consultation[]>([]);
@@ -149,10 +150,10 @@ export default function HistoryPage() {
   };
 
   const statusLabels = {
-    pending: "বকেয়া",
-    paid: "পেইড (নিশ্চিত)",
-    completed: "সম্পন্ন",
-    cancelled: "বাতিল",
+    pending: label("বকেয়া", "Pending"),
+    paid: label("পেইড (নিশ্চিত)", "Paid (Confirmed)"),
+    completed: label("সম্পন্ন", "Completed"),
+    cancelled: label("বাতিল", "Cancelled"),
   };
 
   // Extract unique crop names from diagnoses. Default to "Potato/আলু" if empty.
@@ -446,7 +447,7 @@ export default function HistoryPage() {
                             sevColor[diag.severity as "healthy" | "mild" | "moderate" | "severe"] || "bg-gray-100 text-gray-700"
                           }`}
                         >
-                          {diag.severity === "healthy" ? "সুস্থ" : diag.severity === "severe" ? "তীব্র" : diag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
+                          {diag.severity === "healthy" ? label("সুস্থ", "Healthy") : diag.severity === "severe" ? label("তীব্র", "Severe") : diag.severity === "moderate" ? label("মাঝারি", "Moderate") : label("মৃদু", "Mild")}
                         </span>
                       </div>
 
@@ -499,7 +500,7 @@ export default function HistoryPage() {
                       <div>
                         <h4 className="text-sm font-bold text-gray-800 leading-tight">{booking.officer_name}</h4>
                         <p className="text-[10px] text-gray-400 font-semibold mt-1">
-                          সময়: {booking.slot_time}
+                          {label("সময়", "Time")}: {booking.slot_time}
                         </p>
                       </div>
                       <span
@@ -512,7 +513,7 @@ export default function HistoryPage() {
                     </div>
 
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-gray-500">পেমেন্ট রেফারেন্স</span>
+                      <span className="text-gray-500">{label("পেমেন্ট রেফারেন্স", "Payment reference")}</span>
                       <span className="font-mono text-gray-700 font-bold">{booking.payment_ref || "N/A"}</span>
                     </div>
 
@@ -521,20 +522,20 @@ export default function HistoryPage() {
                       <div className="bg-emerald-50/50 rounded-2xl p-3.5 border border-emerald-100 space-y-2.5">
                         <span className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1">
                           <Clipboard size={12} />
-                          <span>প্রেসক্রিপশন ও নির্দেশনা</span>
+                          <span>{label("প্রেসক্রিপশন ও নির্দেশনা", "Prescription and instructions")}</span>
                         </span>
                         <div className="text-xs space-y-1.5 font-semibold text-gray-700">
                           <div className="flex gap-1.5 items-start">
-                            <span className="text-emerald-700">ওষুধ:</span>
+                            <span className="text-emerald-700">{label("ওষুধ", "Medicine")}:</span>
                             <span>{p.medicine_name}</span>
                           </div>
                           <div className="flex gap-1.5 items-start">
-                            <span className="text-emerald-700">মাত্রা:</span>
+                            <span className="text-emerald-700">{label("মাত্রা", "Dosage")}:</span>
                             <span>{p.dosage}</span>
                           </div>
                           {p.notes && (
                             <div className="flex gap-1.5 items-start pt-1 border-t border-emerald-100/50">
-                              <span className="text-emerald-700">পরামর্শ:</span>
+                              <span className="text-emerald-700">{label("পরামর্শ", "Advice")}:</span>
                               <span className="font-normal text-gray-600">{p.notes}</span>
                             </div>
                           )}
@@ -561,7 +562,7 @@ export default function HistoryPage() {
                             className="tap flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[10px] font-bold shadow-sm w-full"
                           >
                             <ShoppingCart size={12} />
-                            <span>ওষুধটি সরাসরি কিনুন</span>
+                            <span>{label("ওষুধটি সরাসরি কিনুন", "Buy the medicine directly")}</span>
                           </a>
                         )}
                       </div>
@@ -570,7 +571,7 @@ export default function HistoryPage() {
                         <div className="bg-amber-50/50 rounded-2xl p-3 border border-amber-100 text-amber-800 text-[10px] leading-relaxed flex gap-1.5 items-start">
                           <HelpCircle size={14} className="shrink-0 mt-0.5 text-amber-600" />
                           <span>
-                            স্লট সময়ে কৃষি কর্মকর্তা কল করবেন। কথা বলা সম্পন্ন হলে এখানে তিনি প্রেসক্রিপশন প্রদান করবেন।
+                            {label("স্লট সময়ে কৃষি কর্মকর্তা কল করবেন। কথা বলা সম্পন্ন হলে এখানে তিনি প্রেসক্রিপশন প্রদান করবেন।", "The officer will call at the slot time. After the conversation, they will provide a prescription here.")}
                           </span>
                         </div>
                       )

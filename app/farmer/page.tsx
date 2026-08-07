@@ -11,6 +11,7 @@ import { CloudSun, HelpCircle, ArrowRight, ShieldCheck, FileText, ShoppingCart }
 export default function FarmerDashboard() {
   const { user } = useAuth();
   const { t, locale } = useLanguage();
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
 
   const [lastDiag, setLastDiag] = useState<Diagnosis | null>(null);
   const [activeBookings, setActiveBookings] = useState<number>(0);
@@ -64,7 +65,7 @@ export default function FarmerDashboard() {
             <div className="bg-white rounded-2xl p-4 card-shadow border border-emerald-50/50">
               <span className="text-2xl block mb-1">🏥</span>
               <div className="text-xl font-bold text-gray-800">
-                {lastDiag ? "১" : "০"}
+                {lastDiag ? (locale === "bn" ? "১" : "1") : (locale === "bn" ? "০" : "0")}
               </div>
               <div className="text-xs text-gray-400 font-semibold">
                 {locale === "bn" ? "সাম্প্রতিক রোগ নির্ণয়" : "Recent Diagnoses"}
@@ -155,7 +156,7 @@ export default function FarmerDashboard() {
                 {lastDiag.image_url && (
                   <img
                     src={lastDiag.image_url}
-                    alt="রোগের ছবি"
+                    alt={label("রোগের ছবি", "Disease photo")}
                     className="h-20 w-20 rounded-2xl object-cover shrink-0 border border-emerald-50"
                   />
                 )}
@@ -171,7 +172,7 @@ export default function FarmerDashboard() {
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
-                      {lastDiag.severity === "severe" ? "তীব্র" : lastDiag.severity === "moderate" ? "মাঝারি" : "মৃদু"}
+                      {lastDiag.severity === "severe" ? label("তীব্র", "Severe") : lastDiag.severity === "moderate" ? label("মাঝারি", "Moderate") : label("মৃদু", "Mild")}
                     </span>
                   </div>
                   <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{lastDiag.treatment_text}</p>

@@ -11,6 +11,7 @@ import { Search, Calendar, Star, DollarSign, X, CheckCircle, ShieldCheck } from 
 export default function ExpertConsultationPage() {
   const { user } = useAuth();
   const { t, locale } = useLanguage();
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
   const router = useRouter();
 
   const [officers, setOfficers] = useState<OfficerProfile[]>([]);
@@ -236,7 +237,7 @@ export default function ExpertConsultationPage() {
 
             {/* Time Slots grid */}
             <div>
-              <label className="block text-[11px] font-bold text-gray-500 mb-2">স্লট নির্বাচন করুন</label>
+              <label className="block text-[11px] font-bold text-gray-500 mb-2">{label("স্লট নির্বাচন করুন", "Select a slot")}</label>
               <div className="grid grid-cols-2 gap-2">
                 {selectedOfficer.available_slots.map((slot) => (
                   <button
@@ -257,24 +258,24 @@ export default function ExpertConsultationPage() {
 
             {/* Topic Input */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-gray-500">পরামর্শের বিষয় / ফসল</label>
+              <label className="block text-[11px] font-bold text-gray-500">{label("পরামর্শের বিষয় / ফসল", "Consultation topic / crop")}</label>
               <input
                 type="text"
                 value={consultTopic}
                 onChange={(e) => setConsultTopic(e.target.value)}
-                placeholder="যেমন: আলু চাষের পরিকল্পনা, ধান চাষের সমস্যা..."
+                placeholder={label("যেমন: আলু চাষের পরিকল্পনা, ধান চাষের সমস্যা...", "e.g., Potato farming plan, rice cultivation problem...")}
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 bg-slate-50/40 text-gray-700 font-semibold"
               />
             </div>
 
             {/* Details Description Textarea */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-gray-500">সমস্যার বিবরণ ও চাষের পরিকল্পনা</label>
+              <label className="block text-[11px] font-bold text-gray-500">{label("সমস্যার বিবরণ ও চাষের পরিকল্পনা", "Problem details and cultivation plan")}</label>
               <textarea
                 value={consultDetails}
                 onChange={(e) => setConsultDetails(e.target.value)}
                 rows={3}
-                placeholder="আপনার মুখোমুখি হওয়া সমস্যাগুলি বা নতুন ফসল চাষ শুরু করার ব্যাপারে বিস্তারিত লিখুন (যেমন: মাটির ধরণ, জলের উৎস)..."
+                placeholder={label("আপনার মুখোমুখি হওয়া সমস্যাগুলি বা নতুন ফসল চাষ শুরু করার ব্যাপারে বিস্তারিত লিখুন (যেমন: মাটির ধরণ, জলের উৎস)...", "Describe the problems you face or plans to grow a new crop in detail (e.g., soil type, water source)...")}
                 className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none focus:border-emerald-500 bg-slate-50/40 text-gray-700 leading-normal resize-none"
               />
             </div>
@@ -310,9 +311,9 @@ export default function ExpertConsultationPage() {
             </div>
 
             <div className="bg-white text-gray-800 rounded-2xl p-4 w-full text-center space-y-2 mb-6 shadow-inner">
-              <span className="text-xs font-bold text-[#E2136E]">বিকাশ পেমেন্ট গেটওয়ে (সিমুলেশন)</span>
+              <span className="text-xs font-bold text-[#E2136E]">{label("বিকাশ পেমেন্ট গেটওয়ে (সিমুলেশন)", "bKash Payment Gateway (Simulation)")}</span>
               <p className="text-[11px] text-gray-500 leading-normal">
-                বুকিং সম্পন্ন করতে নিচের বোতামে চাপুন। এটি একটি ডেমো পেমেন্ট স্ক্রিন।
+                {label("বুকিং সম্পন্ন করতে নিচের বোতামে চাপুন। এটি একটি ডেমো পেমেন্ট স্ক্রিন।", "Tap the button below to complete the booking. This is a demo payment screen.")}
               </p>
             </div>
 

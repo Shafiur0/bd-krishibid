@@ -43,6 +43,7 @@ interface IotState {
 export default function IotDashboardPage() {
   const { user } = useAuth();
   const { t, locale } = useLanguage();
+  const label = (bn: string, en: string) => (locale === "bn" ? bn : en);
 
   // IoT Dashboard states
   const [iotState, setIotState] = useState<IotState | null>(null);
@@ -889,13 +890,13 @@ void writeRelay(int pin, bool state) {
               <section className="space-y-3">
                 <h4 className="font-black text-gray-900 border-b border-gray-100 pb-2 flex items-center gap-1.5 text-xs">
                   <span>📍</span>
-                  <span>১. হার্ডওয়্যার সংযোগ গাইড (Wiring Diagram)</span>
+                  <span>{label("১. হার্ডওয়্যার সংযোগ গাইড", "1. Hardware Wiring Guide")}</span>
                 </h4>
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Moisture sensor wiring card */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
-                    <span className="font-black text-sky-800 block">মাটির আর্দ্রতা সেন্সর (Soil Moisture Sensor)</span>
+                    <span className="font-black text-sky-800 block">{label("মাটির আর্দ্রতা সেন্সর", "Soil Moisture Sensor")}</span>
                     <table className="w-full text-left font-bold text-[11px] leading-relaxed">
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-400">
@@ -922,7 +923,7 @@ void writeRelay(int pin, bool state) {
 
                   {/* DHT sensor wiring card */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
-                    <span className="font-black text-teal-800 block">বাতাসের তাপমাত্রা ও আর্দ্রতা সেন্সর (DHT11/22)</span>
+                    <span className="font-black text-teal-800 block">{label("বাতাসের তাপমাত্রা ও আর্দ্রতা সেন্সর (DHT11/22)", "Air Temperature & Humidity Sensor (DHT11/22)")}</span>
                     <table className="w-full text-left font-bold text-[11px] leading-relaxed">
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-400">
@@ -949,7 +950,7 @@ void writeRelay(int pin, bool state) {
 
                   {/* Relay module wiring card */}
                   <div className="bg-slate-50 rounded-2xl p-4 border border-gray-200/50 space-y-2">
-                    <span className="font-black text-amber-800 block">২-চ্যানেল রিলে মডিউল (2-Ch Relay)</span>
+                    <span className="font-black text-amber-800 block">{label("২-চ্যানেল রিলে মডিউল", "2-Channel Relay Module")}</span>
                     <table className="w-full text-left font-bold text-[11px] leading-relaxed">
                       <thead>
                         <tr className="border-b border-gray-200 text-gray-400">
@@ -982,7 +983,7 @@ void writeRelay(int pin, bool state) {
                 <div className="bg-amber-50 border border-amber-100 p-3 rounded-2xl flex gap-2 font-bold text-[11px] text-amber-900 leading-normal">
                   <HelpCircle size={16} className="shrink-0 mt-0.5 text-amber-600" />
                   <span>
-                    <b>সতর্কতা:</b> রিলে মডিউলের VCC পিনটি ESP32-এর VIN পিনের সাথে সংযুক্ত করুন (কারণ রিলে ট্রিগার করতে ৫ ভোল্টের প্রয়োজন)। পানি পাম্পের লাইনে রিলে সংযোগের সময় সতর্ক থাকুন এবং এসি কারেন্ট ব্যবহারের সময় কোনো অনভিজ্ঞ ব্যক্তি নিজে কাজ করা পরিহার করুন।
+                    <b>{label("সতর্কতা", "Warning")}:</b> {label("রিলে মডিউলের VCC পিনটি ESP32-এর VIN পিনের সাথে সংযুক্ত করুন (কারণ রিলে ট্রিগার করতে ৫ ভোল্টের প্রয়োজন)। পানি পাম্পের লাইনে রিলে সংযোগের সময় সতর্ক থাকুন এবং এসি কারেন্ট ব্যবহারের সময় কোনো অনভিজ্ঞ ব্যক্তি নিজে কাজ করা পরিহার করুন।", "Connect the relay module VCC pin to the ESP32 VIN pin because the relay needs 5V to trigger. Take care when wiring the pump relay, and have a qualified person handle any AC connection.")}
                   </span>
                 </div>
               </section>
@@ -992,7 +993,7 @@ void writeRelay(int pin, bool state) {
                 <div className="flex justify-between items-center border-b border-gray-100 pb-2">
                   <h4 className="font-black text-gray-900 flex items-center gap-1.5 text-xs">
                     <span>💻</span>
-                    <span>২. আরডুইনো স্কেচ কোড (Arduino Sketch Code)</span>
+                    <span>{label("২. আরডুইনো স্কেচ কোড", "2. Arduino Sketch Code")}</span>
                   </h4>
                   <button
                     type="button"
@@ -1000,12 +1001,12 @@ void writeRelay(int pin, bool state) {
                     className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg transition-all font-bold text-[11px]"
                   >
                     {copied ? <Check size={12} className="text-emerald-600" /> : <Copy size={12} />}
-                    <span>{copied ? "কপি করা হয়েছে!" : "কোড কপি করুন"}</span>
+                    <span>{copied ? label("কপি করা হয়েছে!", "Copied!") : label("কোড কপি করুন", "Copy code")}</span>
                   </button>
                 </div>
 
                 <p className="text-[10px] text-gray-500 font-semibold leading-normal">
-                  Arduino IDE-তে নিচের কোডটি পেস্ট করুন। আপনার ওয়াইফাই নাম (<code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_SSID</code>) and পাসওয়ার্ড (<code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_PASSWORD</code>) পরিবর্তন করুন। লাইব্রেরি ম্যানেজার থেকে অবশ্যই <code className="bg-slate-100 px-1 py-0.5 rounded font-black">ArduinoJson</code> এবং <code className="bg-slate-100 px-1 py-0.5 rounded font-black">DHT sensor library</code> লাইব্রেরি দুটি ইনস্টল করে নিবেন।
+                  {locale === "bn" ? <>Arduino IDE-তে নিচের কোডটি পেস্ট করুন। আপনার ওয়াইফাই নাম (<code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_SSID</code>) এবং পাসওয়ার্ড (<code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_PASSWORD</code>) পরিবর্তন করুন। লাইব্রেরি ম্যানেজার থেকে <code className="bg-slate-100 px-1 py-0.5 rounded font-black">ArduinoJson</code> এবং <code className="bg-slate-100 px-1 py-0.5 rounded font-black">DHT sensor library</code> ইনস্টল করুন।</> : <>Paste the code below into Arduino IDE. Replace <code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_SSID</code> and <code className="bg-slate-100 px-1 py-0.5 rounded text-rose-600">YOUR_WIFI_PASSWORD</code>, then install <code className="bg-slate-100 px-1 py-0.5 rounded font-black">ArduinoJson</code> and <code className="bg-slate-100 px-1 py-0.5 rounded font-black">DHT sensor library</code> from Library Manager.</>}
                 </p>
 
                 <div className="relative">
