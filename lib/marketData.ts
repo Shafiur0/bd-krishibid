@@ -1,113 +1,37 @@
-export interface MarketTrend {
-  m: string;
-  price: number;
+// Market-domain helpers shared by the farmer and admin price pages.
+//
+// Prices are stored canonically as ৳/kg (the `price_per_kg` column). Grain is
+// traded by the মণ (maund) in practice, so that figure is derived for display
+// only — nothing is persisted in maunds.
+
+export const KG_PER_MAUND = 40;
+
+/** Crops Bangladeshi farmers normally trade by the মণ rather than by the kg. */
+export const GRAIN_CROPS = ["ধান", "গম", "ভুট্টা"];
+
+export function isGrainCrop(cropName: string): boolean {
+  return GRAIN_CROPS.includes(cropName);
 }
 
-export interface MarketDetail {
-  name: string;
-  price: number;
+export function toMaund(pricePerKg: number): number {
+  return Math.round(pricePerKg * KG_PER_MAUND);
 }
 
-export interface CropMarketInfo {
-  name_bn: string;
-  unit: string;
-  markets: MarketDetail[];
-  trend: MarketTrend[];
-  advice: string;
-  bestMarket: string;
+export type TrendDirection = "rising" | "falling" | "stable";
+
+/**
+ * Direction of a price series, oldest point first. Movement under 2% counts as
+ * stable so ordinary noise is not reported to farmers as a real trend.
+ */
+export function trendDirection(points: { price_per_kg: number }[]): TrendDirection {
+  if (!points || points.length < 2) return "stable";
+
+  const first = points[0].price_per_kg;
+  const last = points[points.length - 1].price_per_kg;
+  if (!first) return "stable";
+
+  const change = (last - first) / first;
+  if (change > 0.02) return "rising";
+  if (change < -0.02) return "falling";
+  return "stable";
 }
-
-export const MARKET_PRICES: Record<string, CropMarketInfo> = {
-  paddy: {
-    name_bn: "ধান",
-    unit: "মণ",
-    markets: [
-      { name: "ঢাকা (কারওয়ান বাজার)", price: 1250 },
-      { name: "বগুড়া হাট", price: 1180 },
-      { name: "দিনাজপুর", price: 1150 },
-    ],
-    trend: [
-      { m: "জানু", price: 1100 },
-      { m: "ফেব", price: 1120 },
-      { m: "মার্চ", price: 1090 },
-      { m: "এপ্রিল", price: 1160 },
-      { m: "মে", price: 1210 },
-      { m: "জুন", price: 1250 },
-    ],
-    advice: "দাম বাড়ছে — আরও ১–২ সপ্তাহ অপেক্ষা করলে ভালো দাম পেতে পারেন।",
-    bestMarket: "ঢাকা (কারওয়ান বাজার)",
-  },
-  potato: {
-    name_bn: "আলু",
-    unit: "কেজি",
-    markets: [
-      { name: "মুন্সিগঞ্জ", price: 28 },
-      { name: "ঢাকা", price: 35 },
-      { name: "রংপুর", price: 25 },
-    ],
-    trend: [
-      { m: "জানু", price: 22 },
-      { m: "ফেব", price: 20 },
-      { m: "মার্চ", price: 24 },
-      { m: "এপ্রিল", price: 30 },
-      { m: "মে", price: 33 },
-      { m: "জুন", price: 35 },
-    ],
-    advice: "এখন দাম ভালো — দ্রুত বিক্রি করার উপযুক্ত সময়।",
-    bestMarket: "ঢাকা",
-  },
-  onion: {
-    name_bn: "পেঁয়াজ",
-    unit: "কেজি",
-    markets: [
-      { name: "পাবনা", price: 55 },
-      { name: "ঢাকা", price: 70 },
-      { name: "ফরিদপুর", price: 58 },
-    ],
-    trend: [
-      { m: "জানু", price: 45 },
-      { m: "ফেব", price: 50 },
-      { m: "মার্চ", price: 48 },
-      { m: "এপ্রিল", price: 60 },
-      { m: "মে", price: 65 },
-      { m: "জুন", price: 70 },
-    ],
-    advice: "চাহিদা বাড়ছে — ঢাকার বাজারে বিক্রি করলে বেশি লাভ।",
-    bestMarket: "ঢাকা",
-  },
-};
-
-export const OFFICERS = [
-  {
-    id: 1,
-    name: "কৃষিবিদ রফিকুল ইসলাম",
-    district: "ঢাকা",
-    specialty: "ধান ও গম",
-    fee: 100,
-    rating: 4.8,
-  },
-  {
-    id: 2,
-    name: "কৃষিবিদ সালমা আক্তার",
-    district: "বগুড়া",
-    specialty: "সবজি ও আলু",
-    fee: 150,
-    rating: 4.9,
-  },
-  {
-    id: 3,
-    name: "কৃষিবিদ আব্দুল করিম",
-    district: "রংপুর",
-    specialty: "ভুট্টা ও পাট",
-    fee: 80,
-    rating: 4.6,
-  },
-];
-
-export const OUTBREAKS = [
-  { district: "বগুড়া", disease: "ধানের ব্লাস্ট রোগ", cases: 42, level: "high" },
-  { district: "ঢাকা", disease: "টমেটো পাতার দাগ", cases: 18, level: "medium" },
-  { district: "রংপুর", disease: "আলুর লেট ব্লাইট", cases: 31, level: "high" },
-  { district: "খুলনা", disease: "পেঁয়াজের পার্পল ব্লচ", cases: 9, level: "low" },
-  { district: "রাজশাহী", disease: "আমের অ্যানথ্রাকনোজ", cases: 14, level: "medium" },
-];
