@@ -11,6 +11,7 @@
 -- DROP TABLE IF EXISTS agri_diagnoses CASCADE;
 -- DROP TABLE IF EXISTS agri_officer_profiles CASCADE;
 -- DROP TABLE IF EXISTS agri_chat_sessions CASCADE;
+-- DROP TABLE IF EXISTS agri_price_history CASCADE;
 -- DROP TABLE IF EXISTS agri_market_prices CASCADE;
 -- DROP TABLE IF EXISTS agri_users CASCADE;
 
@@ -105,6 +106,18 @@ CREATE TABLE IF NOT EXISTS agri_market_prices (
   source TEXT NOT NULL
 );
 
+-- Market Price History Table
+-- Every admin price edit appends a row here, so the farmer-facing trend chart
+-- reflects real recorded prices instead of a hardcoded curve.
+CREATE TABLE IF NOT EXISTS agri_price_history (
+  id TEXT PRIMARY KEY,
+  price_id TEXT REFERENCES agri_market_prices(id) ON DELETE CASCADE,
+  crop_name TEXT NOT NULL,
+  district TEXT NOT NULL,
+  price_per_kg NUMERIC NOT NULL,
+  recorded_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Chat Sessions Table
 CREATE TABLE IF NOT EXISTS agri_chat_sessions (
   id TEXT PRIMARY KEY,
@@ -123,6 +136,7 @@ ALTER TABLE agri_diagnoses DISABLE ROW LEVEL SECURITY;
 ALTER TABLE agri_consultations DISABLE ROW LEVEL SECURITY;
 ALTER TABLE agri_prescriptions DISABLE ROW LEVEL SECURITY;
 ALTER TABLE agri_market_prices DISABLE ROW LEVEL SECURITY;
+ALTER TABLE agri_price_history DISABLE ROW LEVEL SECURITY;
 ALTER TABLE agri_chat_sessions DISABLE ROW LEVEL SECURITY;
 
 -- 4. SEED initial demo data
@@ -156,6 +170,47 @@ VALUES
   ('p6', 'টমেটো', 'ঢাকা বাজার', 'ঢাকা', 45.00, NOW(), 'স্থানীয় বাজার')
 ON CONFLICT (id) DO UPDATE 
 SET price_per_kg = EXCLUDED.price_per_kg, date = EXCLUDED.date;
+
+-- Seed Price History (six backdated monthly points per market row)
+INSERT INTO agri_price_history (id, price_id, crop_name, district, price_per_kg, recorded_at)
+VALUES 
+  ('h-p1-1', 'p1', 'ধান', 'ঢাকা', 28.93, NOW() - INTERVAL '5 months'),
+  ('h-p1-2', 'p1', 'ধান', 'ঢাকা', 29.74, NOW() - INTERVAL '4 months'),
+  ('h-p1-3', 'p1', 'ধান', 'ঢাকা', 29.25, NOW() - INTERVAL '3 months'),
+  ('h-p1-4', 'p1', 'ধান', 'ঢাকা', 30.55, NOW() - INTERVAL '2 months'),
+  ('h-p1-5', 'p1', 'ধান', 'ঢাকা', 31.75, NOW() - INTERVAL '1 months'),
+  ('h-p1-6', 'p1', 'ধান', 'ঢাকা', 32.50, NOW() - INTERVAL '0 months'),
+  ('h-p2-1', 'p2', 'ধান', 'বগুড়া', 26.55, NOW() - INTERVAL '5 months'),
+  ('h-p2-2', 'p2', 'ধান', 'বগুড়া', 27.26, NOW() - INTERVAL '4 months'),
+  ('h-p2-3', 'p2', 'ধান', 'বগুড়া', 26.76, NOW() - INTERVAL '3 months'),
+  ('h-p2-4', 'p2', 'ধান', 'বগুড়া', 28.00, NOW() - INTERVAL '2 months'),
+  ('h-p2-5', 'p2', 'ধান', 'বগুড়া', 29.00, NOW() - INTERVAL '1 months'),
+  ('h-p2-6', 'p2', 'ধান', 'বগুড়া', 29.50, NOW() - INTERVAL '0 months'),
+  ('h-p3-1', 'p3', 'আলু', 'মুন্সিগঞ্জ', 22.01, NOW() - INTERVAL '5 months'),
+  ('h-p3-2', 'p3', 'আলু', 'মুন্সিগঞ্জ', 20.50, NOW() - INTERVAL '4 months'),
+  ('h-p3-3', 'p3', 'আলু', 'মুন্সিগঞ্জ', 23.49, NOW() - INTERVAL '3 months'),
+  ('h-p3-4', 'p3', 'আলু', 'মুন্সিগঞ্জ', 25.00, NOW() - INTERVAL '2 months'),
+  ('h-p3-5', 'p3', 'আলু', 'মুন্সিগঞ্জ', 26.99, NOW() - INTERVAL '1 months'),
+  ('h-p3-6', 'p3', 'আলু', 'মুন্সিগঞ্জ', 28.00, NOW() - INTERVAL '0 months'),
+  ('h-p4-1', 'p4', 'আলু', 'ঢাকা', 26.00, NOW() - INTERVAL '5 months'),
+  ('h-p4-2', 'p4', 'আলু', 'ঢাকা', 24.99, NOW() - INTERVAL '4 months'),
+  ('h-p4-3', 'p4', 'আলু', 'ঢাকা', 28.00, NOW() - INTERVAL '3 months'),
+  ('h-p4-4', 'p4', 'আলু', 'ঢাকা', 31.01, NOW() - INTERVAL '2 months'),
+  ('h-p4-5', 'p4', 'আলু', 'ঢাকা', 33.49, NOW() - INTERVAL '1 months'),
+  ('h-p4-6', 'p4', 'আলু', 'ঢাকা', 35.00, NOW() - INTERVAL '0 months'),
+  ('h-p5-1', 'p5', 'পেঁয়াজ', 'পাবনা', 42.02, NOW() - INTERVAL '5 months'),
+  ('h-p5-2', 'p5', 'পেঁয়াজ', 'পাবনা', 45.48, NOW() - INTERVAL '4 months'),
+  ('h-p5-3', 'p5', 'পেঁয়াজ', 'পাবনা', 44.00, NOW() - INTERVAL '3 months'),
+  ('h-p5-4', 'p5', 'পেঁয়াজ', 'পাবনা', 49.01, NOW() - INTERVAL '2 months'),
+  ('h-p5-5', 'p5', 'পেঁয়াজ', 'পাবনা', 52.52, NOW() - INTERVAL '1 months'),
+  ('h-p5-6', 'p5', 'পেঁয়াজ', 'পাবনা', 55.00, NOW() - INTERVAL '0 months'),
+  ('h-p6-1', 'p6', 'টমেটো', 'ঢাকা', 52.02, NOW() - INTERVAL '5 months'),
+  ('h-p6-2', 'p6', 'টমেটো', 'ঢাকা', 48.02, NOW() - INTERVAL '4 months'),
+  ('h-p6-3', 'p6', 'টমেটো', 'ঢাকা', 44.51, NOW() - INTERVAL '3 months'),
+  ('h-p6-4', 'p6', 'টমেটো', 'ঢাকা', 41.00, NOW() - INTERVAL '2 months'),
+  ('h-p6-5', 'p6', 'টমেটো', 'ঢাকা', 43.02, NOW() - INTERVAL '1 months'),
+  ('h-p6-6', 'p6', 'টমেটো', 'ঢাকা', 45.00, NOW() - INTERVAL '0 months')
+ON CONFLICT (id) DO NOTHING;
 
 
 -- =========================================================================
@@ -251,5 +306,6 @@ CREATE INDEX IF NOT EXISTS idx_agri_seed_orders_farmer_id ON agri_seed_orders(fa
 CREATE INDEX IF NOT EXISTS idx_agri_chat_sessions_user_id ON agri_chat_sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_agri_prescriptions_consultation_id ON agri_prescriptions(consultation_id);
 CREATE INDEX IF NOT EXISTS idx_agri_officer_profiles_user_id ON agri_officer_profiles(user_id);
+CREATE INDEX IF NOT EXISTS idx_agri_price_history_crop ON agri_price_history(crop_name, district, recorded_at);
 
 

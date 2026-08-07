@@ -82,6 +82,15 @@ export interface MarketPrice {
   source: string;
 }
 
+export interface PriceHistory {
+  id: string;
+  price_id: string;
+  crop_name: string;
+  district: string;
+  price_per_kg: number;
+  recorded_at: string;
+}
+
 export interface Prescription {
   id: string;
   consultation_id: string;
@@ -218,6 +227,53 @@ const SEED_MARKET_PRICES: MarketPrice[] = [
   { id: "p6", crop_name: "টমেটো", market_name: "ঢাকা বাজার", district: "ঢাকা", price_per_kg: 45.00, date: new Date().toISOString(), source: "স্থানীয় বাজার" },
 ];
 
+// Backdated monthly points so the farmer trend chart has data on first run.
+// Admin price edits append to this list from then on.
+function monthsAgo(n: number): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - n);
+  return d.toISOString();
+}
+
+const SEED_PRICE_HISTORY: PriceHistory[] = [
+  { id: "h-p1-1", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 28.93, recorded_at: monthsAgo(5) },
+  { id: "h-p1-2", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 29.74, recorded_at: monthsAgo(4) },
+  { id: "h-p1-3", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 29.25, recorded_at: monthsAgo(3) },
+  { id: "h-p1-4", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 30.55, recorded_at: monthsAgo(2) },
+  { id: "h-p1-5", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 31.75, recorded_at: monthsAgo(1) },
+  { id: "h-p1-6", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 32.50, recorded_at: monthsAgo(0) },
+  { id: "h-p2-1", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 26.55, recorded_at: monthsAgo(5) },
+  { id: "h-p2-2", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 27.26, recorded_at: monthsAgo(4) },
+  { id: "h-p2-3", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 26.76, recorded_at: monthsAgo(3) },
+  { id: "h-p2-4", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 28.00, recorded_at: monthsAgo(2) },
+  { id: "h-p2-5", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 29.00, recorded_at: monthsAgo(1) },
+  { id: "h-p2-6", price_id: "p2", crop_name: "ধান", district: "বগুড়া", price_per_kg: 29.50, recorded_at: monthsAgo(0) },
+  { id: "h-p3-1", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 22.01, recorded_at: monthsAgo(5) },
+  { id: "h-p3-2", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 20.50, recorded_at: monthsAgo(4) },
+  { id: "h-p3-3", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 23.49, recorded_at: monthsAgo(3) },
+  { id: "h-p3-4", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 25.00, recorded_at: monthsAgo(2) },
+  { id: "h-p3-5", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 26.99, recorded_at: monthsAgo(1) },
+  { id: "h-p3-6", price_id: "p3", crop_name: "আলু", district: "মুন্সিগঞ্জ", price_per_kg: 28.00, recorded_at: monthsAgo(0) },
+  { id: "h-p4-1", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 26.00, recorded_at: monthsAgo(5) },
+  { id: "h-p4-2", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 24.99, recorded_at: monthsAgo(4) },
+  { id: "h-p4-3", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 28.00, recorded_at: monthsAgo(3) },
+  { id: "h-p4-4", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 31.01, recorded_at: monthsAgo(2) },
+  { id: "h-p4-5", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 33.49, recorded_at: monthsAgo(1) },
+  { id: "h-p4-6", price_id: "p4", crop_name: "আলু", district: "ঢাকা", price_per_kg: 35.00, recorded_at: monthsAgo(0) },
+  { id: "h-p5-1", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 42.02, recorded_at: monthsAgo(5) },
+  { id: "h-p5-2", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 45.48, recorded_at: monthsAgo(4) },
+  { id: "h-p5-3", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 44.00, recorded_at: monthsAgo(3) },
+  { id: "h-p5-4", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 49.01, recorded_at: monthsAgo(2) },
+  { id: "h-p5-5", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 52.52, recorded_at: monthsAgo(1) },
+  { id: "h-p5-6", price_id: "p5", crop_name: "পেঁয়াজ", district: "পাবনা", price_per_kg: 55.00, recorded_at: monthsAgo(0) },
+  { id: "h-p6-1", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 52.02, recorded_at: monthsAgo(5) },
+  { id: "h-p6-2", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 48.02, recorded_at: monthsAgo(4) },
+  { id: "h-p6-3", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 44.51, recorded_at: monthsAgo(3) },
+  { id: "h-p6-4", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 41.00, recorded_at: monthsAgo(2) },
+  { id: "h-p6-5", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 43.02, recorded_at: monthsAgo(1) },
+  { id: "h-p6-6", price_id: "p6", crop_name: "টমেটো", district: "ঢাকা", price_per_kg: 45.00, recorded_at: monthsAgo(0) },
+];
+
 const SEED_PRODUCTS: SeedProduct[] = [
   {
     id: "seed-1",
@@ -304,6 +360,7 @@ function initializeMockDB() {
   initData("agri_users", SEED_USERS);
   initData("agri_officer_profiles", SEED_OFFICER_PROFILES);
   initData("agri_market_prices", SEED_MARKET_PRICES);
+  initData("agri_price_history", SEED_PRICE_HISTORY);
   initData("agri_diagnoses", []);
   initData("agri_chat_sessions", []);
   initData("agri_consultations", []);
@@ -779,31 +836,146 @@ export const mockDb = {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_market_prices")
-        .select("*");
+        .select("*")
+        .order("crop_name", { ascending: true })
+        .order("price_per_kg", { ascending: false });
       if (error) console.error("Error getting market prices:", error);
       return data || [];
     }
-    return mockDb.getItems<MarketPrice>("agri_market_prices");
+    const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
+    return [...prices].sort(
+      (a, b) => a.crop_name.localeCompare(b.crop_name) || b.price_per_kg - a.price_per_kg
+    );
   },
 
-  updateMarketPrice: async (id: string, price: number): Promise<MarketPrice | null> => {
+  createMarketPrice: async (
+    row: Omit<MarketPrice, "id" | "date">
+  ): Promise<MarketPrice> => {
+    const newPrice: MarketPrice = {
+      ...row,
+      id: "mp-" + Math.random().toString(36).substr(2, 9),
+      date: new Date().toISOString(),
+    };
+
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_market_prices")
-        .update({ price_per_kg: price, date: new Date().toISOString() })
+        .insert(newPrice)
+        .select()
+        .single();
+      if (error) {
+        console.error("Error creating market price:", error);
+        throw error;
+      }
+      await mockDb.recordPriceHistory(newPrice);
+      return data;
+    }
+
+    const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
+    prices.push(newPrice);
+    mockDb.setItems("agri_market_prices", prices);
+    await mockDb.recordPriceHistory(newPrice);
+    return newPrice;
+  },
+
+  updateMarketPrice: async (
+    id: string,
+    fields: Partial<Omit<MarketPrice, "id">>
+  ): Promise<MarketPrice | null> => {
+    const patch = { ...fields, date: new Date().toISOString() };
+
+    if (!isMockMode && supabase) {
+      const { data, error } = await supabase
+        .from("agri_market_prices")
+        .update(patch)
         .eq("id", id)
         .select()
         .maybeSingle();
       if (error) console.error("Error updating market price:", error);
+      if (data && fields.price_per_kg !== undefined) {
+        await mockDb.recordPriceHistory(data);
+      }
       return data;
     }
+
     const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
     const idx = prices.findIndex((p) => p.id === id);
     if (idx === -1) return null;
-    prices[idx].price_per_kg = price;
-    prices[idx].date = new Date().toISOString();
+    prices[idx] = { ...prices[idx], ...patch };
     mockDb.setItems("agri_market_prices", prices);
+    if (fields.price_per_kg !== undefined) {
+      await mockDb.recordPriceHistory(prices[idx]);
+    }
     return prices[idx];
+  },
+
+  deleteMarketPrice: async (id: string): Promise<boolean> => {
+    if (!isMockMode && supabase) {
+      const { error } = await supabase
+        .from("agri_market_prices")
+        .delete()
+        .eq("id", id);
+      if (error) {
+        console.error("Error deleting market price:", error);
+        return false;
+      }
+      return true;
+    }
+    const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
+    mockDb.setItems(
+      "agri_market_prices",
+      prices.filter((p) => p.id !== id)
+    );
+    const history = mockDb.getItems<PriceHistory>("agri_price_history");
+    mockDb.setItems(
+      "agri_price_history",
+      history.filter((h) => h.price_id !== id)
+    );
+    return true;
+  },
+
+  // Appends a point to the trend history. Called on create and on any price
+  // change, so the chart reflects what actually happened over time.
+  recordPriceHistory: async (price: MarketPrice): Promise<void> => {
+    const entry: PriceHistory = {
+      id: "h-" + Math.random().toString(36).substr(2, 9),
+      price_id: price.id,
+      crop_name: price.crop_name,
+      district: price.district,
+      price_per_kg: price.price_per_kg,
+      recorded_at: new Date().toISOString(),
+    };
+
+    if (!isMockMode && supabase) {
+      const { error } = await supabase.from("agri_price_history").insert(entry);
+      if (error) console.error("Error recording price history:", error);
+      return;
+    }
+
+    const history = mockDb.getItems<PriceHistory>("agri_price_history");
+    history.push(entry);
+    mockDb.setItems("agri_price_history", history);
+  },
+
+  getPriceHistory: async (
+    cropName: string,
+    district?: string
+  ): Promise<PriceHistory[]> => {
+    if (!isMockMode && supabase) {
+      let query = supabase
+        .from("agri_price_history")
+        .select("*")
+        .eq("crop_name", cropName);
+      if (district) query = query.eq("district", district);
+      const { data, error } = await query.order("recorded_at", { ascending: true });
+      if (error) console.error("Error getting price history:", error);
+      return data || [];
+    }
+
+    return mockDb
+      .getItems<PriceHistory>("agri_price_history")
+      .filter((h) => h.crop_name === cropName && (!district || h.district === district))
+      .sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
   },
 
   // Chat sessions
