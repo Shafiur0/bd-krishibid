@@ -23,7 +23,9 @@ export default function FarmerDashboard() {
 
     const loadDashboardData = async () => {
       try {
-        const diags = await mockDb.getDiagnosesByFarmer(user.id);
+        // Only the newest diagnosis is shown, and its photo is rendered, so ask
+        // for one row with its image rather than the farmer's whole history.
+        const diags = await mockDb.getDiagnosesByFarmer(user.id, { withImages: true, limit: 1 });
         if (diags.length > 0) {
           setLastDiag(diags[0]);
         }
