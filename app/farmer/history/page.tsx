@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import PageHeader from "@/components/PageHeader";
+import { stripMarkdown } from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, Diagnosis, Consultation, Prescription, SeedOrder } from "@/lib/supabase";
@@ -451,7 +452,7 @@ export default function HistoryPage() {
                         </span>
                       </div>
 
-                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">{diag.treatment_text}</p>
+                      <p className="text-xs text-gray-500 leading-relaxed line-clamp-3">{stripMarkdown(diag.treatment_text)}</p>
 
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-50">
                         <span className="text-[9px] text-gray-400">

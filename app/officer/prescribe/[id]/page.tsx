@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import Markdown from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
 import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, Consultation } from "@/lib/supabase";
@@ -200,7 +201,7 @@ export default function PrescribePage({ params }: { params: { id: string } }) {
                       {booking.treatment && (
                         <div className="border-b border-emerald-100/15 pb-1.5 leading-relaxed font-semibold text-gray-600">
                           <span className="text-gray-400 font-medium block mb-0.5">{label("এআই প্রস্তাবিত সমাধান", "AI-recommended treatment")}:</span>
-                          <p className="text-gray-700 font-normal">{booking.treatment}</p>
+                          <Markdown content={booking.treatment} className="text-gray-700 font-normal" />
                         </div>
                       )}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-gray-700 font-medium">
