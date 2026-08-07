@@ -111,7 +111,8 @@
     "trendStable": "Stable",
     "adviceRising": "Prices are rising — waiting a little longer may get you a better rate.",
     "adviceFalling": "Prices are falling — selling sooner rather than later is safer.",
-    "adviceStable": "Prices are steady — you can sell whenever it suits you."
+    "adviceStable": "Prices are steady — you can sell whenever it suits you.",
+    "demoTrend": "⚠️ Indicative trend — real data appears once an admin updates prices."
   },
   "irrigation": {
     "title": "Smart Irrigation Advisor",

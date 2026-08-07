@@ -104,6 +104,13 @@ export default function PricePredictorPage() {
     };
   }, [selectedCrop, selectedDistrict]);
 
+  // True when the series is the indicative stand-in rather than recorded
+  // readings, so the chart can say so instead of implying real market movement.
+  const isDemoSeries = useMemo(
+    () => history.length > 0 && history.every((h) => h.id.startsWith("demo-")),
+    [history]
+  );
+
   // Build the chart series. Within a single day the latest reading for a given
   // market wins (so correcting a price twice in one day does not average the
   // stale value back in); across markets the day's readings are averaged, which
@@ -408,6 +415,12 @@ export default function PricePredictorPage() {
                     {t("prices.noHistory")}
                   </div>
                 ) : (
+                  <>
+                  {isDemoSeries && (
+                    <p className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-2.5 py-1.5">
+                      {t("prices.demoTrend")}
+                    </p>
+                  )}
                   <div className="h-44 w-full text-xs font-bold text-gray-400">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={chartData} margin={{ top: 5, right: 5, left: -25, bottom: 5 }}>
@@ -426,6 +439,7 @@ export default function PricePredictorPage() {
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
+                  </>
                 )}
               </div>
 
