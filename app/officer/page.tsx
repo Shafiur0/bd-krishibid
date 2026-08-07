@@ -22,6 +22,8 @@ export default function OfficerDashboard() {
       const p = await mockDb.getOfficerProfileByUserId(user.id);
       setProfile(p);
 
+      // This dashboard only counts and summarises bookings, so it leaves the
+      // inline crop photo behind — legacy rows carry it as base64.
       const list = await mockDb.getConsultationsByOfficer(user.id);
       setBookings(list);
     } catch (e) {
