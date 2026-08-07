@@ -6,6 +6,14 @@ import { mockDb, Consultation, Prescription } from "@/lib/supabase";
 import { useLanguage } from "@/lib/LanguageContext";
 import { Search, User, MapPin, Calendar, FileText, ExternalLink, CheckCircle, Clock, AlertCircle, Eye, EyeOff } from "lucide-react";
 
+// Crop photos resolved during this browser session, kept at module scope so
+// collapsing and re-expanding a row does not re-download the photo. Legacy rows
+// store it inline as base64 at ~300KB each, so the list read leaves the column
+// behind and each photo is fetched only when its row is actually opened.
+// Convention matches the farmer history page: a missing key means unresolved,
+// an empty string means resolved and there is no photo.
+const cropImageMemo = new Map<string, string>();
+
 export default function AdminWorksPage() {
   const { t, locale } = useLanguage();
   const [consultations, setConsultations] = useState<Consultation[]>([]);
@@ -14,13 +22,14 @@ export default function AdminWorksPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<"all" | "prescribed">("all");
   const [expandedIds, setExpandedIds] = useState<string[]>([]);
+  const [cropImages, setCropImages] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Expanding a row shows the farmer's crop photo, so the image column is
-        // needed here.
-        const consults = await mockDb.getConsultations({ withImages: true });
+        // The photo only appears once a row is expanded, so it is fetched per
+        // row in toggleExpand rather than pulled for every consultation here.
+        const consults = await mockDb.getConsultations();
         const prescs = await mockDb.getPrescriptions();
         setConsultations(consults);
         setPrescriptions(prescs);
@@ -38,6 +47,24 @@ export default function AdminWorksPage() {
       setExpandedIds(expandedIds.filter((item) => item !== id));
     } else {
       setExpandedIds([...expandedIds, id]);
+      loadCropImage(id);
+    }
+  };
+
+  /** Fetches one row's crop photo the first time that row is opened. */
+  const loadCropImage = async (id: string) => {
+    const memoed = cropImageMemo.get(id);
+    if (memoed !== undefined) {
+      setCropImages((prev) => (id in prev ? prev : { ...prev, [id]: memoed }));
+      return;
+    }
+    try {
+      const full = await mockDb.getConsultationById(id);
+      const image = full?.crop_image || "";
+      cropImageMemo.set(id, image);
+      setCropImages((prev) => ({ ...prev, [id]: image }));
+    } catch (e) {
+      console.error("Failed to load crop image:", e);
     }
   };
 
@@ -281,15 +308,20 @@ export default function AdminWorksPage() {
                     </div>
                   )}
 
-                  {/* Visual Crop Image Preview inside details */}
-                  {isExpanded && c.crop_image && (
+                  {/* Visual Crop Image Preview inside details. The photo is
+                      fetched on expand, so it resolves a moment after opening. */}
+                  {isExpanded && cropImages[c.id] !== "" && (
                     <div className="space-y-2">
                       <span className="text-[10px] text-gray-400 font-black uppercase tracking-widest block">{locale === "bn" ? "আক্রান্ত ফসলের ছবি" : "Affected crop image"}</span>
-                      <img
-                        src={c.crop_image}
-                        alt="Crop Diagnostic Preview"
-                        className="w-full max-h-64 object-cover rounded-2xl border border-slate-100 shadow-sm"
-                      />
+                      {cropImages[c.id] ? (
+                        <img
+                          src={cropImages[c.id]}
+                          alt="Crop Diagnostic Preview"
+                          className="w-full max-h-64 object-cover rounded-2xl border border-slate-100 shadow-sm"
+                        />
+                      ) : (
+                        <div className="w-full h-40 rounded-2xl border border-slate-100 bg-slate-100 animate-pulse" />
+                      )}
                     </div>
                   )}
                 </div>

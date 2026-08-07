@@ -23,7 +23,9 @@ export default function OfficerConsultationsPage() {
     if (!user) return;
     setLoading(true);
     try {
-      const list = await mockDb.getConsultationsByOfficer(user.id);
+      // Each card renders the farmer's crop photo, and tapping it opens the
+      // full-size viewer, so the image column is needed here.
+      const list = await mockDb.getConsultationsByOfficer(user.id, { withImages: true });
       setBookings(list);
 
       const prescMap: Record<string, Prescription> = {};

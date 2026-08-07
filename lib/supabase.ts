@@ -837,18 +837,19 @@ export const mockDb = {
     return opts.withImages ? mine : stripImageColumn(mine, "crop_image");
   },
 
-  getConsultationsByOfficer: async (officerId: string): Promise<Consultation[]> => {
+  getConsultationsByOfficer: async (officerId: string, opts: ListOptions = {}): Promise<Consultation[]> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_consultations")
-        .select("*")
+        .select(opts.withImages ? "*" : CONSULTATION_LIST_COLUMNS)
         .eq("officer_id", officerId)
         .order("created_at", { ascending: false });
       if (error) console.error("Error getting consultations by officer:", error);
-      return data || [];
+      return (data as unknown as Consultation[]) || [];
     }
     const consults = mockDb.getItems<Consultation>("agri_consultations");
-    return consults.filter((c) => c.officer_id === officerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const mine = consults.filter((c) => c.officer_id === officerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+    return opts.withImages ? mine : stripImageColumn(mine, "crop_image");
   },
 
   getConsultations: async (opts: ListOptions = {}): Promise<Consultation[]> => {
