@@ -145,6 +145,39 @@ export const isMockMode = !supabaseUrl || !supabaseAnonKey;
 // Real Supabase client instance (conditional)
 export const supabase = !isMockMode ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
+// Photos taken before Cloudinary was configured are stored inline as base64
+// data URIs — `agri_diagnoses.image_url` and `agri_consultations.crop_image` run
+// to tens of thousands of characters each. `select("*")` over a farmer's list
+// therefore moves tens of megabytes and Postgres cancels it on the statement
+// timeout, so list reads take these columns only and callers that actually
+// render a photo opt back in with `{ withImages: true }`.
+const DIAGNOSIS_LIST_COLUMNS =
+  "id,farmer_id,disease_name,severity,treatment_text,medicine_name,medicine_url,confidence_score,created_at,crop_name";
+
+const CONSULTATION_LIST_COLUMNS =
+  "id,farmer_id,farmer_name,officer_id,officer_name,slot_time,status,fee,payment_ref,prescription_url,notes,created_at,disease_name,symptoms,severity,treatment,ai_medicine_name,ai_medicine_dosage,fertilizer_needed,confidence_score";
+
+/** Options shared by the reads that can carry a heavy inline image column. */
+export interface ListOptions {
+  /** Include the base64 image column. Only for views that render the photo. */
+  withImages?: boolean;
+  /** Cap the number of rows returned. */
+  limit?: number;
+}
+
+/**
+ * Drops the inline image column in mock mode so a caller sees the same shape it
+ * would get from Supabase. Without this, a page tuned against real data would
+ * still be handed megabytes of base64 from localStorage.
+ */
+function stripImageColumn<T>(rows: T[], column: keyof T): T[] {
+  return rows.map((row) => {
+    const copy = { ...row };
+    delete copy[column];
+    return copy;
+  });
+}
+
 // Initial data for seeding the offline mock database
 const SEED_USERS: User[] = [
   {
@@ -685,30 +718,64 @@ export const mockDb = {
     return true;
   },
 
-  getDiagnosesByFarmer: async (farmerId: string): Promise<Diagnosis[]> => {
+  getDiagnosesByFarmer: async (farmerId: string, opts: ListOptions = {}): Promise<Diagnosis[]> => {
     if (!isMockMode && supabase) {
-      const { data, error } = await supabase
+      let query = supabase
         .from("agri_diagnoses")
-        .select("*")
+        .select(opts.withImages ? "*" : DIAGNOSIS_LIST_COLUMNS)
         .eq("farmer_id", farmerId)
         .order("created_at", { ascending: false });
+      if (opts.limit) query = query.limit(opts.limit);
+      const { data, error } = await query;
       if (error) console.error("Error getting diagnoses by farmer:", error);
-      return data || [];
+      return (data as unknown as Diagnosis[]) || [];
     }
     const diags = mockDb.getItems<Diagnosis>("agri_diagnoses");
-    return diags.filter((d) => d.farmer_id === farmerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const mine = diags
+      .filter((d) => d.farmer_id === farmerId)
+      .sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const capped = opts.limit ? mine.slice(0, opts.limit) : mine;
+    return opts.withImages ? capped : stripImageColumn(capped, "image_url");
   },
 
-  getDiagnoses: async (): Promise<Diagnosis[]> => {
+  /**
+   * Photos for a batch of diagnoses, so a list can render its rows immediately
+   * and fill the thumbnails in afterwards.
+   */
+  getDiagnosisImages: async (ids: string[]): Promise<Record<string, string>> => {
+    if (ids.length === 0) return {};
+    const map: Record<string, string> = {};
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_diagnoses")
-        .select("*")
-        .order("created_at", { ascending: false });
-      if (error) console.error("Error getting diagnoses:", error);
-      return data || [];
+        .select("id,image_url")
+        .in("id", ids);
+      if (error) console.error("Error getting diagnosis images:", error);
+      (data || []).forEach((row: any) => {
+        if (row.image_url) map[row.id] = row.image_url;
+      });
+      return map;
     }
-    return mockDb.getItems<Diagnosis>("agri_diagnoses").sort((a,b) => b.created_at.localeCompare(a.created_at));
+    mockDb.getItems<Diagnosis>("agri_diagnoses").forEach((d) => {
+      if (ids.includes(d.id) && d.image_url) map[d.id] = d.image_url;
+    });
+    return map;
+  },
+
+  getDiagnoses: async (opts: ListOptions = {}): Promise<Diagnosis[]> => {
+    if (!isMockMode && supabase) {
+      let query = supabase
+        .from("agri_diagnoses")
+        .select(opts.withImages ? "*" : DIAGNOSIS_LIST_COLUMNS)
+        .order("created_at", { ascending: false });
+      if (opts.limit) query = query.limit(opts.limit);
+      const { data, error } = await query;
+      if (error) console.error("Error getting diagnoses:", error);
+      return (data as unknown as Diagnosis[]) || [];
+    }
+    const all = mockDb.getItems<Diagnosis>("agri_diagnoses").sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const capped = opts.limit ? all.slice(0, opts.limit) : all;
+    return opts.withImages ? capped : stripImageColumn(capped, "image_url");
   },
 
   // Consultations
@@ -753,18 +820,21 @@ export const mockDb = {
     return newConsult;
   },
 
-  getConsultationsByFarmer: async (farmerId: string): Promise<Consultation[]> => {
+  getConsultationsByFarmer: async (farmerId: string, opts: ListOptions = {}): Promise<Consultation[]> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_consultations")
-        .select("*")
+        .select(opts.withImages ? "*" : CONSULTATION_LIST_COLUMNS)
         .eq("farmer_id", farmerId)
         .order("created_at", { ascending: false });
       if (error) console.error("Error getting consultations by farmer:", error);
-      return data || [];
+      return (data as unknown as Consultation[]) || [];
     }
     const consults = mockDb.getItems<Consultation>("agri_consultations");
-    return consults.filter((c) => c.farmer_id === farmerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const mine = consults
+      .filter((c) => c.farmer_id === farmerId)
+      .sort((a,b) => b.created_at.localeCompare(a.created_at));
+    return opts.withImages ? mine : stripImageColumn(mine, "crop_image");
   },
 
   getConsultationsByOfficer: async (officerId: string): Promise<Consultation[]> => {
@@ -781,17 +851,18 @@ export const mockDb = {
     return consults.filter((c) => c.officer_id === officerId).sort((a,b) => b.created_at.localeCompare(a.created_at));
   },
 
-  getConsultations: async (): Promise<Consultation[]> => {
+  getConsultations: async (opts: ListOptions = {}): Promise<Consultation[]> => {
     if (!isMockMode && supabase) {
       const { data, error } = await supabase
         .from("agri_consultations")
-        .select("*")
+        .select(opts.withImages ? "*" : CONSULTATION_LIST_COLUMNS)
         .order("created_at", { ascending: false });
       if (error) console.error("Error getting all consultations:", error);
-      return data || [];
+      return (data as unknown as Consultation[]) || [];
     }
     const consults = mockDb.getItems<Consultation>("agri_consultations");
-    return consults.sort((a,b) => b.created_at.localeCompare(a.created_at));
+    const sorted = consults.sort((a,b) => b.created_at.localeCompare(a.created_at));
+    return opts.withImages ? sorted : stripImageColumn(sorted, "crop_image");
   },
 
   getConsultationById: async (id: string): Promise<Consultation | null> => {

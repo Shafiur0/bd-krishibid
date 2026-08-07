@@ -18,7 +18,9 @@ export default function AdminWorksPage() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const consults = await mockDb.getConsultations();
+        // Expanding a row shows the farmer's crop photo, so the image column is
+        // needed here.
+        const consults = await mockDb.getConsultations({ withImages: true });
         const prescs = await mockDb.getPrescriptions();
         setConsultations(consults);
         setPrescriptions(prescs);

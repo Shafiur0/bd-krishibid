@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import { stripMarkdown } from "@/components/Markdown";
 import { useAuth } from "@/lib/AuthContext";
@@ -8,6 +8,80 @@ import { useLanguage } from "@/lib/LanguageContext";
 import { mockDb, Diagnosis, Consultation, Prescription, SeedOrder } from "@/lib/supabase";
 import { ShieldCheck, MessageSquare, Clipboard, ShoppingCart, HelpCircle } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+
+// Bumped whenever the cached shape changes. v1 stored the base64 photos, which
+// always blew the ~5MB localStorage quota, so every write was silently dropped
+// and the cache never actually served anyone.
+const CACHE_VERSION = 2;
+
+// Photos are fetched a few at a time. A fast scroll can queue dozens of rows at
+// once, and legacy base64 photos run ~300KB each, so an uncapped batch would
+// pull megabytes in one request over a rural mobile connection.
+const IMAGE_BATCH_SIZE = 6;
+
+// Photos resolved during this browser session, kept at module scope so moving
+// between tabs and back does not re-download them. Deliberately not in
+// localStorage: these run to tens of megabytes and would blow the quota.
+const imageMemo = new Map<string, string>();
+
+/**
+ * A diagnosis thumbnail that asks for its photo only once it scrolls into view.
+ * Legacy rows keep the photo inline as base64, so a farmer with 70 diagnoses
+ * would otherwise pull tens of megabytes to fill 80x80 tiles.
+ */
+function DiagnosisThumb({
+  id,
+  src,
+  alt,
+  onVisible,
+}: {
+  id: string;
+  src: string | undefined;
+  alt: string;
+  onVisible: (id: string) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Already resolved: either we have the photo, or we know there isn't one.
+    if (src !== undefined) return;
+
+    const el = ref.current;
+    if (!el) return;
+
+    // Some older Android browsers in the target market lack IntersectionObserver.
+    if (typeof IntersectionObserver === "undefined") {
+      onVisible(id);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          onVisible(id);
+          observer.disconnect();
+        }
+      },
+      // Start fetching just before the card reaches the viewport.
+      { rootMargin: "200px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [id, src, onVisible]);
+
+  return (
+    <div
+      ref={ref}
+      className="h-20 w-20 rounded-2xl shrink-0 border border-emerald-50 overflow-hidden bg-slate-100 flex items-center justify-center"
+    >
+      {src ? (
+        <img src={src} alt={alt} className="h-full w-full object-cover" />
+      ) : (
+        <span className={src === undefined ? "animate-pulse text-lg" : "text-lg opacity-40"}>🌿</span>
+      )}
+    </div>
+  );
+}
 
 export default function HistoryPage() {
   const { user } = useAuth();
@@ -23,7 +97,68 @@ export default function HistoryPage() {
   const [selectedCropFilter, setSelectedCropFilter] = useState("all");
   const mounted = typeof window !== "undefined";
 
-  const CACHE_KEY = `agri_history_cache_${user?.id}`;
+  // Photos resolved so far. A value of "" means the row has no photo, which
+  // stops it being requested again on every scroll.
+  const [images, setImages] = useState<Record<string, string>>(() =>
+    Object.fromEntries(imageMemo)
+  );
+  const requestedRef = useRef<Set<string>>(new Set(imageMemo.keys()));
+  const pendingRef = useRef<Set<string>>(new Set());
+  const flushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const CACHE_KEY = `agri_history_cache_v${CACHE_VERSION}_${user?.id}`;
+
+  // Held in a ref so the flush can reschedule itself for the next batch without
+  // the callback identity changing and restarting every card's observer.
+  const scheduleFlushRef = useRef<() => void>(() => {});
+  scheduleFlushRef.current = () => {
+    if (flushTimerRef.current) return;
+    flushTimerRef.current = setTimeout(async () => {
+      flushTimerRef.current = null;
+      const queued = Array.from(pendingRef.current);
+      if (queued.length === 0) return;
+
+      const ids = queued.slice(0, IMAGE_BATCH_SIZE);
+      ids.forEach((i) => pendingRef.current.delete(i));
+
+      try {
+        const map = await mockDb.getDiagnosisImages(ids);
+        setImages((prev) => {
+          const next = { ...prev };
+          ids.forEach((i) => {
+            // "" records that the row simply has no photo, so the card is not
+            // asked for again on every scroll.
+            next[i] = map[i] || "";
+            imageMemo.set(i, next[i]);
+          });
+          return next;
+        });
+      } catch (e) {
+        console.error(e);
+        // Let a failed batch be retried the next time the card is seen.
+        ids.forEach((i) => requestedRef.current.delete(i));
+      }
+
+      // Anything left over goes out as the next batch.
+      if (pendingRef.current.size > 0) scheduleFlushRef.current();
+    }, 80);
+  };
+
+  // Cards that become visible together are fetched in one query rather than one
+  // request each, capped so a fast scroll cannot trigger a huge single request.
+  const requestImage = useCallback((id: string) => {
+    if (requestedRef.current.has(id)) return;
+    requestedRef.current.add(id);
+    pendingRef.current.add(id);
+    scheduleFlushRef.current();
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (flushTimerRef.current) clearTimeout(flushTimerRef.current);
+    },
+    []
+  );
 
   const loadHistory = async () => {
     if (!user) return;
@@ -46,7 +181,10 @@ export default function HistoryPage() {
     // ------------------------------------------------------------
 
     try {
-      // 1. Fetch diagnoses, consultations, and orders concurrently in parallel
+      // 1. Fetch diagnoses, consultations, and orders concurrently in parallel.
+      //    None of these carry their inline base64 photo — the diagnosis
+      //    thumbnails are fetched separately as they scroll into view, and the
+      //    consultation photo is not shown on this page at all.
       const [diags, consults, orders] = await Promise.all([
         mockDb.getDiagnosesByFarmer(user.id),
         mockDb.getConsultationsByFarmer(user.id),
@@ -104,14 +242,21 @@ export default function HistoryPage() {
       setPrescriptions(prescMap);
 
       // ---- Save fresh data to cache for next visit ----
+      // These rows carry no photo now, so the payload is a few tens of KB and
+      // comfortably inside the quota.
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify({
           diagnoses: updated ? migratedDiags : diags,
           bookings: consults,
           seedOrders: orders,
           prescriptions: prescMap,
+          cachedAt: new Date().toISOString(),
         }));
-      } catch { /* ignore storage quota errors */ }
+      } catch {
+        // Quota or private-mode failure — drop any stale entry so the next
+        // visit refetches instead of showing something half-written.
+        try { localStorage.removeItem(CACHE_KEY); } catch { /* ignore */ }
+      }
       // -------------------------------------------------
     } catch (e) {
       console.error(e);
@@ -124,7 +269,16 @@ export default function HistoryPage() {
     if (!confirm(locale === "bn" ? "আপনি কি এই রোগ নির্ণয়ের রেকর্ডটি মুছে ফেলতে চান?" : "Are you sure you want to delete this record?")) return;
     try {
       await mockDb.deleteDiagnosis(id);
-      
+
+      // Drop the cache first, otherwise the reload paints the deleted row again
+      // from cache before the fresh fetch lands.
+      setDiagnoses((prev) => prev.filter((d) => d.id !== id));
+      imageMemo.delete(id);
+      requestedRef.current.delete(id);
+      try {
+        localStorage.removeItem(CACHE_KEY);
+      } catch { /* ignore storage errors */ }
+
       // Reload history
       loadHistory();
     } catch (e) {
@@ -133,6 +287,11 @@ export default function HistoryPage() {
   };
 
   useEffect(() => {
+    // Retire the v1 cache, which held base64 photos and could occupy the whole
+    // localStorage budget without ever being readable.
+    try {
+      if (user?.id) localStorage.removeItem(`agri_history_cache_${user.id}`);
+    } catch { /* ignore storage errors */ }
     loadHistory();
   }, [user]);
 
@@ -426,13 +585,12 @@ export default function HistoryPage() {
                     key={diag.id}
                     className="bg-white rounded-3xl p-4 card-shadow border border-emerald-50/50 flex gap-4"
                   >
-                    {diag.image_url && (
-                      <img
-                        src={diag.image_url}
-                        alt={diag.disease_name}
-                        className="h-20 w-20 rounded-2xl object-cover shrink-0 border border-emerald-50"
-                      />
-                    )}
+                    <DiagnosisThumb
+                      id={diag.id}
+                      src={diag.image_url ?? images[diag.id]}
+                      alt={diag.disease_name}
+                      onVisible={requestImage}
+                    />
                     <div className="flex-1 space-y-1.5 min-w-0">
                       <div className="flex justify-between items-start gap-1">
                         <div className="flex flex-col gap-1 min-w-0">
