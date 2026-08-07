@@ -235,6 +235,73 @@ function monthsAgo(n: number): string {
   return d.toISOString();
 }
 
+/**
+ * Demo-only stand-in for a real price series.
+ *
+ * The trend chart needs at least two points, and a crop only accumulates real
+ * history once an admin has edited its price a few times. Until then this walks
+ * backwards from each market's current price so the chart, the trend badge and
+ * the AI analysis all have data to work with.
+ *
+ * Deterministic on purpose: the same crop always yields the same shape, so a
+ * demo does not change between reloads. The three shapes are cycled across the
+ * crop list so a populated database shows rising, falling and stable crops
+ * rather than every crop trending the same way. The final point is always the
+ * live price, so the chart never disagrees with the price shown beside it.
+ */
+function buildIndicativeHistory(
+  prices: MarketPrice[],
+  cropName: string,
+  district: string | undefined,
+  existing: PriceHistory[]
+): PriceHistory[] {
+  const rows = prices.filter(
+    (p) => p.crop_name === cropName && (!district || p.district === district)
+  );
+  if (rows.length === 0) return existing;
+
+  // Cycle the three shapes across the crop list (sorted so the assignment is
+  // stable no matter what order rows come back in). Hashing the name alone
+  // could leave a whole shape unused on a small catalogue.
+  const allCrops = Array.from(new Set(prices.map((p) => p.crop_name))).sort();
+  const cropIndex = allCrops.indexOf(cropName);
+  const shape = (cropIndex < 0 ? 0 : cropIndex) % 3; // 0 rising, 1 falling, 2 stable
+
+  const POINTS = 6;
+  const synthetic: PriceHistory[] = [];
+
+  rows.forEach((price, marketIndex) => {
+    for (let i = POINTS - 1; i >= 0; i--) {
+      // `i` is months back from today, so i === 0 is the live price.
+      let drift: number;
+      if (shape === 0) {
+        drift = 1 - i * 0.03; // climbed to today's price
+      } else if (shape === 1) {
+        drift = 1 + i * 0.03; // eased down to today's price
+      } else {
+        drift = 1 + (i % 2 === 0 ? 0.008 : -0.008); // flat, inside the 2% deadband
+      }
+
+      // Small fixed wobble so the line looks like a market, not a ruler.
+      const wobble = shape === 2 ? 0 : (((marketIndex + i) % 3) - 1) * 0.012;
+      const value = price.price_per_kg * (drift + wobble);
+
+      synthetic.push({
+        id: `demo-${price.id}-${i}`,
+        price_id: price.id,
+        crop_name: price.crop_name,
+        district: price.district,
+        price_per_kg: i === 0 ? price.price_per_kg : Math.round(value * 100) / 100,
+        recorded_at: monthsAgo(i),
+      });
+    }
+  });
+
+  return [...existing, ...synthetic].sort((a, b) =>
+    a.recorded_at.localeCompare(b.recorded_at)
+  );
+}
+
 const SEED_PRICE_HISTORY: PriceHistory[] = [
   { id: "h-p1-1", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 28.93, recorded_at: monthsAgo(5) },
   { id: "h-p1-2", price_id: "p1", crop_name: "ধান", district: "ঢাকা", price_per_kg: 29.74, recorded_at: monthsAgo(4) },
@@ -969,13 +1036,28 @@ export const mockDb = {
       if (district) query = query.eq("district", district);
       const { data, error } = await query.order("recorded_at", { ascending: true });
       if (error) console.error("Error getting price history:", error);
-      return data || [];
+
+      // No recorded history yet: either the table has not been created, or this
+      // is a crop an admin added today. Derive an indicative series from the
+      // current prices so the trend chart still has something to show. Real
+      // rows take over as soon as any exist.
+      if (!data || data.length < 2) {
+        const prices = await mockDb.getMarketPrices();
+        return buildIndicativeHistory(prices, cropName, district, data || []);
+      }
+      return data;
     }
 
-    return mockDb
+    const stored = mockDb
       .getItems<PriceHistory>("agri_price_history")
       .filter((h) => h.crop_name === cropName && (!district || h.district === district))
       .sort((a, b) => a.recorded_at.localeCompare(b.recorded_at));
+
+    if (stored.length < 2) {
+      const prices = mockDb.getItems<MarketPrice>("agri_market_prices");
+      return buildIndicativeHistory(prices, cropName, district, stored);
+    }
+    return stored;
   },
 
   // Chat sessions
