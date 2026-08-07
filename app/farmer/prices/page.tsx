@@ -169,9 +169,25 @@ export default function PricePredictorPage() {
   const TrendIcon =
     direction === "rising" ? TrendingUp : direction === "falling" ? TrendingDown : Minus;
 
-  // Ask the AI to read the real recorded points, in the active language.
+  // Compact market list for the analysis prompt.
+  const marketSummary = useMemo(
+    () =>
+      cropMarkets.map((m) => ({
+        market: m.market_name,
+        district: m.district,
+        price: m.price_per_kg,
+      })),
+    [cropMarkets]
+  );
+  const marketSignature = useMemo(
+    () => marketSummary.map((m) => `${m.market}:${m.price}`).join(","),
+    [marketSummary]
+  );
+
+  // Ask the AI to read the recorded points, in the active language. A crop with
+  // no history yet still gets an answer based on today's market spread.
   useEffect(() => {
-    if (!selectedCrop || chartData.length === 0) {
+    if (!selectedCrop || marketSummary.length === 0) {
       setAnalysis("");
       return;
     }
@@ -188,6 +204,7 @@ export default function PricePredictorPage() {
             cropName: selectedCrop,
             district: selectedDistrict === ALL_DISTRICTS ? "" : selectedDistrict,
             trendData: chartData,
+            markets: marketSummary,
             locale,
           }),
         });
@@ -217,7 +234,7 @@ export default function PricePredictorPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCrop, selectedDistrict, chartSignature, locale]);
+  }, [selectedCrop, selectedDistrict, chartSignature, marketSignature, locale]);
 
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(locale === "bn" ? "bn-BD" : "en-US", {
@@ -436,7 +453,7 @@ export default function PricePredictorPage() {
                   />
                 ) : (
                   <div className="py-4 text-center text-xs text-gray-400 font-semibold">
-                    {t("prices.noHistory")}
+                    {t("prices.noData")}
                   </div>
                 )}
               </div>

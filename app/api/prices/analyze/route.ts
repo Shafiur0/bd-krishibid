@@ -9,29 +9,53 @@ const SYSTEM_PROMPT_BN =
 const SYSTEM_PROMPT_EN =
   "You are an experienced agricultural economist for Bangladesh. Analyse crop market price trends and give short, timely, practical advice in English.";
 
+// Builds the prompt from whatever the caller has. A recorded trend is the most
+// useful input, but a crop that was just added has no history yet, so fall back
+// to comparing today's prices across markets rather than refusing to answer.
 function buildPrompt(
   cropName: string,
   district: string,
-  trendData: any,
+  trendData: any[],
+  markets: any[],
   locale: "bn" | "en"
 ): string {
-  const where = district
-    ? locale === "en"
-      ? ` in ${district} district`
-      : ` (${district} জেলা)`
-    : "";
+  const hasTrend = trendData.length >= 2;
 
   if (locale === "en") {
-    return `Crop: ${cropName}${where}. Recorded price points (৳ per kg, oldest first): ${JSON.stringify(
-      trendData
-    )}.
-Analyse this price movement and advise the farmer in 2-3 sentences on whether to sell now or wait.`;
+    const where = district ? ` in ${district} district` : "";
+    const parts = [`Crop: ${cropName}${where}.`];
+
+    if (hasTrend) {
+      parts.push(
+        `Recorded price points (৳ per kg, oldest first): ${JSON.stringify(trendData)}.`
+      );
+    }
+    if (markets.length) {
+      parts.push(`Today's prices by market (৳ per kg): ${JSON.stringify(markets)}.`);
+    }
+    parts.push(
+      hasTrend
+        ? "Analyse this price movement and advise the farmer in 2-3 sentences on whether to sell now or wait."
+        : "There is no price history yet, so do not describe a trend. Compare the markets and advise the farmer in 2-3 sentences on where to sell."
+    );
+    return parts.join("\n");
   }
 
-  return `ফসল: ${cropName}${where}। রেকর্ড করা দর (৳ প্রতি কেজি, পুরোনো থেকে নতুন): ${JSON.stringify(
-    trendData
-  )}।
-এই দরের গতিধারা বিশ্লেষণ করুন এবং এখন বিক্রি করবেন নাকি অপেক্ষা করবেন সে বিষয়ে কৃষককে বাংলায় ২-৩ বাক্যে পরামর্শ দিন।`;
+  const where = district ? ` (${district} জেলা)` : "";
+  const parts = [`ফসল: ${cropName}${where}।`];
+
+  if (hasTrend) {
+    parts.push(`রেকর্ড করা দর (৳ প্রতি কেজি, পুরোনো থেকে নতুন): ${JSON.stringify(trendData)}।`);
+  }
+  if (markets.length) {
+    parts.push(`আজকের বাজারভিত্তিক দর (৳ প্রতি কেজি): ${JSON.stringify(markets)}।`);
+  }
+  parts.push(
+    hasTrend
+      ? "এই দরের গতিধারা বিশ্লেষণ করুন এবং এখন বিক্রি করবেন নাকি অপেক্ষা করবেন সে বিষয়ে কৃষককে বাংলায় ২-৩ বাক্যে পরামর্শ দিন।"
+      : "পুরোনো দরের তথ্য নেই, তাই গতিধারার কথা বলবেন না। বাজারগুলোর দর তুলনা করে কোথায় বিক্রি করলে ভালো হবে সে বিষয়ে বাংলায় ২-৩ বাক্যে পরামর্শ দিন।"
+  );
+  return parts.join("\n");
 }
 
 function mockAnalysis(cropName: string, locale: "bn" | "en"): string {
@@ -57,11 +81,18 @@ function mockAnalysis(cropName: string, locale: "bn" | "en"): string {
 export async function POST(req: NextRequest) {
   let activeLocale: "bn" | "en" = "bn";
   try {
-    const { cropName, district, trendData, locale } = await req.json();
+    const { cropName, district, trendData, markets, locale } = await req.json();
     activeLocale = locale === "en" ? "en" : "bn";
 
-    if (!cropName || !trendData) {
-      return NextResponse.json({ error: "Missing crop details or trend data" }, { status: 400 });
+    const points = Array.isArray(trendData) ? trendData : [];
+    const marketList = Array.isArray(markets) ? markets : [];
+
+    // Either input alone is enough to say something useful.
+    if (!cropName || (points.length === 0 && marketList.length === 0)) {
+      return NextResponse.json(
+        { error: "Missing crop details or price data" },
+        { status: 400 }
+      );
     }
 
     let analysis = "";
@@ -73,7 +104,13 @@ export async function POST(req: NextRequest) {
         [
           {
             role: "user",
-            content: buildPrompt(cropName, district || "", trendData, activeLocale),
+            content: buildPrompt(
+              cropName,
+              district || "",
+              points,
+              marketList,
+              activeLocale
+            ),
           },
         ],
         activeLocale === "en" ? SYSTEM_PROMPT_EN : SYSTEM_PROMPT_BN,
